@@ -1,0 +1,32 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{xurl}
+\input{tables/s4_numbers.tex}
+\input{tables/s5_numbers.tex}
+\signature{Bernard Frimpong\\Independent Researcher, Akron, Ohio, USA\\bernardfrimpong040@gmail.com\\ORCID 0009-0006-2214-252X}
+\address{Bernard Frimpong\\Akron, Ohio, USA}
+\date{[date of submission]}
+\begin{document}
+\begin{letter}{The Editor\\Journal of the Royal Society Interface}
+\opening{Dear Editor,}
+
+I am submitting the research article ``What does the inter-outbreak multiplier measure? Theory and a thirty-country test on influenza surveillance'' for consideration in the \emph{Journal of the Royal Society Interface}.
+
+Rypdal and Sugihara (\emph{Nature Communications}, 2019) proposed that a simple statistic of routine case counts, the stability of incidence between outbreaks, reflects the size of the susceptible pool and forecasts the next seasonal epidemic. The statistic has since been used as a measure of susceptibility in studies of climate effects on dengue and bacillary dysentery, but its behaviour has not been examined. The manuscript does this in three steps.
+\begin{itemize}
+\item \textbf{Theory.} Under a branching process with imports and reporting, I derive what the estimator converges to, for constant and for seasonally rising transmission. It is not the weekly multiplier: it rises with imports at fixed transmission, and on the rising arm of a season it responds to the growth of the expected case level.
+\item \textbf{Simulation.} Where the susceptible pool is known, the statistic ranks it better than mean incidence when imports vary between seasons, as the theory predicts.
+\item \textbf{Data.} In WHO influenza surveillance, it predicted next-season size in 15 countries chosen in advance and again in 15 held-out countries (pooled correlations \FluMainLam{} and \HORawLam). But mean incidence predicted at least as well, and the skill of both largely disappeared on test positivity or after removing trends in season year, while testing volume rose several-fold. A growth-based predictor suggested by the theory failed a test on the held-out countries that was specified before those countries were analysed.
+\end{itemize}
+
+I believe the work suits the journal: it lies at the interface of probability theory and epidemiology, and it continues the journal's interest in how well quantities estimated from surveillance data measure what they are taken to measure. The result is in large part negative, and it is reported as such. All rules for the data analyses were fixed in dated reports before the analyses were run, and the code, derived data and reports are openly available.
+
+The manuscript has not been published and is not under consideration elsewhere. I have no competing interests to declare, and the work received no funding.
+
+[Suggested reviewers, if the submission system asks for them: to be chosen by the author, with no conflict of interest.]
+
+\closing{Yours sincerely,}
+\end{letter}
+\end{document}

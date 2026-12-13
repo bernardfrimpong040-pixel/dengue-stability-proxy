@@ -46,7 +46,7 @@ L += [r"\bottomrule", r"\end{tabular}"]
 open(os.path.join(TAB, "s3_grid_table.tex"), "w").write("\n".join(L) + "\n")
 
 L = [r"\begin{tabular}{@{}r r r r r r r@{}}", r"\toprule",
-     r"Level & $c$ & \multicolumn{2}{c}{$\rho_s(\langle\hat\lambda\rangle,s)$} & \multicolumn{2}{c}{$\rho_s(\langle I\rangle,s)$} & Advantage\\",
+     r"Level & $c$ & \multicolumn{2}{c}{$r_s(\langle\hat\lambda\rangle,s)$} & \multicolumn{2}{c}{$r_s(\langle I\rangle,s)$} & Advantage\\",
      r" & & theory & simulated & theory & simulated & theory / simulated\\", r"\midrule"]
 for _, r in B.iterrows():
     L.append(f"{int(r.level)} & {r.c:.1f} & {r.pred_rs_lam:.2f} & {r.obs_rs_lam:.2f} & {r.pred_rs_meanI:.2f} & {r.obs_rs_meanI:.2f} & {r.pred_advantage:.2f} / {r.obs_advantage:.2f}\\\\")

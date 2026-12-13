@@ -66,3 +66,7 @@ Manuscript: `papers/ms_manuscript.pdf`; supplement: `papers/ms_supplement.pdf`; 
 Sources: `papers/ms_manuscript.tex`, `ms_supplement.tex`, `ms_preamble.tex`, `ms_references.bib` (clean list, every DOI checked).
 Build order (cross-references between the two documents): supplement, manuscript, each with pdflatex, bibtex, pdflatex; then both once more.
 * `scripts/m_check_manuscript.py` -- quality checks of the built PDFs (Q1-Q8: references resolved, abstract <= 200 words, keywords, every figure/table cited, DOIs, forbidden phrases, files present; warnings W1-W3).
+
+## Stage 7 (final read, cover letter, submission checklist)
+Report: `papers/ds_stage7_submission_report.pdf`. Cover letter: `papers/ms_cover_letter.tex`/`.pdf`; media summary: `papers/ms_media_summary.txt` (<= 100 words).
+`scripts/m_check_manuscript.py` now also checks the media summary length and that the cover letter is built (Q9).

@@ -16,6 +16,8 @@ Checks (stop with a clear error on failure; warnings are printed but do not stop
   Q6 every reference cited has a DOI, except the FluNet data record (a web resource);
   Q7 no forbidden phrase: "available on request", "upon request", "not read in full";
   Q8 every \\input table file and every \\includegraphics file exists;
+  Q9 the media summary (papers/ms_media_summary.txt) has at most 100 words, and the
+     cover letter (papers/ms_cover_letter.pdf) is built and up to date;
   W1 (warning) placeholders still to be completed by the author are listed;
   W2 (warning) American spellings are listed (the journal uses British English);
   W3 (warning) hard-coded decimal numbers in the manuscript text are listed for review
@@ -127,9 +129,21 @@ for d in DOCS:
             sys.exit(f"STOP Q8: {d} includes a missing image {f}")
 print("Q8 passed: every table and figure file exists")
 
+# Q9
+media = open(os.path.join(PAP, "ms_media_summary.txt"), encoding="utf-8").read()
+n_media = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'\-]*", media))
+if n_media > 100:
+    sys.exit(f"STOP Q9: media summary has {n_media} words (limit 100)")
+cl_pdf, cl_tex = os.path.join(PAP, "ms_cover_letter.pdf"), os.path.join(PAP, "ms_cover_letter.tex")
+if not os.path.isfile(cl_pdf) or os.path.getmtime(cl_pdf) < os.path.getmtime(cl_tex):
+    sys.exit("STOP Q9: ms_cover_letter.pdf is missing or older than its .tex; build it first")
+print(f"Q9 passed: media summary has {n_media} words (limit 100); cover letter built")
+
 # W1
-for d in DOCS:
-    for ph in re.findall(r"\[(?:To be|to be)[^\]]*\]", src_nc[d]):
+for d in DOCS + ["ms_cover_letter"]:
+    if d not in src_nc:
+        src_nc[d] = re.sub(r"(?<!\\)%.*", "", open(os.path.join(PAP, d + ".tex"), encoding="utf-8").read())
+    for ph in re.findall(r"\[(?:To be|to be|Suggested|date of)[^\]]*\]", src_nc[d]):
         print(f"W1 placeholder in {d}: {ph[:90]}{'...' if len(ph) > 90 else ''}")
 
 # W2

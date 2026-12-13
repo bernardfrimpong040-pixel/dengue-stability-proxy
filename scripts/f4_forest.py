@@ -5,7 +5,7 @@ Purpose (figure plan, Stage 5): show the paper's data result in one place: the p
 and mean incidence predict next-season influenza size on raw counts in both the main
 and the held-out countries; once a straight-line trend in season year is removed, the
 association largely goes, and the growth term's main-set success does not survive the
-pre-registered hold-out test.
+pre-specified hold-out test.
 
 Layout: one column per predictor (<lambda>, <I>, G_hat), one row per country (15 main
 countries, then 15 held-out countries), with the pooled estimates of each set and of
@@ -154,10 +154,10 @@ for t, k in zip(axs[0].get_yticklabels(), kinds):
     if k.startswith("pool"):
         t.set_fontstyle("italic")
 
-# the pre-registered result, stated once, in its own space under the rows of panel c
+# the pre-specified result, stated once, in its own space under the rows of panel c
 y_note = ypos.min() - 1.0
 num = (f"{v.pooled:.2f} [{v.lo95:.2f}, {v.hi95:.2f}]").replace("-0.00", "0.00").replace("-", "\u2212")
-axs[2].text(-1.0, y_note, "Pre-registered hold-out test\n(open diamond, held-out row):\n"
+axs[2].text(-1.0, y_note, "Pre-specified hold-out test\n(open diamond, held-out row):\n"
             f"{num}, {v.verdict.lower()}", fontsize=fc.SMALL, ha="left", va="top")
 
 # key above the panels (outside the data)
