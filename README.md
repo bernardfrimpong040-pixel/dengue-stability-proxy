@@ -18,3 +18,18 @@ Run order (from this folder): `python scripts/s1_inspect_data.py` then `python s
 * `data/raw/flunet/` -- WHO FluNet export (VIW_FNT.csv) and field list, downloaded by Bernard 2026-12-12.
   Cite: Global Influenza Surveillance and Response System (GISRS), WHO, FluNet. Excluded from git until WHO terms are confirmed.
 * `papers/sources/` -- Rypdal & Sugihara (2019) paper (CC BY 4.0), supplementary information and reporting summary.
+
+## Stage 2a (journal study, mathematics, figure plan, pilot pass marks)
+* `papers/ds_stage2a_plan_report.pdf` -- full derivations (Theorem 1, Propositions 1-2, Corollary 1), figure plan, pilot pass marks.
+* `scripts/s2_check_estimator_theory.py` -- numerical check of the algebra (checks T1-T4); writes `data/derived/s2_theorem_check.csv`.
+* `scripts/s2_make_tables.py` -- writes the Stage 2a table and number macros (checks S1-S3).
+Run order: s1_inspect_data.py, s1_make_tables.py, s2_check_estimator_theory.py, s2_make_tables.py.
+
+## Stage 2b (pilot, go/no-go)
+* `papers/ds_stage2b_pilot_report.pdf` -- verdicts P1-P4, decision (NO-GO as designed), options.
+* `scripts/ds_core.py` -- shared estimators with a self-test (run it directly to test).
+* `scripts/s2b_pilot_sanjuan.py` (P2), `s2b_pilot_multisite.py` (P3 + first look),
+  `s2b_pilot_simulation.py` (P4), `s2b_make_tables.py` (tables for the report).
+Full run order: s1_inspect_data, s1_make_tables, s2_check_estimator_theory, s2_make_tables,
+ds_core, s2b_pilot_sanjuan, s2b_pilot_multisite, s2b_pilot_simulation, s2b_make_tables.
+Requires scipy (added to requirements.txt).

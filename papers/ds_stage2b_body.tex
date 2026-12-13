@@ -1,0 +1,102 @@
+% Body of the Stage 2b pilot report. Numbers come from papers/tables/s2b_*.tex,
+% written by scripts/s2b_make_tables.py from the pilot scripts' output files.
+
+\section{Verdicts}
+
+The pilot ran exactly as written in the Stage~2a report (Section~5): four tests with pass marks fixed before any data were analysed. One pilot choice had to be added, because the original paper defines its protocol for San~Juan only: how to place the onset date in other places. It is stated in Section~\ref{sec:p3} and was fixed before the multi-site numbers were seen.
+
+\begin{center}\small
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Test & Pass mark & Result & Verdict\\
+\midrule
+P1 Theory check & simulation agrees with Theorem 1 & errors $\le 0.005$ (Stage 2a) & PASS\\
+P2 Replicate San~Juan & Pearson $\rho\ge0.60$ & $\rho=\PtwoRho$ over \PtwoN{} seasons & \PtwoVerdict\\
+P3 Usable dengue series & $\ge 15$ & \NUsable{} of \NSeries & \textbf{FAIL}\\
+P4 Bias matters in practice & $|\Delta\rho_s|\ge0.10$ & largest $|\Delta\rho_s|=\PfourBest$ & \PfourVerdict\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Decision under the rule fixed in advance: NO-GO for Direction~A as designed.} P3 failed: only \NUsable{} of the \NSeries{} dengue series meet the usability rules, against a pass mark of 15. Section~\ref{sec:options} sets out what this means and the options; the choice between them is yours.
+
+P4 passed, but not in the direction I expected. In the seasonal simulation the published proxy ranks the true susceptible pool \emph{better} than the corrected estimator of Corollary~1. Section~\ref{sec:p4} explains this.
+
+\section{P2: San Juan reproduces, and the decomposition shows where its skill comes from}
+
+\paragraph{Replication.} Using the fixed-date protocol (12-pair windows; 16 window-end weeks ending 16 weeks before 1~September; outbreak size = cases in the following 52 weeks), the correlation between $\langle\hat\lambda\rangle$ and outbreak size in San~Juan is $\rho=\PtwoRho$ over \PtwoN{} complete seasons (script \texttt{s2b\_pilot\_sanjuan.py}). The published value is 0.76 over 19 seasons \citep{Rypdal2019}; the difference is within what two extra seasons and small protocol details can produce. Their result stands on the data we hold.
+
+\paragraph{First look at the decomposition (descriptive; not a pass mark).} Identity (3.18) of the Stage~2a report writes the proxy as a function of two ingredients of the same weeks: the lag-one autocorrelation $\hat r_1$ and the squared coefficient of variation $\hat\kappa$. Table~\ref{tab:sj} correlates each ingredient, the corrected estimator and mean incidence with outbreak size.
+
+\begin{table}[ht]
+\centering\small
+\caption{San~Juan, \PtwoN{} seasons: correlation of each predictor (computed on the weeks of the assessment interval) with the next outbreak's size. File \texttt{data/derived/s2b\_sanjuan\_summary.csv}.}
+\label{tab:sj}
+\input{tables/s2b_sanjuan_table.tex}
+\end{table}
+
+The autocorrelation part carries almost nothing ($r=\PtwoRhoRone$); the squared-CV part carries most of the signal ($r=\PtwoRhoKappa$, Spearman $\PtwoRsKappa$; negative because a smaller relative spread gives $\hat\lambda$ closer to~1). The corrected estimator $\hat m_c$ ($r=\PtwoRhoMc$) and mean incidence ($r=\PtwoRhoI$) carry little. In San~Juan, then, the proxy's skill comes from how smooth the low-season counts are relative to their level, not from their week-to-week persistence. That is a different mechanism from the linearised eigenvalue argument on which the proxy was justified. It is one site and 21 points, so it is a lead, not a result.
+
+\section{P3: most dengue series are not annually seasonal enough}\label{sec:p3}
+
+\paragraph{How the protocol was carried to other places (fixed before the results were seen).} Weeks absent from the record are treated as missing, not zero. The typical onset week is read off each series' average seasonal profile of $\log(1+y)$, smoothed over 5 weeks: the first week after the trough at which the profile passes half-way to its peak. Each season then uses the San~Juan protocol around that week. As a check, the generic code with the onset fixed at 1~September reproduces the P2 table exactly (check M2). For San~Juan the profile rule places onset in ISO week \SJonset, about five weeks before 1~September.
+
+\paragraph{Result.} \NUsable{} of \NSeries{} series are usable (Table~\ref{tab:use}). The reasons:
+\begin{itemize}
+\item the seasonality rule ($R^2\ge0.20$ for the seasonal profile) fails for \NFailRtwo{} series, and is the \emph{only} failure for \NOnlyRtwo{} of them;
+\item fewer than 10 complete seasons: \NFailSeasons{} series (mostly gaps in the record);
+\item low counts: none.
+\end{itemize}
+The median seasonality $R^2$ across all series is \MedianRtwoAll. In most of these places, dengue's year-to-year swings are as large as or larger than its within-year cycle. The proxy assumes a clear annual quiet period followed by an outbreak, and that assumption holds cleanly in few places.
+
+\begin{table}[ht]
+\centering\small
+\caption{The four usable series and their per-site correlations with next-season size (file \texttt{data/derived/s2b\_multisite\_series.csv}, which also lists every unusable series and why).}
+\label{tab:use}
+\input{tables/s2b_usable_table.tex}
+\end{table}
+
+\paragraph{First look across usable series (reading fixed in advance).} Pooled over the four usable series, the correlation between $\langle\hat\lambda\rangle$ and next-season size is \PoolLam{} (95\,\% interval \PoolLamLo{} to \PoolLamHi; Table~\ref{tab:pool}). Under the fixed reading this does not show generalisation (the interval includes~0), but four sites are too few to show the opposite either.
+
+\begin{table}[ht]
+\centering\small
+\caption{Random-effects pooled correlations over the usable dengue series (file \texttt{data/derived/s2b\_multisite\_pooled.csv}).}
+\label{tab:pool}
+\input{tables/s2b_pooled_table.tex}
+\end{table}
+
+\section{P4: the corrected estimator fails in short seasonal windows}\label{sec:p4}
+
+The simulation (script \texttt{s2b\_pilot\_simulation.py}) draws a true susceptible fraction for each of 20 seasons in each of 300 simulated places. Inside each 27-week quiet block, transmission rises with the season. Imported cases vary between seasons with coefficient of variation $c$, and reports are Poisson with reporting fraction 0.5. Table~\ref{tab:sim} gives, for each estimator, the average rank correlation with the true susceptible fraction.
+
+\begin{table}[ht]
+\centering\small
+\caption{Average Spearman correlation between each estimator and the true susceptible fraction (300 simulated places $\times$ 20 seasons per row). Level = target median weekly reported count in the block; $^\ast$ the low level is shown for information and is not part of the pass mark. File \texttt{data/derived/s2b\_sim\_summary.csv}.}
+\label{tab:sim}
+\input{tables/s2b_sim_table.tex}
+\end{table}
+
+Three findings:
+\begin{enumerate}
+\item \textbf{The corrected estimator of Corollary~1 does not work here.} At about 250 cases a week with variable imports ($c=0.5$), it ranks susceptibility with $\rho_s=\SimMcHi$, against \SimLamHi{} for the published proxy. Corollary~1 assumed a stationary window; inside a seasonal block the multiplier rises week by week, and a moment estimator on 27 weeks is too noisy and is distorted by the trend. Remark~2 of the Stage~2a report listed exactly this as untested; the pilot shows that it matters.
+\item \textbf{The published proxy is more robust than raw incidence.} When imports are constant, mean incidence ranks susceptibility almost perfectly (\SimIHiConst{} at the high level). When imports vary ($c=0.5$) it drops to \SimIHi, while $\langle\hat\lambda\rangle$ stays at \SimLamHi. The ratio-based proxy partly cancels the import level. Proposition~2's concern holds in stationary windows, but its practical size in seasonal windows is smaller than the stationary theory suggests.
+\item \textbf{At low counts (about 5 a week) nothing ranks well} once imports vary.
+\end{enumerate}
+P4 passes its mark: the estimators differ by up to \PfourBest. But the difference favours the published proxy, so the planned story (``a corrected estimator that fixes the proxy'') is not supported.
+
+\section{What this means, and the options}\label{sec:options}
+
+\paragraph{What the pilot established.}
+(i) The published San~Juan result reproduces on public data. (ii) There, its skill is carried by the relative smoothness of low-season counts, not by their week-to-week persistence. (iii) In simulation, the proxy ranks susceptibility reasonably in seasonal settings with enough cases, better than raw incidence and far better than the stationary-theory correction. (iv) Most public dengue series lack the clear annual quiet period the method needs, so a large multi-site dengue test is not possible.
+
+\paragraph{Why the stationary theory still matters, and what is missing.} Theorem~1 is correct (P1), and it explains why the proxy cannot be read as the eigenvalue $m$. But the pilot shows that the regime that matters in practice is a quiet period with \emph{rising} transmission, which the stationary theorem does not cover. A theory of the estimator on the rising arm of the season would explain finding (iii). It may also explain finding (ii): on a rising arm, relative smoothness and growth are linked.
+
+\paragraph{Option 1 (my suggestion): re-scope to ``what the proxy measures'', with influenza as the multi-site test.} The question becomes: \emph{What does the inter-outbreak multiplier measure in seasonal epidemics? Theory for stationary and rising quiet periods, with tests on dengue (San~Juan and the seasonal dengue series) and influenza (FluNet countries).} Temperate influenza has a strong annual cycle, FluNet gives many countries with 15 or more years, and \citet{Rypdal2019} made a 27-country influenza claim that has never been re-tested. The mathematical core grows: extending Theorem~1 to a linearly rising multiplier is the new derivation. Both a positive and a negative multi-site outcome stay publishable. If you choose this, the pass marks below apply, written now, before any influenza analysis.
+\begin{itemize}
+\item \textbf{P3-flu (data):} a country is usable if it has at least 10 complete seasons outside 2020--2022, a seasonality $R^2\ge0.20$ and a median of at least 1 positive specimen per week in its assessment blocks; pass if at least 15 countries are usable. Positives and test positivity are both analysed; the protocol is the dengue one, with Rypdal and Sugihara's influenza windows (30-week regressions, 5-week assessment) as a sensitivity check.
+\item \textbf{P5 (theory):} a closed-form or asymptotic expression for the limit of $\hat\lambda$ under a linearly rising multiplier must agree with simulation to within 0.02 across the simulated range, and must reproduce the ranking advantage of $\hat\lambda$ over mean incidence seen in Table~\ref{tab:sim} (same sign, within 0.10). If no such expression can be derived and checked within about two weeks of work, the theory angle stops there and I report back.
+\end{itemize}
+
+\paragraph{Option 2: relax the dengue usability rule.} Lowering the seasonality threshold would admit more dengue series. Choosing a threshold after seeing which series pass is a post hoc change; I would use it only as a robustness check under Option~1, not as the main test.
+
+\paragraph{Option 3: stop Direction A.} The findings so far (reproduction, decomposition, the failure of the stationary correction) are genuine, but on their own they make a thin paper. Stage~1 found no other direction that passed all gates, so stopping means returning to the literature search.

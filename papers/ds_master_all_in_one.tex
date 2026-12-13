@@ -1,19 +1,33 @@
 % Combined PDF of everything done so far. New stages are added as new parts.
 \documentclass[11pt]{article}
 \usepackage[margin=2.4cm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,longtable,natbib,url,amsfonts}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,natbib,url,amsfonts}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{3em}
 \setlength{\LTcapwidth}{\textwidth}
 \bibliographystyle{plainnat}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
 \input{tables/s1_numbers.tex}
+\input{tables/s2_numbers.tex}
+\input{tables/s2b_numbers.tex}
 \title{Disease-modelling project: all stages so far}
 \author{Prepared for Bernard Frimpong}
 \date{Last rebuilt 12 December 2026}
 \begin{document}
 \maketitle
 \tableofcontents
+\clearpage
+\part{Stage 2b: pilot results and go/no-go}
+\input{ds_stage2b_body.tex}
+\clearpage
+\part{Stage 2a: journal study, mathematics, figure plan, pilot pass marks}
+\input{ds_stage2a_body.tex}
 \clearpage
 \part{Stage 1: literature survey, gate review and data audit}
 \input{ds_stage1_body.tex}
