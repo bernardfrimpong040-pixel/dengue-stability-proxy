@@ -15,3 +15,6 @@ Stage 1 (research only). Nothing here models or simulates anything yet.
   Math Biosci, J R Soc Interface joined by OR; publication date 2024 onward).
 
 Run order (from this folder): `python scripts/s1_inspect_data.py` then `python scripts/s1_make_tables.py`.
+* `data/raw/flunet/` -- WHO FluNet export (VIW_FNT.csv) and field list, downloaded by Bernard 2026-12-12.
+  Cite: Global Influenza Surveillance and Response System (GISRS), WHO, FluNet. Excluded from git until WHO terms are confirmed.
+* `papers/sources/` -- Rypdal & Sugihara (2019) paper (CC BY 4.0), supplementary information and reporting summary.

@@ -9,4 +9,7 @@ OpenDengue: 54 long weekly series (>= 12 y, >= 90% complete); {'Admin2': 29, 'Ad
 NOAA series audited:                series      start        end  weeks
 San Juan, Puerto Rico 1990-04-30 2013-04-23   1196
         Iquitos, Peru 2000-07-01 2013-06-25    676
+C7/C8 passed: FluNet has 195,392 rows; 89 exact duplicate rows removed; no conflicting rows remain.
+C9 passed: all 27 countries of Rypdal & Sugihara (2019) are present in FluNet.
+FluNet: 192 countries; 113 with >= 10 reported years, 76 with >= 15; span 1995-01-02 to 2026-12-07.
 ALL CHECKS PASSED

@@ -16,6 +16,7 @@ Inputs : data/derived/s1_opendengue_long_weekly_summary.csv
 Outputs: papers/tables/s1_opendengue_table.tex
          papers/tables/s1_noaa_table.tex
          papers/tables/s1_pubmed_table.tex
+         papers/tables/s1_flunet_table.tex
          papers/tables/s1_numbers.tex   (\\newcommand macros for numbers
                                           quoted in the running text)
 
@@ -24,7 +25,9 @@ Checks (stop with a clear error):
   K2  the OpenDengue summary has one row per series and no missing values in
       the columns we print;
   K3  macro values written to s1_numbers.tex are recomputed a second way and
-      must agree (e.g. number of series by level must sum to the total).
+      must agree (e.g. number of series by level must sum to the total);
+  K4  all 27 influenza countries of Rypdal & Sugihara (2019) are in the
+      FluNet summary.
 
 Run from the project root:   python scripts/s1_make_tables.py
 """
@@ -115,6 +118,35 @@ for _, r in pm.iterrows():
 lines += [r"\bottomrule", r"\end{tabular}"]
 open(os.path.join(TAB, "s1_pubmed_table.tex"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
+# ---- FluNet: the 27 Rypdal-Sugihara countries -------------------------------
+flu_f = os.path.join(DER, "s1_flunet_country_summary.csv")
+flu_m = os.path.join(DER, "s1_flunet_meta.csv")
+for f in (flu_f, flu_m):
+    if not os.path.isfile(f):
+        fail(f"missing {f}; run s1_inspect_data.py first")
+flu = pd.read_csv(flu_f)
+fmeta = pd.read_csv(flu_m).iloc[0]
+rs = flu[flu["in_rypdal_sugihara_2019"]].sort_values("years_with_40wk", ascending=False)
+if len(rs) != 27:                                   # K4: all 27 countries present
+    fail(f"expected 27 Rypdal-Sugihara countries in FluNet summary, found {len(rs)}")
+lines = [r"\begin{longtable}{@{}l r r r r r@{}}",
+         r"\caption{The 27 countries of \citet{Rypdal2019} (their Fig.~4) in our FluNet export "
+         r"(file \texttt{data/derived/s1\_flunet\_country\_summary.csv}). Years = calendar years with "
+         r"at least 40 reported weeks (all years / before 2020); Zero = share of reported weeks with no "
+         r"positive specimen; Med = median weekly positives; Test ratio = median weekly specimens "
+         r"tested in 2023--25 divided by 2010--12 (-- where not computable). The UK appears in FluNet "
+         r"by nation; England is shown.}\label{tab:flu}\\",
+         r"\toprule Country & First week & Years & Before 2020 & Zero & Med\,/\,Test ratio\\ \midrule\endfirsthead",
+         r"\toprule Country & First week & Years & Before 2020 & Zero & Med\,/\,Test ratio\\ \midrule\endhead",
+         r"\bottomrule\endlastfoot"]
+for _, r in rs.iterrows():
+    tr = "--" if pd.isna(r["testing_ratio_2324_vs_1012"]) else f"{r['testing_ratio_2324_vs_1012']:g}"
+    lines.append(f"{tex_escape(r['country'])} & {r['first']} & {int(r['years_with_40wk'])} & "
+                 f"{int(r['years_with_40wk_before_2020'])} & {r['zero_frac']:.2f} & "
+                 f"{r['median_weekly_pos']:g}\\,/\\,{tr}\\\\")
+lines.append(r"\end{longtable}")
+open(os.path.join(TAB, "s1_flunet_table.tex"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
 # ---- numbers quoted in the text, as macros ---------------------------------
 n_total = len(od)
 by_level = od["level"].value_counts()
@@ -141,7 +173,21 @@ macros = {
     "PMall": int(pm.loc[pm.topic.str.startswith("all"), "pubmed_hits_2024_2026"].iloc[0]),
     "PMcovid": int(pm.loc[pm.topic.str.startswith("COVID"), "pubmed_hits_2024_2026"].iloc[0]),
     "NOAAseasons": seasons_total,
+    "SJmax": int(noaa.loc[noaa.series.str.startswith("San Juan"), "max_weekly"].iloc[0]),
+    "NFLUcountries": int(fmeta["n_countries"]),
+    "NFLUdup": int(fmeta["exact_duplicate_rows_removed"]),
+    "FLUfirst": str(fmeta["first_week"]), "FLUlast": str(fmeta["last_week"]),
+    "NFLUten": int((flu["years_with_40wk"] >= 10).sum()),
+    "NFLUfifteen": int((flu["years_with_40wk"] >= 15).sum()),
+    "NFLUtenPre": int((flu["years_with_40wk_before_2020"] >= 10).sum()),
+    "NRSflu": int((rs["years_with_40wk"] >= 10).sum()),
+    "NRSfluShort": int((rs["years_with_40wk"] < 10).sum()),
+    "FLUtestMedian": f"{flu['testing_ratio_2324_vs_1012'].median():.1f}",
+    "NFLUtestRatio": int(flu["testing_ratio_2324_vs_1012"].notna().sum()),
 }
+# K3 (continued): the long/short split of the 27 countries must add up
+if macros["NRSflu"] + macros["NRSfluShort"] != 27:
+    fail("Rypdal-Sugihara country split does not sum to 27")
 with open(os.path.join(TAB, "s1_numbers.tex"), "w", encoding="utf-8") as f:
     f.write("% written by scripts/s1_make_tables.py -- do not edit by hand\n")
     for k, v in macros.items():

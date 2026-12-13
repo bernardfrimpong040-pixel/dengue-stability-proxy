@@ -10,3 +10,5 @@ data/raw/noaa_dengue_challenge/
 # run output sent back for checking
 run_output_*.txt
 __pycache__/
+# WHO FluNet export: keep out of the public repo until you confirm WHO terms
+data/raw/flunet/

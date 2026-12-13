@@ -27,7 +27,14 @@ comes from these files):
   data/derived/s1_opendengue_long_weekly_summary.csv
   data/derived/s1_opendengue_long_weekly_subset.csv
   data/derived/s1_noaa_summary.csv
+  data/derived/s1_flunet_country_summary.csv
   data/derived/s1_checks_log.txt
+
+  3. WHO FluNet export (VIW_FNT.csv, sent by Bernard 2026-12-12): weekly
+     laboratory-confirmed influenza counts by country, 1995-2026.
+     -> one weekly series per country; years with >= 40 reported weeks,
+        zero share, testing-volume growth, and whether the country was one of
+        the 27 analysed by Rypdal & Sugihara (2019).
 
 Built-in checks (the script stops with a clear message if any fails)
   C1  input files exist and their SHA-256 match the values recorded when we
@@ -39,7 +46,10 @@ Built-in checks (the script stops with a clear message if any fails)
       (same input -> same output; there is no randomness here, so the two
       passes must agree byte for byte);
   C6  an independent count: the number of weeks per series computed by a
-      different route (date arithmetic) agrees with the row count.
+      different route (date arithmetic) agrees with the row count;
+  C7  the FluNet table has the expected number of rows;
+  C8  after removing exact duplicate rows, no country-week-site type appears twice;
+  C9  all 27 influenza countries of Rypdal & Sugihara (2019) are found in FluNet.
 
 Run from the project root:   python scripts/s1_inspect_data.py
 """
@@ -73,6 +83,19 @@ EXPECTED_SHA = {
     os.path.join(RAW_NOAA, "combined_iquitos_testing.csv"):
         "4fcbccc06eb8d2849e7f8a0222690e63e40807712ae34329e31c51f4b73c7615",
 }
+# WHO FluNet export sent by Bernard on 2026-12-12 (Direction F)
+RAW_FLU = os.path.join(ROOT, "data", "raw", "flunet")
+EXPECTED_SHA[os.path.join(RAW_FLU, "VIW_FNT.csv")] = \
+    "de997ee822b1135b35af7d10f0f37a6bb7e23391271b81198fa2076190456e92"
+EXPECTED_ROWS_FLUNET = 195_392        # data rows in VIW_FNT.csv
+# the 27 countries analysed by Rypdal & Sugihara (2019, Fig. 4), as FluNet names them
+RS2019_FLU = ["Germany", "Portugal", "Greece", "Finland",
+              # FluNet reports the UK by nation only; England stands in for it here
+              "United Kingdom, England", "Croatia",
+              "Chile", "Japan", "Romania", "China", "Argentina", "Spain", "Canada",
+              "Belgium", "Australia", "Norway", "Italy", "Sweden", "Switzerland",
+              "France", "Latvia", "New Zealand", "Denmark", "Israel", "Slovenia",
+              "South Africa", "Czechia"]
 EXPECTED_ROWS_TEMPORAL = 2_941_773   # rows in Temporal_extract_V1_4.csv
 MIN_YEARS, MIN_COVERAGE = 12.0, 0.90  # what we call a "long, nearly complete" series
 
@@ -235,6 +258,69 @@ for city, fn in [("San Juan, Puerto Rico", "combined_sanjuan_testing.csv"),
 noaa = pd.DataFrame(noaa_rows)
 noaa.to_csv(os.path.join(OUT, "s1_noaa_summary.csv"), index=False)
 log("NOAA series audited: " + noaa[["series", "start", "end", "weeks"]].to_string(index=False))
+
+# ---------------------------------------------------------------------------
+# 3. WHO FluNet export (influenza, Direction F)
+# ---------------------------------------------------------------------------
+# FluNet gives, per country and ISO week, laboratory counts of influenza-positive
+# specimens (INF_ALL) and specimens processed (SPEC_PROCESSED_NB), separately for
+# each surveillance-site type (ORIGIN_SOURCE: SENTINEL / NONSENTINEL / NOTDEFINED).
+# To get one weekly series per country we
+#   (i) drop rows that are exact copies of another row (these exist), then
+#   (ii) add the site types together for each country-week.
+flu = pd.read_csv(os.path.join(RAW_FLU, "VIW_FNT.csv"), low_memory=False)
+if len(flu) != EXPECTED_ROWS_FLUNET:      # C7: size of the FluNet table
+    fail(f"FluNet export has {len(flu)} rows, expected {EXPECTED_ROWS_FLUNET}")
+n_exact_dup = int(flu.duplicated().sum())
+flu = flu.drop_duplicates()
+key = ["COUNTRY_CODE", "ISOYW", "ORIGIN_SOURCE"]
+if flu.duplicated(key).any():              # C8: after removing exact copies,
+    fail("FluNet has conflicting rows for the same country-week-site type")  # none may remain
+log(f"C7/C8 passed: FluNet has {EXPECTED_ROWS_FLUNET:,} rows; "
+    f"{n_exact_dup} exact duplicate rows removed; no conflicting rows remain.")
+flu["date"] = pd.to_datetime(flu["ISO_WEEKSTARTDATE"])
+wk = (flu.groupby(["COUNTRY_CODE", "COUNTRY_AREA_TERRITORY", "date"])
+         .agg(inf=("INF_ALL", lambda s: s.sum(min_count=1)),
+              proc=("SPEC_PROCESSED_NB", lambda s: s.sum(min_count=1)),
+              hemisphere=("HEMISPHERE", "first"), season=("FLUSEASON", "first"))
+         .reset_index())
+flu_rows = []
+for (cc, name), d in wk.groupby(["COUNTRY_CODE", "COUNTRY_AREA_TERRITORY"]):
+    d = d.dropna(subset=["inf"]).sort_values("date")
+    if len(d) == 0:
+        continue
+    per_year = d.groupby(d["date"].dt.isocalendar().year).size()
+    good = per_year[per_year >= 40]          # a "reported year" has >= 40 weeks
+    pre = d[d["date"] < "2020-01-01"]
+    flu_rows.append(dict(
+        code=cc, country=name, hemisphere=d["hemisphere"].iloc[0],
+        reporting_season=d["season"].mode().iloc[0],
+        first=d["date"].min().date(), last=d["date"].max().date(),
+        weeks_reported=len(d), years_with_40wk=len(good),
+        years_with_40wk_before_2020=int((good.index < 2020).sum()),
+        zero_frac=round(float((d["inf"] == 0).mean()), 3),
+        median_weekly_pos=float(d["inf"].median()), total_pos=float(d["inf"].sum()),
+        tested_missing_frac=round(float(d["proc"].isna().mean()), 3),
+        # testing volume growth: median weekly specimens 2023-25 / 2010-12
+        testing_ratio_2324_vs_1012=round(float(
+            d.loc[d["date"].dt.year.isin([2023, 2024, 2025]), "proc"].median() /
+            d.loc[d["date"].dt.year.isin([2010, 2011, 2012]), "proc"].median()), 2)
+        if d.loc[d["date"].dt.year.isin([2010, 2011, 2012]), "proc"].median() > 0 else np.nan,
+        in_rypdal_sugihara_2019=name in RS2019_FLU,
+    ))
+flu_sum = pd.DataFrame(flu_rows).sort_values("years_with_40wk", ascending=False).reset_index(drop=True)
+missing_rs = sorted(set(RS2019_FLU) - set(flu_sum["country"]))
+if missing_rs:                              # C9: every R&S country must be found by name
+    fail("these Rypdal-Sugihara countries are not found in FluNet: " + repr(missing_rs))
+log("C9 passed: all 27 countries of Rypdal & Sugihara (2019) are present in FluNet.")
+flu_sum.to_csv(os.path.join(OUT, "s1_flunet_country_summary.csv"), index=False)
+pd.DataFrame([dict(rows=EXPECTED_ROWS_FLUNET, exact_duplicate_rows_removed=n_exact_dup,
+                   first_week=flu["date"].min().date(), last_week=flu["date"].max().date(),
+                   n_countries=len(flu_sum))]).to_csv(
+    os.path.join(OUT, "s1_flunet_meta.csv"), index=False)
+log(f"FluNet: {len(flu_sum)} countries; {int((flu_sum.years_with_40wk >= 10).sum())} with >= 10 "
+    f"reported years, {int((flu_sum.years_with_40wk >= 15).sum())} with >= 15; span "
+    f"{flu['date'].min().date()} to {flu['date'].max().date()}.")
 
 with open(os.path.join(OUT, "s1_checks_log.txt"), "w", encoding="utf-8") as f:
     f.write("\n".join(LOG) + "\nALL CHECKS PASSED\n")
