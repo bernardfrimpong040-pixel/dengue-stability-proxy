@@ -3,6 +3,10 @@
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,longtable,natbib,url,amsfonts}
 \usepackage{xurl}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{pdfpages}
+\graphicspath{{../images/}}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{3em}
 \setlength{\LTcapwidth}{\textwidth}
@@ -19,12 +23,24 @@
 \input{tables/s3_numbers.tex}
 \input{tables/s4_numbers.tex}
 \input{tables/s5_numbers.tex}
+\input{tables/f_numbers.tex}
 \title{Disease-modelling project: all stages so far}
 \author{Prepared for Bernard Frimpong}
 \date{Last rebuilt 13 December 2026}
 \begin{document}
 \maketitle
 \tableofcontents
+\clearpage
+\part{Stage 6: manuscript and supplementary material}
+\input{ds_stage6_body.tex}
+\clearpage
+\addcontentsline{toc}{section}{Manuscript (as submitted for review)}
+\includepdf[pages=-]{ms_manuscript.pdf}
+\addcontentsline{toc}{section}{Electronic supplementary material}
+\includepdf[pages=-]{ms_supplement.pdf}
+\clearpage
+\part{Stage 5: publication figures}
+\input{ds_stage5_body.tex}
 \clearpage
 \part{Stage 4: held-out confirmatory test}
 \input{ds_stage4_body.tex}

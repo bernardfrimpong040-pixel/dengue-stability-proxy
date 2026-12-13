@@ -9,13 +9,19 @@ Checks: G1 inputs present; G2 the verdict in the file equals the pre-registered 
 recomputed here; G3 every hold-out country has 7-9 seasons and n_eff = seasons - 1.
 Run from the project root:  python scripts/s5_make_tables.py
 """
-import os, sys
+import os, re, sys
 import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DER = os.path.join(ROOT, "data", "derived")
 TAB = os.path.join(ROOT, "papers", "tables"); os.makedirs(TAB, exist_ok=True)
+
+
+def tex_minus(s):
+    """Typeset negative numbers with a true minus sign (\\ensuremath{-}, valid in text
+    and in maths) instead of a hyphen; dates such as 1995-01-02 are left alone."""
+    return re.sub(r"(?<![\w$.])-(?=\d)", r"\\ensuremath{-}", s)
 fs = ["s5_holdout_sites.csv", "s5_holdout_pooled.csv", "s5_holdout_loo.csv",
       "s5_holdout_power.csv", "s5_all30_pooled.csv", "s4_pooled.csv", "s4b_trend_partial.csv"]
 for f in fs:
@@ -55,7 +61,7 @@ for kind, lab in [("raw_pearson", "Raw Pearson"), ("partial_given_year", "Partia
     if kind == "raw_pearson":
         L1.append(r"\midrule")
 L1 += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s5_compare_table.tex"), "w").write(("\n".join(L1) + "\n").replace("-0.00", "0.00"))
+open(os.path.join(TAB, "s5_compare_table.tex"), "w").write(tex_minus(("\n".join(L1) + "\n").replace("-0.00", "0.00")))
 
 # (a rounded -0.00 is printed as 0.00)
 # per-country hold-out table
@@ -69,7 +75,7 @@ for _, r in S.iterrows():
     L2.append(f"{nm} & {r.hemisphere} & {int(r.n)} & {r.pr_G_hat:.2f} & {r.r_G_hat:.2f} & "
               f"{r.pr_lam_mean:.2f} & {r.r_lam_mean:.2f} & {r.pr_mean_I:.2f}\\\\")
 L2 += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s5_sites_table.tex"), "w").write("\n".join(L2) + "\n")
+open(os.path.join(TAB, "s5_sites_table.tex"), "w").write(tex_minus("\n".join(L2) + "\n"))
 
 g = L[L.predictor == "G_hat"]
 mac = {"HOverdict": v.verdict, "HOG": f"{v.pooled:.2f}", "HOGLo": f"{v.lo95:.2f}", "HOGHi": f"{v.hi95:.2f}",
@@ -89,5 +95,5 @@ mac["AllParLamTau"] = f"{C[(C.predictor=='lam_mean')&(C.correlation=='partial_gi
 with open(os.path.join(TAB, "s5_numbers.tex"), "w") as h:
     h.write("% written by scripts/s5_make_tables.py -- do not edit by hand\n")
     for k, val in mac.items():
-        h.write(f"\\newcommand{{\\{k}}}{{{val}}}\n".replace("{-0.00}", "{0.00}"))
+        h.write(tex_minus(f"\\newcommand{{\\{k}}}{{{val}}}\n".replace("{-0.00}", "{0.00}")))
 print(mac); print("ALL CHECKS PASSED")

@@ -52,3 +52,17 @@ Report: `papers/ds_stage4_holdout_report.pdf`. Combined PDF: `papers/ds_master_a
 * `scripts/s5_holdout_test.py` -- pre-registered test on the 15 held-out FluNet countries (checks H1-H5).
 * `scripts/s5_make_tables.py` -- Stage 4 tables and number macros (checks G1-G3).
 Full run order: as Stage 3b, then s5_holdout_test, s5_make_tables.
+
+## Stage 5 (publication figures)
+Report: `papers/ds_stage5_figures_report.pdf`. Figures: `images/fig1_estimator.png` ... `images/fig5_trends.png`
+(175 mm wide, 400 dpi, J R Soc Interface double column).
+* `scripts/fig_common.py` -- shared style and layout checks L1-L6 (size, text >= 7 pt, nothing outside, no overlaps, nothing over data).
+* `scripts/f1_estimator.py`, `f2_theory.py`, `f3_ranking.py`, `f4_forest.py`, `f5_trends.py` -- one script per figure, each with its own data checks.
+* `scripts/f_make_tables.py` -- caption numbers (checks N1-N3).
+Full run order: as Stage 4, then f1_estimator, f2_theory, f3_ranking, f4_forest, f5_trends, f_make_tables.
+
+## Stage 6 (manuscript and supplementary material)
+Manuscript: `papers/ms_manuscript.pdf`; supplement: `papers/ms_supplement.pdf`; notes and decisions: `papers/ds_stage6_manuscript_report.pdf`.
+Sources: `papers/ms_manuscript.tex`, `ms_supplement.tex`, `ms_preamble.tex`, `ms_references.bib` (clean list, every DOI checked).
+Build order (cross-references between the two documents): supplement, manuscript, each with pdflatex, bibtex, pdflatex; then both once more.
+* `scripts/m_check_manuscript.py` -- quality checks of the built PDFs (Q1-Q8: references resolved, abstract <= 200 words, keywords, every figure/table cited, DOIs, forbidden phrases, files present; warnings W1-W3).

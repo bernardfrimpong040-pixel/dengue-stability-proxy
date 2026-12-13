@@ -1,0 +1,114 @@
+% Body of the Stage 5 report: publication figures. Numbers from papers/tables/f_numbers.tex and earlier stages.
+
+\FloatBarrier
+\section{What this stage contains}
+
+This stage makes the paper's five main figures for the story that Stage~4 settled.
+\begin{itemize}
+\item \textbf{The story.} The published multiplier is a ratio of second moments, not a reproduction-type quantity (theory). It replicates as a predictor of next-season influenza size, but it does not beat mean incidence. Much of its skill goes once rising testing is accounted for. The theory's growth term failed a pre-registered test on held-out countries.
+\item \textbf{The plan came first.} Before any drawing, the Stage~2a figure plan was rewritten for this story (next section).
+\item \textbf{Format.} Every figure is drawn by its own script at the journal's double-column width, 175\,mm, with text no smaller than 7\,pt. Each is saved as a 400-dpi PNG of exactly that width, so nothing is rescaled later.
+\item \textbf{Built-in checks.} Every script checks its numbers against the result files written by the analysis scripts. Six layout checks (L1--L6 in \texttt{fig\_common.py}) stop the script if any of these fail:
+  \begin{itemize}
+  \item the size is exactly the journal width, and no taller than 250\,mm;
+  \item no text is below 7\,pt or runs outside the figure;
+  \item no two pieces of text overlap;
+  \item no legend or note covers data, including any line that merely passes through it.
+  \end{itemize}
+\item \textbf{Second check.} The figures also passed an independent layout checker, and I looked at a crop of every panel.
+\end{itemize}
+
+\FloatBarrier
+\section{The revised figure plan}
+Each figure answers one question. The Stage~2a plan had Figure~4 as ``San Juan revisited'' and Figure~5 as a dengue multi-site figure. Both were dropped when the project moved to influenza, and the trend analysis now has a figure of its own.
+\begin{description}
+\item[Figure 1.] What is the estimator, and what does it predict, on one country?
+\item[Figure 2.] What does it measure in theory, and does simulation agree?
+\item[Figure 3.] Where the truth is known, does it rank the susceptible pool?
+\item[Figure 4.] Across 30 countries, does it predict next-season size, with and without the trend in season year?
+\item[Figure 5.] Why does the skill on counts not mean information about susceptibles?
+\end{description}
+Supplementary figures, still to make: data coverage of all 30 countries, robustness to window choices, and the dengue series.
+
+\FloatBarrier
+\section{Figure 1: the estimator on one country}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig1_estimator.png}
+\caption{\textbf{The inter-outbreak multiplier and where it is computed.} (a)~Weekly influenza-positive specimens in Canada (FluNet), log scale; weeks with no positives are open circles at the floor marked 0. Shaded: the 16-week assessment interval of each analysed season, ending 16 weeks before the season's onset. Hatched: March 2020 to December 2022, excluded. (b)~The running estimate $\hat\lambda_t$, the slope of a least-squares fit through the origin of $y_{t+1}$ on $y_t$ over the 12 preceding pairs of weeks. Blue: values inside the assessment intervals, whose mean is the season's $\langle\hat\lambda\rangle$. Dashed: $\lambda=1$. (c)~One window: the last one of the season with the median $\langle\hat\lambda\rangle$ among the seasons \FCanFirst--\FCanLast{} (here 2017): the 12 pairs, the fit $\hat\lambda=\FWinSlope$, and the line $y_{t+1}=y_t$. (d)~$\langle\hat\lambda\rangle$ against positives in the next 52 weeks for the \FCanN{} analysed seasons, coloured by season year; Pearson $r=\FCanR$. Files: \texttt{data/derived/f1\_canada\_weekly.csv}, \texttt{f1\_canada\_window.csv}, \texttt{s4\_seasons.csv}.}
+\label{fig:one}
+\end{figure}
+
+\paragraph{What it shows.} The estimate is computed in the quiet weeks before each season (panel~a, shaded). In those weeks counts are rising slowly from the summer trough, and $\hat\lambda_t$ stays below~1 in \FBlockBelow\,\% of weeks (panel~b), close to the steady state of Proposition~1. Panel~c makes the estimator concrete: it is one least-squares slope through the origin, and $0.80$ means that next week's count is on average 80\,\% of this week's within the window.
+
+Panel~d is the original claim on one country: seasons with a higher $\langle\hat\lambda\rangle$ were followed by larger outbreaks ($r=\FCanR$). The colours show the catch. The late seasons (yellow) have both the highest $\langle\hat\lambda\rangle$ and by far the largest outbreaks. Next-season size grew from about \FCanSizeMin{} thousand to \FCanSizeMax{} thousand positives over the period, mostly because testing grew (Figure~\ref{fig:five}). A correlation across seasons can therefore come from the shared trend in time rather than from susceptibles. This is exactly what Figures~\ref{fig:four} and~\ref{fig:five} test.
+
+\FloatBarrier
+\section{Figure 2: what the multiplier measures}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig2_theory.png}
+\caption{\textbf{Theorems 1 and 2 in pictures.} (a)~Long-run value $\lambda_\infty$ of the estimator against the true weekly multiplier $m$ (Theorem~1, closed form $\lambda_\infty=(m+\iota(1+m))/(2-m^2+\iota(1+m))$ for full reporting and no background cases) for import rates $\iota=0.1$, 1 and 10 infections per week. Dashed: $\lambda=m$. (b)~$\lambda_\infty$ against $\iota$ at $m=0.5$, 0.8 and 0.95. Open circles: the single import rate, $\iota=m$, at which $\lambda_\infty=m$ (Proposition~1). (c)~Theory against simulation: Theorem~1 on 48 parameter sets, each a 400{,}000-week stationary simulation over all reporting fractions and background levels of the Stage~2a grid (open circles); Theorem~2 on the 8 seasonal scenarios of the pilot simulator, with 27-week blocks and 12-pair windows (filled diamonds). Largest errors: \TOneErr{} and \PfiveAerr. Files: \texttt{data/derived/f2\_theory\_curves.csv}, \texttt{s2\_theorem\_check.csv}, \texttt{s3\_theory\_grid.csv}.}
+\label{fig:two}
+\end{figure}
+
+\paragraph{What it shows.} Panel~a: for a given true multiplier, the estimate can be almost anything between its no-import value and~1, depending on imports. It lies above $m$ when imports are large and below it when they are small. Panel~b turns this round: at a fixed $m$, the estimate rises steadily with imports and reaches~$m$ only at one particular import rate. So a high $\hat\lambda$ is as much a sign of many imported or background cases as of a large susceptible pool.
+
+Where does this come from? The estimator is a ratio $\sum y_ty_{t+1}/\sum y_t^2$. The means enter both the top and the bottom through $\mu_y^2$. As counts grow, the ratio is pulled towards~1 whatever the transmission is. Panel~c shows that the formulas are exact in the stationary case and accurate to the third decimal in the seasonal case, so the later figures can be read with the theory in hand.
+
+\FloatBarrier
+\section{Figure 3: ranking the susceptible pool where the truth is known}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig3_ranking.png}
+\caption{\textbf{How well each estimator orders seasons by their susceptible fraction, in simulation.} Seasonally forced stochastic epidemic: 27-week quiet block per season, susceptible fraction drawn uniformly on $[0.25,0.38]$, reporting fraction 0.5. Imports vary between seasons with coefficient of variation $c$. Each scenario has 300 simulated sites $\times$ 20 seasons. For each site, the Spearman correlation between the estimator and the true susceptible fraction. Boxes: 25th--75th percentiles across sites; whiskers: 5th--95th; line: median; white marker: mean. Crosses: Theorem~2's prediction of the mean (for $\langle\hat\lambda\rangle$ and $\langle I\rangle$ where imports vary). (a)~Median about 30 reported cases per week in the block; (b)~about 250. Files: \texttt{data/derived/f3\_ranking\_boxes.csv}, \texttt{s2b\_sim\_sites.csv}, \texttt{s3\_theory\_ranking.csv}.}
+\label{fig:three}
+\end{figure}
+
+\paragraph{What it shows.} When imports are the same every season, mean incidence ranks the susceptible pool almost perfectly (mean correlation \FRankIConst{} at 250 cases per week), better than the proxy (\FRankLamConst). When imports vary from season to season, mean incidence tracks the imports instead and its skill collapses (\FRankIHi{} at $c=1$). The proxy keeps much of its skill (\FRankLamHi). That is the proxy's real advantage in principle: Theorem~2 says it responds to the \emph{growth} of the expected level, which imports shift less than the level itself.
+
+The corrected multiplier $\hat m_c$ does poorly throughout (\FRankMcHi). The reason is that in a seasonal block the multiplier is not constant, which is what $\hat m_c$ assumes. The theory (crosses) predicts the mean of each box closely.
+
+The data in Figure~\ref{fig:four} ask whether this advantage appears in real surveillance. The answer is no: there, mean incidence is at least as good.
+
+\FloatBarrier
+\section{Figure 4: thirty countries, with and without the trend}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig4_forest.png}
+\caption{\textbf{Correlation of each predictor with next-season influenza size in 30 countries.} Filled markers: Pearson correlation across seasons within a country. Open markers: partial correlation given season year, i.e.\ after removing a straight-line trend in season year from predictor and outcome. Main countries (top): the 15 that met the pre-registered usability rules with at least 10 complete seasons. Held-out countries (bottom): the 15 that met the same rules with 7--9 seasons, analysed only after the main results were fixed. Seasons touching 2020--2022 are excluded. Shaded rows: DerSimonian--Laird random-effects pooled estimates (diamonds) with 95\,\% intervals, on Fisher's $z$, with effective sample size $n-1$ for the partial correlations. The pre-registered hold-out test concerns the open diamond of $\hat G$ in the held-out row. Files: \texttt{data/derived/f4\_forest\_rows.csv} and the pooled-result files named in the Stage~4 report.}
+\label{fig:four}
+\end{figure}
+
+\paragraph{What it shows.} Read the filled diamonds first. On raw counts, $\langle\hat\lambda\rangle$ and $\langle I\rangle$ predict next-season size in the main countries and again in the held-out countries. The original claim replicates. Mean incidence does at least as well (panel~b), unlike in the simulation of Figure~\ref{fig:three}.
+
+Then read the open diamonds. Once the trend in season year is removed, both shrink towards zero. The growth term $\hat G$ (panel~c) is the one predictor that looked better after detrending in the main countries. In the held-out countries its open diamond sits on zero: the pre-registered test was not confirmed.
+
+The per-country markers explain why the pooled values are cautious. With 7--16 seasons per country, single correlations range from strongly negative to strongly positive. Only pooling across countries gives an interpretable answer.
+
+\FloatBarrier
+\section{Figure 5: rising testing, and what it does to the correlations}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig5_trends.png}
+\caption{\textbf{Why skill on counts is not information about susceptibles.} (a)~Specimens tested per year in each analysed country (grey; \FVolN{} of the 30 report specimen numbers in complete years, i.e.\ with specimens in at least 48 weeks), relative to that country's first complete year, log scale. Black: median across countries, drawn where at least five report. Grey band: 2020--2022. Among the \FFoldN{} countries with complete data by 2012, the median growth from the first three complete years was \FFoldEarly-fold by 2017--2019 and \FFoldLate-fold by 2023--2025. (b)~Pooled correlation with next-season size in the main 15 countries for each predictor, under four readings. On positive counts or on test positivity (positives divided by specimens tested; \NPosSites{} countries with enough data), each either raw (filled) or given season year (open). Lines: 95\,\% intervals. Files: \texttt{data/derived/f5\_testing\_volume.csv}, \texttt{f5\_fold\_change.csv}, \texttt{s4\_pooled.csv}, \texttt{s4b\_trend\_partial.csv}.}
+\label{fig:five}
+\end{figure}
+
+\paragraph{What it shows.} Panel~a: testing in the analysed countries roughly doubled by 2017--2019 and roughly quadrupled by 2023--2025. Because FluNet counts are positive specimens, both the quiet-week counts and next season's total rise with testing. (The Stage~1 audit's ``about five-fold'' compared 2023--25 with 2010--12 across all 120 FluNet countries with data. The figures here use the 25 analysed countries with early data, on the same footing as panel~a.)
+
+Panel~b shows the consequence. $\langle\hat\lambda\rangle$ and $\langle I\rangle$ predict size on raw counts. Divide out testing volume (positivity), or remove the trend in season year, and every interval for these two predictors includes zero. The growth term keeps a positive value after detrending in these main countries, but Figure~\ref{fig:four} shows that this did not hold up on new countries.
+
+\FloatBarrier
+\section{Next stage}
+The manuscript, following \texttt{claude/manuscript\_guidelines.md}, built around these five figures. The plan:
+\begin{itemize}
+\item \textbf{Main text:} theory (Section~2, Theorems~1--2 and Propositions~1--4 with full proofs in the supplement), the simulation test, the 30-country analysis with the pre-registered hold-out, and the testing-trend analysis.
+\item \textbf{Supplement:} derivations, per-country tables, robustness to window choices, the dengue results, and data coverage.
+\end{itemize}
+I will need your answers on authorship and the journal before the title page and cover letter.

@@ -1,0 +1,276 @@
+\documentclass[11pt]{article}
+\input{ms_preamble.tex}
+\externaldocument[M-]{ms_manuscript}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\title{Electronic supplementary material for\\ ``What does the inter-outbreak multiplier measure? Theory and a thirty-country test on influenza surveillance''}
+\author{Bernard Frimpong}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Model, moments and an identity for the estimator}\label{sec:s-model}
+
+\paragraph{Notation.} Time $t$ counts weeks; $x_t$ is the number of new infections and $y_t$ the number of reported cases in week $t$. In the quiet weeks between outbreaks,
+\begin{equation}
+x_{t+1}\mid x_t\sim\mathrm{Poisson}(m_tx_t+\iota),\qquad y_t\mid x_t\sim\mathrm{Poisson}(\rho x_t+b),\label{eq:s-model}
+\end{equation}
+with weekly multiplier $m_t$, mean import rate $\iota\ge0$, reporting fraction $\rho\in(0,1]$ and mean background reports $b\ge0$; reports are independent across weeks given the infections. A Poisson total arises when each infection independently produces a Poisson number of next-week infections with mean $m_t$ and imports arrive as an independent Poisson stream.
+
+\paragraph{Where the multiplier comes from.} In the SIR model $\dot S=-\beta SI$, $\dot I=\beta SI-\gamma I$, every state with $I=0$ is an equilibrium. Writing $I=\varepsilon$ small near an equilibrium with susceptible level $S^*$ gives $\dot\varepsilon=(\beta S^*-\gamma)\varepsilon+O(\varepsilon^2)$, so infections grow or decay at rate $\beta S^*-\gamma$ and, sampled weekly, by the factor $m=\exp(\beta S^*-\gamma)$ per week. This factor increases with $S^*$, which is the basis of the proxy of \cite{Rypdal2019}.
+
+\paragraph{Stationary moments.} Take $m_t=m<1$. By the tower rule, $\mathbb{E}[x_{t+1}]=m\mathbb{E}[x_t]+\iota$, so the stationary mean is
+\begin{equation}
+\mu=\frac{\iota}{1-m}.\label{eq:s-mu}
+\end{equation}
+By the law of total variance, with $\mathrm{Var}(x_{t+1}\mid x_t)=mx_t+\iota$,
+$\mathrm{Var}(x_{t+1})=\mathbb{E}[mx_t+\iota]+m^2\mathrm{Var}(x_t)=(m\mu+\iota)+m^2\mathrm{Var}(x_t)$. Since $\iota=\mu(1-m)$ by \eqref{eq:s-mu}, $m\mu+\iota=\mu$, and in the stationary state
+\begin{equation}
+s^2=\mathrm{Var}(x_t)=\frac{\mu}{1-m^2}.\label{eq:s-s2}
+\end{equation}
+For the lag-one covariance, $\mathrm{Cov}(x_t,x_{t+1})=\mathbb{E}[x_t(mx_t+\iota)]-\mu^2=m(s^2+\mu^2)+\iota\mu-\mu^2$; substituting $\iota\mu=\mu^2(1-m)$ leaves
+\begin{equation}
+\mathrm{Cov}(x_t,x_{t+1})=ms^2.\label{eq:s-cov}
+\end{equation}
+For the reports, with $\mu_y=\mathbb{E}[y_t]$,
+\begin{align}
+\mu_y&=\rho\mu+b,\label{eq:s-muy}\\
+\mathrm{Var}(y_t)&=\mathbb{E}[\rho x_t+b]+\mathrm{Var}(\rho x_t+b)=\mu_y+\rho^2s^2,\label{eq:s-vary}\\
+\mathrm{Cov}(y_t,y_{t+1})&=\mathrm{Cov}\bigl(\mathbb{E}[y_t\mid x_t],\mathbb{E}[y_{t+1}\mid x_{t+1}]\bigr)=\rho^2ms^2.\label{eq:s-covy}
+\end{align}
+In \eqref{eq:s-covy} the reporting noise drops out because it is independent across weeks.
+
+\paragraph{The estimator and a model-free identity.} For weeks $y_1,\dots,y_n$, minimising $\sum_{t=1}^{n-1}(y_{t+1}-\lambda y_t)^2$ over $\lambda$ (the derivative $-2\sum y_t(y_{t+1}-\lambda y_t)$ vanishes) gives
+\begin{equation}
+\lamhat=\frac{\sum_{t=1}^{n-1}y_ty_{t+1}}{\sum_{t=1}^{n-1}y_t^2}.\label{eq:s-lamhat}
+\end{equation}
+Dividing both sums by $n-1$ and writing them around the window mean $\bar y$, up to end effects of order $1/n$, $\frac{1}{n-1}\sum y_ty_{t+1}\approx\hat\gamma_1+\bar y^{\,2}$ and $\frac{1}{n-1}\sum y_t^2\approx\hat\gamma_0+\bar y^{\,2}$, where $\hat\gamma_0$ and $\hat\gamma_1$ are the sample variance and lag-one autocovariance. Hence
+\begin{equation}
+\lamhat\approx\frac{\hat\gamma_1+\bar y^{\,2}}{\hat\gamma_0+\bar y^{\,2}}=\frac{\hat r_1\hat\kappa+1}{\hat\kappa+1},\qquad \hat r_1=\frac{\hat\gamma_1}{\hat\gamma_0},\quad\hat\kappa=\frac{\hat\gamma_0}{\bar y^{\,2}}.\label{eq:s-decomp}
+\end{equation}
+The identity needs no model: the estimator is a function of the lag-one autocorrelation and the squared coefficient of variation of the counts in the window.
+
+\section{Constant transmission: Theorem 1 and its consequences}\label{sec:s-thm1}
+
+\begin{theorem}\label{thm:s-one}
+Under \eqref{eq:s-model} with $m_t=m\in[0,1)$, as $n\to\infty$,
+\begin{equation}
+\lamhat\to\lambda_\infty=\frac{\rho^2ms^2+\mu_y^2}{\rho^2s^2+\mu_y+\mu_y^2}=\frac{mq+1}{q+1+1/\mu_y},\qquad q=\frac{\rho^2s^2}{\mu_y^2}.\label{eq:s-thm1}
+\end{equation}
+\end{theorem}
+\begin{proof}
+For $m<1$ the pair $(x_t,y_t)$ is a Markov chain with a unique stationary law that it approaches geometrically fast, so it is ergodic. By the ergodic theorem the window averages converge to their expectations: $\frac{1}{n-1}\sum y_ty_{t+1}\to\mathbb{E}[y_ty_{t+1}]=\mathrm{Cov}(y_t,y_{t+1})+\mu_y^2=\rho^2ms^2+\mu_y^2$ by \eqref{eq:s-covy}, and $\frac{1}{n-1}\sum y_t^2\to\mathrm{Var}(y_t)+\mu_y^2=\rho^2s^2+\mu_y+\mu_y^2$ by \eqref{eq:s-vary}. The second limit is positive, so the ratio converges to the ratio of the limits. Dividing numerator and denominator by $\mu_y^2$ gives the second form.
+\end{proof}
+
+\begin{proposition}\label{prop:s-below}
+$\lambda_\infty<1$ for $m\in[0,1)$, and $\lambda_\infty=m$ if and only if $\mu_y=m/(1-m)$.
+\end{proposition}
+\begin{proof}
+In the second form of \eqref{eq:s-thm1}, numerator minus denominator is $mq+1-q-1-1/\mu_y=-(1-m)q-1/\mu_y<0$. Setting $\lambda_\infty=m$ and clearing the denominator gives $mq+1=mq+m+m/\mu_y$, that is $\mu_y=m/(1-m)$.
+\end{proof}
+
+\paragraph{Closed form.} With $\rho=1$ and $b=0$, $\mu_y=\mu$ and $q=s^2/\mu^2=1/(\mu(1-m^2))$. Multiplying numerator and denominator of the first form of \eqref{eq:s-thm1} by $(1-m^2)/\mu$,
+\[
+\lambda_\infty=\frac{m+\mu(1-m^2)}{1+(1+\mu)(1-m^2)}=\frac{m+\mu(1-m^2)}{2-m^2+\mu(1-m^2)},
+\]
+and since $\mu(1-m^2)=\frac{\iota}{1-m}(1-m)(1+m)=\iota(1+m)$,
+\begin{equation}
+\lambda_\infty=\frac{m+\iota(1+m)}{2-m^2+\iota(1+m)}\qquad(\rho=1,\ b=0).\label{eq:s-closed}
+\end{equation}
+Here $\mu=\iota/(1-m)$, so the condition $\mu=m/(1-m)$ of Proposition~\ref{prop:s-below} is $\iota=m$; directly, \eqref{eq:s-closed} at $\iota=m$ is $m(2+m)/(2+m)=m$.
+
+\begin{proposition}\label{prop:s-channels}
+In \eqref{eq:s-closed}: (i) at fixed $m$, $\lambda_\infty$ increases with $\iota$, from $m/(2-m^2)$ at $\iota=0$ to $1$ as $\iota\to\infty$; (ii) at fixed $\iota$, $\lambda_\infty$ increases with $m$.
+\end{proposition}
+\begin{proof}
+(i) Write \eqref{eq:s-closed} as $(A+u)/(B+u)$ with $u=\iota(1+m)\ge0$, $A=m$, $B=2-m^2$. Its derivative in $u$ is $(B-A)/(B+u)^2$, and $B-A=(1-m)(2+m)>0$. The limits at $u=0$ and $u\to\infty$ are $A/B$ and~1.
+(ii) Let $N=m+\iota+\iota m$ and $D=2-m^2+\iota+\iota m$, so $N'=1+\iota$ and $D'=\iota-2m$. Expanding,
+\begin{align*}
+N'D&=2-m^2+3\iota-\iota m^2+\iota m+\iota^2+\iota^2m,\\
+ND'&=-\iota m-2m^2+\iota^2+\iota^2m-2\iota m^2,
+\end{align*}
+so $N'D-ND'=2+m^2+\iota(3+2m+m^2)>0$.
+\end{proof}
+
+\begin{corollary}\label{cor:corrected}
+$m=\mathrm{Cov}(y_t,y_{t+1})/(\mathrm{Var}(y_t)-\mathbb{E}[y_t])$, and $\hat m_c=\hat\gamma_1/(\hat\gamma_0-\bar y)\to m$; the import rate, reporting fraction and background cancel.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:s-vary} and \eqref{eq:s-covy}, $\rho^2ms^2/(\mu_y+\rho^2s^2-\mu_y)=m$. The sample moments converge by the ergodic theorem, and the limit of the denominator, $\rho^2s^2$, is positive.
+\end{proof}
+
+\begin{remark}[Overdispersed reporting]\label{rem:nb}
+If reports are negative binomial with mean $\nu=\rho x_t+b$ and size $k$, then $\mathrm{Var}(y_t\mid x_t)=\nu+\nu^2/k$, and the same steps give $\mathrm{Var}(y_t)=\rho^2s^2(1+1/k)+\mu_y+\mu_y^2/k$ while $\mathrm{Cov}(y_t,y_{t+1})=\rho^2ms^2$ is unchanged. Theorem~\ref{thm:s-one} keeps its form with these moments; $\lambda_\infty$ is still below one and still depends on the count level.
+\end{remark}
+
+\section{Rising transmission: Theorem 2 and its consequences}\label{sec:s-thm2}
+
+Let $m_t$ vary, and write $\mu_t=\mathbb{E}[x_t]$ and $V_t=\mathrm{Var}(x_t)$; no stationarity is assumed. By the tower rule and the law of total variance,
+\begin{equation}
+\mu_{t+1}=m_t\mu_t+\iota,\qquad V_{t+1}=m_t\mu_t+\iota+m_t^2V_t,\label{eq:s-rec}
+\end{equation}
+exactly, for any sequence $m_t$.
+
+\paragraph{Expected products.} Given $x_t$, the reports $y_t$ and $y_{t+1}$ are independent, so $\mathbb{E}[y_ty_{t+1}]=\mathbb{E}\bigl[\mathbb{E}[y_t\mid x_t]\,\mathbb{E}[y_{t+1}\mid x_t]\bigr]$, with $\mathbb{E}[y_t\mid x_t]=\rho x_t+b$ and $\mathbb{E}[y_{t+1}\mid x_t]=\rho(m_tx_t+\iota)+b$. Multiplying out,
+\begin{equation}
+\mathbb{E}[y_ty_{t+1}]=\rho^2m_t(V_t+\mu_t^2)+\rho(\rho\iota+b)\mu_t+\rho bm_t\mu_t+b(\rho\iota+b),\label{eq:s-Eyy}
+\end{equation}
+and, from $\mathrm{Var}(y_t)=\rho\mu_t+b+\rho^2V_t$,
+\begin{equation}
+\mathbb{E}[y_t^2]=\rho^2V_t+\rho\mu_t+b+(\rho\mu_t+b)^2.\label{eq:s-Ey2}
+\end{equation}
+
+\begin{theorem}\label{thm:s-two}
+Let $W$ be the set of first weeks of the pairs in a window. Pool $R$ independent seasons with the same parameters by adding the numerators $\sum_{t\in W}y_ty_{t+1}$ and, separately, the denominators $\sum_{t\in W}y_t^2$. As $R\to\infty$ the pooled ratio converges to
+\begin{equation}
+\Lambda_W=\frac{\sum_{t\in W}\mathbb{E}[y_ty_{t+1}]}{\sum_{t\in W}\mathbb{E}[y_t^2]}.\label{eq:s-LambdaW}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Divided by $R$, the pooled numerator and denominator are averages of $R$ independent, identically distributed terms with finite means (a Poisson branching process over a finite block has finite moments of every order). By the strong law of large numbers they converge to the two expected sums, the second of which is positive.
+\end{proof}
+
+\paragraph{Per-week form.} Take $b=0$ (the code keeps $b$ general) and define $G_t=\mu_{t+1}/\mu_t-1$ and $Q_t=V_t/\mu_t^2$. From \eqref{eq:s-rec}, $\iota\mu_t=(1+G_t)\mu_t^2-m_t\mu_t^2$, so \eqref{eq:s-Eyy} becomes
+$\mathbb{E}[y_ty_{t+1}]=\rho^2m_tV_t+\rho^2m_t\mu_t^2+\rho^2[(1+G_t)\mu_t^2-m_t\mu_t^2]=\rho^2m_tV_t+\rho^2(1+G_t)\mu_t^2$. Dividing this and \eqref{eq:s-Ey2} by $\rho^2\mu_t^2$,
+\begin{equation}
+\lambda_t=\frac{\mathbb{E}[y_ty_{t+1}]}{\mathbb{E}[y_t^2]}=\frac{1+G_t+m_tQ_t}{1+Q_t+1/(\rho\mu_t)},\qquad \Lambda_W=\sum_{t\in W}w_t\lambda_t,\quad w_t=\frac{\mathbb{E}[y_t^2]}{\sum_{s\in W}\mathbb{E}[y_s^2]}.\label{eq:s-perweek}
+\end{equation}
+With $G_t=0$ this is the second form of Theorem~\ref{thm:s-one} ($q=Q$, $\mu_y=\rho\mu$).
+
+\begin{proposition}\label{prop:imports}
+Suppose the block starts with mean and variance proportional to $\iota$, as from the quasi-stationary state. Then for every week of the block: (i) $\mu_t=\iota c_t$ and $V_t=\iota d_t$ with $c_t,d_t$ independent of $\iota$; (ii) $G_t$ does not depend on $\iota$; (iii) $Q_t$ and $1/(\rho\mu_t)$ shrink like $1/\iota$; (iv) $\lambda_t\to1+G_t$ as $\iota\to\infty$, while the mean count grows in proportion to $\iota$.
+\end{proposition}
+\begin{proof}
+(i) By induction: if $\mu_t=\iota c_t$ and $V_t=\iota d_t$, \eqref{eq:s-rec} gives $c_{t+1}=m_tc_t+1$ and $d_{t+1}=m_tc_t+1+m_t^2d_t$, free of $\iota$. (ii) $G_t=c_{t+1}/c_t-1$. (iii) $Q_t=d_t/(\iota c_t^2)$ and $1/(\rho\mu_t)=1/(\rho\iota c_t)$. (iv) Let $Q_t,1/(\rho\mu_t)\to0$ in \eqref{eq:s-perweek}.
+\end{proof}
+
+\begin{proposition}\label{prop:G}
+Let $\mu^*_t=\iota/(1-m_t)$ be the level the mean would settle at if $m_t$ were frozen, and $e_t=\mu_t/\mu^*_t-1$. Then exactly
+\begin{equation}
+1+e_{t+1}=\frac{1-m_{t+1}}{1-m_t}(1+m_te_t),\label{eq:s-lag}
+\end{equation}
+and when the lag is small ($|e_t|\ll1$, which requires $m_{t+1}-m_t\ll(1-m_t)^2$), $G_t\approx(m_{t+1}-m_t)/(1-m_{t+1})$.
+\end{proposition}
+\begin{proof}
+From \eqref{eq:s-rec}, $\mu^*_{t+1}(1+e_{t+1})=m_t\mu^*_t(1+e_t)+\iota$, and $\iota=\mu^*_t(1-m_t)$, so the right side is $\mu^*_t(1+m_te_t)$. Dividing by $\mu^*_{t+1}$ and using $\mu^*_t/\mu^*_{t+1}=(1-m_{t+1})/(1-m_t)$ gives \eqref{eq:s-lag}. If $e_t,e_{t+1}\approx0$, then $1+G_t=\mu_{t+1}/\mu_t\approx\mu^*_{t+1}/\mu^*_t=(1-m_t)/(1-m_{t+1})$. Linearising \eqref{eq:s-lag} shows the lag settles near $-(m_{t+1}-m_t)/(1-m_t)^2$, small only under the stated condition.
+\end{proof}
+Since $m_t=\beta_tS_t/N$ is larger, and rises faster with $\beta_t$, when more people are susceptible, the growth term is the route by which the proxy carries information about the susceptible pool. Near $m_t\approx1$ the small-lag condition fails, so all computations use the exact recursion \eqref{eq:s-rec}.
+
+\section{Simulation designs and checks of the theory}\label{sec:s-sim}
+
+\paragraph{Stationary check (Theorem 1).} Model \eqref{eq:s-model} with constant $m$ was simulated for 400\,000 weeks at each of \NGrid{} combinations of $m\in\{0.5,0.7,0.85,0.95\}$, $\iota\in\{0.5,2,10\}$, $\rho\in\{1,0.3\}$ and $b\in\{0,1\}$. The largest difference between the simulated $\lamhat$ and $\lambda_\infty$ was \TOneErr, and between $\hat m_c$ and $m$ \TTwoErr. Over this grid $\lambda_\infty$ ranged from \LamMin{} to \LamMax{} while $m$ ranged from 0.5 to 0.95. Table~\ref{tab:s-thm} shows the case $\rho=1$, $b=0$.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Theorem~1 against simulation for $\rho=1$, $b=0$ (file \texttt{data/derived/s2\_theorem\_check.csv}).}
+\label{tab:s-thm}
+\input{tables/s2_theorem_table.tex}
+\end{table}
+
+\paragraph{Seasonal model.} Each season is a 27-week quiet block. Transmission is $\beta_k=\bar\beta(1+a\cos(2\pi(k-k_{\rm peak})/52))$ for $k=0,\dots,26$, with $\bar\beta=2$, $a=0.3$ and $k_{\rm peak}=32$, so that the block covers the trough and the early rise of the transmission season and $m_k=\beta_kS_k/N<1$ throughout (checked in every block). The susceptible fraction at the start of the block, $s=S_0/N$, is drawn uniformly on $[0.25,0.38]$ for each season. Infections follow $x_{k+1}\sim\mathrm{Poisson}(\beta_kS_kx_k/N+\iota)$ with $S_{k+1}=S_k-x_{k+1}$ and $N=10^6$; reports are $y_k\sim\mathrm{Poisson}(0.5\,x_k)$. The import rate of a season is $\bar\iota$ times a log-normal variable with mean one and coefficient of variation $c\in\{0,0.5,1\}$; $\bar\iota$ is set so that the median reported count in the block is about 5, 30 or 250. Each scenario has 300 sites of 20 seasons. The estimators are computed with the same code as for the data: $\lavg$ over the last 16 window ends of 12-pair windows, $\hat m_c$ over the whole block, and $\Iavg$, the mean reported count in the block. Built-in checks confirm that infections are conserved exactly and that, with no seasonality, fixed $S$ and a long block, the estimator agrees with Theorem~1 to within the check's tolerance of 0.01.
+
+\paragraph{Theorem 2 against simulation.} For two count levels and four susceptible fractions (3\,000 seasons each), the mean simulated $\lavg$ was compared with Theorem~2 evaluated from the exact recursions; the largest difference was \PfiveAerr{} (table~\ref{tab:s-grid}), and pooling numerators and denominators over the simulated seasons reproduced $\Lambda_W$ to within \KtwoMax. For the ranking, Theorem~2 gave the expected $\lavg$ and $\Iavg$ of every simulated season from its susceptible fraction and import rate; sampling noise of the size measured in table~\ref{tab:s-grid} was added and the rank correlations recomputed. The predicted advantage of $\lavg$ over $\Iavg$ differed from the simulated one by at most \PfiveBdiff, with the same sign in every scenario (table~\ref{tab:s-rank}).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Theorem~2 against simulation (file \texttt{data/derived/s3\_theory\_grid.csv}); $s$ is the susceptible fraction and level the approximate median weekly reported count.}
+\label{tab:s-grid}
+\input{tables/s3_grid_table.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Rank correlation with the true susceptible fraction: Theorem~2 with measured noise against simulation (file \texttt{data/derived/s3\_theory\_ranking.csv}); $c$ is the coefficient of variation of imports between seasons.}
+\label{tab:s-rank}
+\input{tables/s3_rank_table.tex}
+\end{table}
+
+\section{Influenza data and usable countries}\label{sec:s-data}
+FluNet rows give, for each country, ISO week and surveillance-site type, the number of specimens processed and the number positive for influenza. After \NFLUdup{} exact duplicate rows were removed, no country--week--site combination appeared twice; site types were then summed. Weeks were placed on a regular weekly grid, and absent weeks were left missing. The rules for a usable country are given in the main text (section~\ref{M-sec:methods}). Of \NFluExamined{} countries with at least five years of reports, \NFluFailSeas{} had fewer than 10 complete seasons, \NFluFailRtwo{} had a seasonality $R^2$ below 0.20 and \NFluFailMed{} had a median below one positive per week (a country can fail more than one rule). Table~\ref{tab:s-flu} lists the \NFluUsable{} usable countries. The held-out set comprised the 15 countries that met the last two rules with 7--9 complete seasons: Bangladesh, Cameroon, the Democratic Republic of the Congo, France, Iceland, Jordan, Lao People's Democratic Republic, Nepal, Slovenia, South Africa, Spain, Togo, and England, Northern Ireland and Scotland (reported separately in FluNet).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The 15 usable influenza countries (main set). Median positives: median weekly count in the assessment weeks (file \texttt{data/derived/s3\_flu\_usability.csv}).}
+\label{tab:s-flu}
+\input{tables/s3_flu_table.tex}
+\end{table}
+
+\section{Per-country results}\label{sec:s-sites}
+Table~\ref{tab:s4sites} gives the per-country Pearson correlations of the main analysis (influenza main set and the four dengue series), with one-sided permutation $p$-values from 2\,000 shuffles of outcome sizes across seasons. Table~\ref{tab:s-hold} gives the held-out countries.
+
+{\footnotesize
+\input{tables/s4_sites_table.tex}}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Held-out countries: partial correlation given season year and raw Pearson correlation with next-season size (file \texttt{data/derived/s5\_holdout\_sites.csv}).}
+\label{tab:s-hold}
+\input{tables/s5_sites_table.tex}
+\end{table}
+
+\section{Robustness and secondary analyses}\label{sec:s-robust}
+Table~\ref{tab:s-pooled} gives every pooled result of the main analysis: the influenza main set with and without the two countries with the lowest counts (Germany and Niger, median one positive per week), the influenza windows of \cite{Rypdal2019} (30-pair windows, five window ends, a lead of one week), test positivity, and dengue. ``Generalises'' applies the rule fixed in advance (pooled $r\ge0.30$ with a 95\,\% interval excluding zero). Table~\ref{tab:s-trend} gives the exploratory partial correlations given season year for the same analyses.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Pooled correlations with next-season size (file \texttt{data/derived/s4\_pooled.csv}); ``Perm.\ $p$'' is the pooled one-sided permutation $p$-value.}
+\label{tab:s-pooled}
+\input{tables/s4_pooled_table.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exploratory: pooled partial correlations given season year (file \texttt{data/derived/s4b\_trend\_partial.csv}).}
+\label{tab:s-trend}
+\input{tables/s4_trend_table.tex}
+\end{table}
+
+\section{The held-out test}\label{sec:s-holdout}
+
+\paragraph{Partial correlation.} In one country, let season $j=1,\dots,n$ have year $t_j$, predictor $x_j$ and outcome $y_j$. Least-squares residuals from a straight line in $t$,
+$e^x_j=x_j-(a_x+b_xt_j)$ with $b_x=\sum_j(t_j-\bar t)(x_j-\bar x)/\sum_j(t_j-\bar t)^2$ and $a_x=\bar x-b_x\bar t$ (and likewise $e^y_j$), have mean zero and are uncorrelated with $t$. The partial correlation is
+\[
+r_{xy\cdot t}=\frac{\sum_je^x_je^y_j}{\sqrt{\sum_j(e^x_j)^2\sum_j(e^y_j)^2}}=\frac{r_{xy}-r_{xt}r_{yt}}{\sqrt{(1-r_{xt}^2)(1-r_{yt}^2)}} .
+\]
+By the Frisch--Waugh--Lovell theorem, the slope of $e^y$ on $e^x$ equals the coefficient of $x$ in the regression of $y$ on $x$ and $t$. If $x$ and $y$ are related only through $t$, then $r_{xy}=r_{xt}r_{yt}$ and $r_{xy\cdot t}=0$.
+
+\paragraph{Pooling.} With effective sample size $n_i'=n_i-1$, $z_i=\operatorname{artanh}r_i$ has approximate variance $v_i=1/(n_i'-3)$. The DerSimonian--Laird estimate \cite{DerSimonian1986} uses $w_i=1/v_i$, $\bar z_F=\sum w_iz_i/\sum w_i$, $Q=\sum w_i(z_i-\bar z_F)^2$, $\hat\tau^2=\max\{0,(Q-(k-1))/(\sum w_i-\sum w_i^2/\sum w_i)\}$, $w_i^*=1/(v_i+\hat\tau^2)$ and $\bar z=\sum w_i^*z_i/\sum w_i^*$, with standard error $(\sum w_i^*)^{-1/2}$; the pooled correlation and its interval are $\tanh(\bar z)$ and $\tanh(\bar z\pm1.96\,\mathrm{se})$.
+
+\paragraph{Power.} If all countries share a true partial correlation $\rho$ ($\tau^2=0$), $\bar z$ is approximately normal with mean $\operatorname{artanh}\rho$ and standard error $(\sum_i(n_i'-3))^{-1/2}=\HOsumN^{-1/2}=\HOse$ for the held-out set. The test confirms when $\bar z-1.96\,\mathrm{se}>0$, with probability $\Phi(\operatorname{artanh}\rho/\mathrm{se}-1.96)$: \HOpowFull{} at $\rho=0.33$ and \HOpowHalf{} at $\rho=0.165$. These values were computed together with the result and did not affect the verdict.
+
+\paragraph{Result.} The pooled partial correlation of $\hat G$ was \HOG{} (95\,\% interval \HOGLo{} to \HOGHi, $\hat\tau^2=\HOGTau$, \HOseasons{} seasons in total): not confirmed. Leaving out one country at a time gave pooled values from \HOlooMin{} to \HOlooMax, none with an interval excluding zero.
+
+\section{Dengue}\label{sec:s-dengue}
+The study was first designed for dengue. On the NOAA San~Juan series, the published fixed-date protocol was rebuilt from its description and gave a correlation of \PtwoRho{} between $\lavg$ and next-season size over \PtwoN{} seasons (table~\ref{tab:s-sj}); the published value is 0.76 over 19 seasons \cite{Rypdal2019}. Of \NSeries{} long weekly series (54 from OpenDengue \cite{Clarke2024,OpenDengueV14} and the two NOAA series \cite{Johansson2019,Johnson2018}), only \NUsable{} met the usability rules (table~\ref{tab:s-den}); most failed the seasonality rule. On these four series no predictor generalised: the pooled correlation of $\lavg$ was \DenLam{} (95\,\% interval \PoolLamLo{} to \PoolLamHi), that of $\Iavg$ \DenI{} and that of $\hat G$ \DenG; given season year they were \TrDenLam, \TrDenI{} and \TrDenG. With four series these estimates are too imprecise to support a conclusion either way.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{San~Juan, fixed-date protocol: correlation of each quantity with next-season size (file \texttt{data/derived/s2b\_sanjuan\_summary.csv}).}
+\label{tab:s-sj}
+\input{tables/s2b_sanjuan_table.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The four usable dengue series (file \texttt{data/derived/s2b\_multisite\_series.csv}).}
+\label{tab:s-den}
+\input{tables/s2b_usable_table.tex}
+\end{table}
+
+\section{Order of the analyses and what was fixed in advance}\label{sec:s-prereg}
+The rules were not lodged with an external registry. They were written in the project's stage reports, each committed to the project repository before the next analysis was run; the reports are included with the code.
+\begin{enumerate}
+\item \emph{Theory and pilot plan.} Theorem~1, the figure plan and the pass marks of four pilot tests were written before any data were analysed.
+\item \emph{Pilot.} The San~Juan replication and the simulation passed their marks; the test of how many dengue series were usable failed (four of 56). The study was re-scoped to influenza, with new pass marks for the number of usable countries and for Theorem~2 written before either was computed. Both passed.
+\item \emph{Main analysis.} Sites, predictors (including the definition of $\hat G$), outcome, statistics and the rule for ``generalises'' were fixed before the main script was written. Positivity and the influenza windows of \cite{Rypdal2019} were specified as secondary and sensitivity analyses.
+\item \emph{Exploratory analysis.} The partial correlation given season year was chosen after the main results were seen and is reported as exploratory.
+\item \emph{Confirmatory test.} The held-out set, the test and the decision rule were written before the held-out countries were analysed.
+\end{enumerate}
+
+\bibliographystyle{unsrtnat}
+\bibliography{ms_references}
+\end{document}

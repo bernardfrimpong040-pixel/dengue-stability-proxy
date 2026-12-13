@@ -1,0 +1,31 @@
+% Shared preamble of the manuscript and the supplement.
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}                       % Times text and maths, as the Royal Society uses
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,graphicx,xcolor,placeins}
+\usepackage[numbers,sort&compress]{natbib}  % numbered, order of appearance (Vancouver)
+\usepackage{xurl}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\graphicspath{{../images/}}
+\setlength{\emergencystretch}{3em}
+\setlength{\LTcapwidth}{\textwidth}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+% every number below comes from a file written by a script (papers/tables/*_numbers.tex)
+\input{tables/s1_numbers.tex}
+\input{tables/s2_numbers.tex}
+\input{tables/s2b_numbers.tex}
+\input{tables/s3_numbers.tex}
+\input{tables/s4_numbers.tex}
+\input{tables/s5_numbers.tex}
+\input{tables/f_numbers.tex}
+\newcommand{\lamhat}{\hat\lambda}
+\newcommand{\lavg}{\langle\hat\lambda\rangle}
+\newcommand{\Iavg}{\langle I\rangle}
+\newcommand{\ESM}{electronic supplementary material}

@@ -1,0 +1,151 @@
+"""
+m_check_manuscript.py  --  quality-control checks of the manuscript and its supplement
+=====================================================================================
+Run AFTER building papers/ms_manuscript.pdf and papers/ms_supplement.pdf (pdflatex,
+bibtex, pdflatex x2, for the supplement first and then the manuscript, twice).  The
+checks follow the project's manuscript guidelines and the Royal Society's author
+guidelines (abstract at most 200 words, 3-10 keywords, British English, every figure
+and table cited and explained, references with DOIs, no "data on request").
+
+Checks (stop with a clear error on failure; warnings are printed but do not stop)
+  Q1 both PDFs exist and are newer than their .tex sources;
+  Q2 no unresolved reference or citation in either PDF ("??" or "[?]");
+  Q3 the abstract has at most 200 words and contains no citation;
+  Q4 there are 3-10 keywords;
+  Q5 every figure and table label in the manuscript is referred to in the text;
+  Q6 every reference cited has a DOI, except the FluNet data record (a web resource);
+  Q7 no forbidden phrase: "available on request", "upon request", "not read in full";
+  Q8 every \\input table file and every \\includegraphics file exists;
+  W1 (warning) placeholders still to be completed by the author are listed;
+  W2 (warning) American spellings are listed (the journal uses British English);
+  W3 (warning) hard-coded decimal numbers in the manuscript text are listed for review
+     (numbers should come from the macro files written by scripts).
+Also prints the main-text word count (abstract to conclusion, from the PDF text).
+Run from the project root:  python scripts/m_check_manuscript.py
+"""
+import os
+import re
+import sys
+import shutil
+import subprocess
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAP = os.path.join(ROOT, "papers")
+DOCS = ["ms_manuscript", "ms_supplement"]
+
+
+def pdftext(name):
+    """Text of a PDF: pdftotext if installed, else pypdfium2 or pypdf if importable."""
+    pdf = os.path.join(PAP, name + ".pdf")
+    if shutil.which("pdftotext"):
+        return subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout
+    try:
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument(pdf)
+        return "\n".join(doc[i].get_textpage().get_text_range() for i in range(len(doc)))
+    except ImportError:
+        pass
+    try:
+        from pypdf import PdfReader
+        return "\n".join(p.extract_text() or "" for p in PdfReader(pdf).pages)
+    except ImportError:
+        sys.exit("STOP: need pdftotext, pypdfium2 or pypdf to read the PDFs (pip install pypdf)")
+
+
+src = {d: open(os.path.join(PAP, d + ".tex"), encoding="utf-8").read() for d in DOCS}
+src_nc = {d: re.sub(r"(?<!\\)%.*", "", s) for d, s in src.items()}          # without comments
+
+# Q1
+for d in DOCS:
+    pdf, tex = os.path.join(PAP, d + ".pdf"), os.path.join(PAP, d + ".tex")
+    if not os.path.isfile(pdf) or os.path.getmtime(pdf) < os.path.getmtime(tex):
+        sys.exit(f"STOP Q1: {d}.pdf is missing or older than {d}.tex; build it first")
+txt = {d: pdftext(d) for d in DOCS}
+print("Q1 passed: both PDFs are built and up to date")
+
+# Q2
+for d in DOCS:
+    if "??" in txt[d] or "[?]" in txt[d]:
+        sys.exit(f"STOP Q2: unresolved reference or citation in {d}.pdf")
+print("Q2 passed: no unresolved references or citations")
+
+# Q3
+abs_src = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", src_nc["ms_manuscript"], re.S).group(1)
+if "\\cite" in abs_src:
+    sys.exit("STOP Q3: the abstract contains a citation")
+m = re.search(r"Abstract\s*(.*?)\s*Keywords", txt["ms_manuscript"], re.S)
+abstract_words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9.\-]*", m.group(1).replace("-\n", "")))
+if abstract_words > 200:
+    sys.exit(f"STOP Q3: abstract has {abstract_words} words (limit 200)")
+print(f"Q3 passed: abstract has {abstract_words} words (limit 200), no citations")
+
+# Q4
+kw = re.search(r"\\textbf\{Keywords:\}(.*?)\n\n", src_nc["ms_manuscript"], re.S).group(1)
+n_kw = len([k for k in kw.split(";") if k.strip()])
+if not 3 <= n_kw <= 10:
+    sys.exit(f"STOP Q4: {n_kw} keywords (need 3-10)")
+print(f"Q4 passed: {n_kw} keywords")
+
+# Q5
+ms = src_nc["ms_manuscript"]
+for lab in re.findall(r"\\label\{((?:fig|tab):[^}]+)\}", ms):
+    if len(re.findall(r"\\ref\{" + re.escape(lab) + r"\}", ms)) < 1:
+        sys.exit(f"STOP Q5: {lab} is never referred to in the text")
+print("Q5 passed: every figure and table of the manuscript is referred to in the text")
+
+# Q6
+bib = open(os.path.join(PAP, "ms_references.bib"), encoding="utf-8").read()
+entries = {k: body for k, body in re.findall(r"@\w+\{(\w+),(.*?)\}\s*(?=@|\Z)", bib, re.S)}
+cited = set()
+for d in DOCS:
+    for grp in re.findall(r"\\cite[pt]?\{([^}]+)\}", src_nc[d]):
+        cited |= {c.strip() for c in grp.split(",")}
+missing = sorted(c for c in cited if c not in entries)
+if missing:
+    sys.exit(f"STOP Q6: cited but not in the bibliography: {missing}")
+nodoi = sorted(c for c in cited if "doi" not in entries[c].lower() and c != "FluNet")
+if nodoi:
+    sys.exit(f"STOP Q6: cited without a DOI: {nodoi}")
+print(f"Q6 passed: {len(cited)} references cited, all with DOIs except the FluNet web resource")
+
+# Q7
+for d in DOCS:
+    for bad in ["available on request", "upon request", "not read in full"]:
+        if bad in src_nc[d].lower():
+            sys.exit(f"STOP Q7: '{bad}' appears in {d}.tex")
+if "not read in full" in bib.lower():
+    sys.exit("STOP Q7: 'not read in full' appears in the bibliography")
+print("Q7 passed: no forbidden phrases")
+
+# Q8
+for d in DOCS:
+    for f in re.findall(r"\\input\{(tables/[^}]+)\}", src_nc[d]):
+        if not os.path.isfile(os.path.join(PAP, f if f.endswith(".tex") else f + ".tex")):
+            sys.exit(f"STOP Q8: {d} inputs a missing table file {f}")
+    for f in re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", src_nc[d]):
+        if not os.path.isfile(os.path.join(ROOT, "images", f)):
+            sys.exit(f"STOP Q8: {d} includes a missing image {f}")
+print("Q8 passed: every table and figure file exists")
+
+# W1
+for d in DOCS:
+    for ph in re.findall(r"\[(?:To be|to be)[^\]]*\]", src_nc[d]):
+        print(f"W1 placeholder in {d}: {ph[:90]}{'...' if len(ph) > 90 else ''}")
+
+# W2
+us = r"(?<!\\)\b(analyz\w*|modeling|modeled|color\w*|behavior\w*|center\w*|favor\w*|labeled|neighbor\w*|catalog|defense|fulfill)\b"
+for d in DOCS:
+    hits = sorted(set(re.findall(us, re.sub(r"\\(?:cite|ref|label|url|input|includegraphics)\{[^}]*\}", "", src_nc[d]), re.I)))
+    if hits:
+        print(f"W2 American spellings in {d}: {hits}")
+
+# W3
+body = ms.split("\\begin{document}")[1]
+body = re.sub(r"\\(?:cite|ref|label|url|input|includegraphics|eqref)\{[^}]*\}", "", body)
+body = re.sub(r"\$[^$]*\$", "", body)                                   # maths: model constants
+for num in sorted(set(re.findall(r"(?<![\w.])\d+\.\d+", body))):
+    print(f"W3 hard-coded number in manuscript text: {num}")
+
+words = len(re.findall(r"[A-Za-z]+", re.split(r"\n\s*Ethics\s*\n", txt["ms_manuscript"])[0]))
+print(f"main text (title to conclusion) about {words} words")
+print("ALL CHECKS PASSED")

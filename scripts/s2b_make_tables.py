@@ -11,13 +11,19 @@ applied again here (independent route); B3 the usable count recomputed from the
 three rules agrees with the 'usable' column; B4 P4 verdict recomputed agrees.
 Run from the project root:  python scripts/s2b_make_tables.py
 """
-import os, sys
+import os, re, sys
 import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DER = os.path.join(ROOT, "data", "derived")
 TAB = os.path.join(ROOT, "papers", "tables"); os.makedirs(TAB, exist_ok=True)
+
+
+def tex_minus(s):
+    """Typeset negative numbers with a true minus sign (\\ensuremath{-}, valid in text
+    and in maths) instead of a hyphen; dates such as 1995-01-02 are left alone."""
+    return re.sub(r"(?<![\w$.])-(?=\d)", r"\\ensuremath{-}", s)
 need = ["s2b_sanjuan_summary.csv", "s2b_sanjuan_seasons.csv", "s2b_multisite_series.csv",
         "s2b_multisite_pooled.csv", "s2b_sim_summary.csv"]
 for f in need:
@@ -40,7 +46,7 @@ L = [r"\begin{tabular}{@{}l r r r r@{}}", r"\toprule",
 for _, r in p2.iterrows():
     L.append(f"{NAMES[r.predictor]} & {r.pearson:.2f} & {r.p_pearson:.3f} & {r.spearman:.2f} & {r.p_spearman:.3f}\\\\")
 L += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s2b_sanjuan_table.tex"), "w").write("\n".join(L) + "\n")
+open(os.path.join(TAB, "s2b_sanjuan_table.tex"), "w").write(tex_minus("\n".join(L) + "\n"))
 
 # B3
 rec = (ms.complete_seasons >= 10) & (ms.seasonality_r2 >= 0.20) & (ms.median_count_in_blocks >= 1)
@@ -53,16 +59,16 @@ only_r2 = int(((ms.seasonality_r2 < 0.20) & (ms.complete_seasons >= 10) & (ms.me
 L = [r"\begin{tabular}{@{}l r r r r r@{}}", r"\toprule",
      r"Usable series & Seasons & Seasonality $R^2$ & Median count & $r(\langle\hat\lambda\rangle,\text{size})$ & $r(\hat m_c,\text{size})$\\", r"\midrule"]
 for _, r in ms[ms.usable].iterrows():
-    L.append(f"{r.series.title()} & {int(r.complete_seasons)} & {r.seasonality_r2:.2f} & {r.median_count_in_blocks:g} & "
+    L.append(f"{r.series.title().replace('(Noaa)', '(NOAA)')} & {int(r.complete_seasons)} & {r.seasonality_r2:.2f} & {r.median_count_in_blocks:g} & "
              f"{r.r_lam_mean:.2f} & {r.r_m_c:.2f}\\\\")
 L += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s2b_usable_table.tex"), "w").write("\n".join(L) + "\n")
+open(os.path.join(TAB, "s2b_usable_table.tex"), "w").write(tex_minus("\n".join(L) + "\n"))
 L = [r"\begin{tabular}{@{}l r r r@{}}", r"\toprule",
      r"Predictor (Pearson) & Pooled $r$ & 95\,\% interval & Sites\\", r"\midrule"]
 for _, r in pool[pool.correlation == "pearson"].iterrows():
     L.append(f"{NAMES[r.predictor]} & {r.pooled:.2f} & [{r.lo95:.2f}, {r.hi95:.2f}] & {int(r.sites)}\\\\")
 L += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s2b_pooled_table.tex"), "w").write("\n".join(L) + "\n")
+open(os.path.join(TAB, "s2b_pooled_table.tex"), "w").write(tex_minus("\n".join(L) + "\n"))
 
 # B4
 real = sim[sim.level.isin([30, 250])]
@@ -76,7 +82,7 @@ for _, r in sim.iterrows():
     tag = "" if r.level in (30, 250) else r"$^\ast$"
     L.append(f"{int(r.level)}{tag} & {r.c:.1f} & {r.median_count:g} & {r.rs_lam:.2f} & {r.rs_mc:.2f} & {r.rs_meanI:.2f} & {r.diff_lam_minus_mc:.2f}\\\\")
 L += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s2b_sim_table.tex"), "w").write("\n".join(L) + "\n")
+open(os.path.join(TAB, "s2b_sim_table.tex"), "w").write(tex_minus("\n".join(L) + "\n"))
 
 pl = pool[(pool.correlation == "pearson") & (pool.predictor == "lam_mean")].iloc[0]
 mac = {"PtwoRho": f"{rho:.2f}", "PtwoN": len(p2s), "PtwoVerdict": v2,
@@ -98,5 +104,5 @@ mac = {"PtwoRho": f"{rho:.2f}", "PtwoN": len(p2s), "PtwoVerdict": v2,
 with open(os.path.join(TAB, "s2b_numbers.tex"), "w") as g:
     g.write("% written by scripts/s2b_make_tables.py -- do not edit by hand\n")
     for k, v in mac.items():
-        g.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
+        g.write(tex_minus(f"\\newcommand{{\\{k}}}{{{v}}}\n"))
 print(mac); print("ALL CHECKS PASSED")

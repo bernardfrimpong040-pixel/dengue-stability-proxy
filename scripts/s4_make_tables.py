@@ -9,13 +9,19 @@ Checks: E1 inputs present; E2 the 'generalises' flags equal the fixed reading
 recomputed here; E3 every site in the influenza main analysis has n >= 10.
 Run from the project root:  python scripts/s4_make_tables.py
 """
-import os, sys
+import os, re, sys
 import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DER = os.path.join(ROOT, "data", "derived")
 TAB = os.path.join(ROOT, "papers", "tables"); os.makedirs(TAB, exist_ok=True)
+
+
+def tex_minus(s):
+    """Typeset negative numbers with a true minus sign (\\ensuremath{-}, valid in text
+    and in maths) instead of a hyphen; dates such as 1995-01-02 are left alone."""
+    return re.sub(r"(?<![\w$.])-(?=\d)", r"\\ensuremath{-}", s)
 fs = ["s4_site_results.csv", "s4_pooled.csv", "s4b_trend_partial.csv"]
 for f in fs:
     if not os.path.isfile(os.path.join(DER, f)):
@@ -36,7 +42,7 @@ for _, r in Pp.iterrows():
     L.append(f"{AN[r.analysis]} & {r.disease} & {NM[r.predictor]} & {r.pooled:.2f} & [{r.lo95:.2f}, {r.hi95:.2f}] & " +
              (f"{r.pperm_pooled:.3f}" if r.pperm_pooled >= 0.001 else "$<$0.001") + f" & {'yes' if r.generalises else 'no'}\\\\")
 L += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s4_pooled_table.tex"), "w").write("\n".join(L) + "\n")
+open(os.path.join(TAB, "s4_pooled_table.tex"), "w").write(tex_minus("\n".join(L) + "\n"))
 
 m = S[S.analysis == "main"].sort_values(["disease", "site"])
 L = [r"\begin{longtable}{@{}l l r r r r r@{}}",
@@ -45,16 +51,16 @@ L = [r"\begin{longtable}{@{}l l r r r r r@{}}",
      r"\toprule Site & Disease & Seasons & $\langle\hat\lambda\rangle$ & $\langle I\rangle$ & $\hat G$ & Perm.\ $p$\\ \midrule\endhead",
      r"\bottomrule\endlastfoot"]
 for _, r in m.iterrows():
-    L.append(f"{r.site.title() if r.disease=='dengue' else r.site} & {r.disease} & {int(r.n)} & {r.r_lam_mean:.2f} & {r.r_mean_I:.2f} & {r.r_G_hat:.2f} & " + (f"{r.pperm_lam_mean:.3f}" if r.pperm_lam_mean >= 0.001 else "$<$0.001") + "\\\\")
+    L.append(f"{r.site.title().replace('(Noaa)', '(NOAA)') if r.disease=='dengue' else r.site} & {r.disease} & {int(r.n)} & {r.r_lam_mean:.2f} & {r.r_mean_I:.2f} & {r.r_G_hat:.2f} & " + (f"{r.pperm_lam_mean:.3f}" if r.pperm_lam_mean >= 0.001 else "$<$0.001") + "\\\\")
 L.append(r"\end{longtable}")
-open(os.path.join(TAB, "s4_sites_table.tex"), "w").write("\n".join(L) + "\n")
+open(os.path.join(TAB, "s4_sites_table.tex"), "w").write(tex_minus("\n".join(L) + "\n"))
 
 L = [r"\begin{tabular}{@{}l l l r r@{}}", r"\toprule",
      r"Analysis & Disease & Predictor & Pooled partial $r$ & 95\,\% interval\\", r"\midrule"]
 for _, r in T.sort_values(["disease", "analysis"]).iterrows():
     L.append(f"{AN[r.analysis]} & {r.disease} & {NM[r.predictor]} & {r.pooled_partial:.2f} & [{r.lo95:.2f}, {r.hi95:.2f}]\\\\")
 L += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s4_trend_table.tex"), "w").write("\n".join(L) + "\n")
+open(os.path.join(TAB, "s4_trend_table.tex"), "w").write(tex_minus("\n".join(L) + "\n"))
 
 
 def g(df, an, dis, p, col="pooled"):
@@ -79,5 +85,5 @@ mac["NPosSites"] = int(g(Pp, 'positivity', 'influenza', 'lam_mean', 'sites'))
 with open(os.path.join(TAB, "s4_numbers.tex"), "w") as h:
     h.write("% written by scripts/s4_make_tables.py -- do not edit by hand\n")
     for k, v in mac.items():
-        h.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
+        h.write(tex_minus(f"\\newcommand{{\\{k}}}{{{v}}}\n"))
 print(mac); print("ALL CHECKS PASSED")
