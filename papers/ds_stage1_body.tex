@@ -1,0 +1,142 @@
+% Body of the Stage 1 report. Included by ds_stage1_research_report.tex and by
+% ds_master_all_in_one.tex. All data numbers come from papers/tables/*.tex,
+% which are written by scripts/s1_make_tables.py.
+
+\section{Where we stand}
+
+\textbf{Status: no direction is approved.} One candidate direction (Direction~A below) passes all six gates provisionally, with its data already downloaded, opened and audited. Two of the gates still depend on answers from you (Section~\ref{sec:questions}), so this report does not yet recommend it; it asks you to approve or reject it once those answers are in. Five other directions were examined and rejected, each for a stated gate.
+
+\textbf{Direction A in one sentence.} A widely used dengue result says that how \emph{stable} the low-incidence weeks before an outbreak are (a weekly growth multiplier $\lambda^*$ estimated from case counts alone) measures how many people are still susceptible, and so predicts how big the next outbreak will be \citep{Rypdal2019}; we would work out mathematically what that estimator actually measures when counts are small, noisy and seeded by imported cases, and then test the claim, for the first time, on many places instead of one.
+
+\textbf{What has been done in Stage 1.} A survey of recent infectious-disease modelling in five mathematical-biology journals with a no-fee route; full reading of the papers the candidate gap rests on; a screen of every work that cites the key paper; download and audit of two data sources (\NODseries{} long weekly dengue series from OpenDengue~V1.4, plus the San~Juan and Iquitos series used in the original study). No modelling or simulation code has been written. The only scripts are the data audit (\texttt{scripts/s1\_inspect\_data.py}) and the table builder (\texttt{scripts/s1\_make\_tables.py}).
+
+\section{What is being published, and where}
+
+\subsection{Activity by topic}
+Table~\ref{tab:pubmed} counts PubMed records from 1~January~2024 onward in five journals that publish mathematical epidemiology and have a no-fee route: \emph{Journal of Theoretical Biology}, \emph{Bulletin of Mathematical Biology}, \emph{Journal of Mathematical Biology}, \emph{Mathematical Biosciences} and \emph{Journal of the Royal Society Interface}. Topic rows overlap and keyword counts are crude, so read them as a rough map, not a measurement.
+
+\begin{table}[ht]
+\centering
+\caption{PubMed hits, 2024--2026, for the five journals combined (query prefix: the five journal names joined by OR; searched 12~December~2026). $^\dagger$PubMed expands ``behavior'' to include ``pattern'', so that row overcounts. Source: \texttt{data/derived/s1\_pubmed\_topic\_counts.csv}.}
+\label{tab:pubmed}
+\input{tables/s1_pubmed_table.tex}
+\end{table}
+
+COVID-19 still accounts for \PMcovid{} of the \PMall{} records, but a question built on it has to compete with a very large existing literature. Vector-borne disease, vaccination, seasonality and inference form steady middle-sized streams. Two currents matter for us. First, \emph{early-warning signals} (EWS) of epidemic transitions are an active and contested area: a 2026 synthesis tested 17 indicators on 184 daily series of 31 diseases \citep{Zhao2026}, while several recent papers report that the signals failed in real or experimental epidemics \citep{Dablander2022,JarvisCross2025,Drake2026measles}. Second, \emph{identifiability} of epidemic models now has tutorials and Bayesian treatments in the \emph{Bulletin} \citep{Liyanage2026,Wang2026}, which makes it hard to find an unclaimed general gap there.
+
+\subsection{Journals with a no-fee route}
+\begin{itemize}
+\item \emph{Journal of Theoretical Biology} and \emph{Mathematical Biosciences} (Elsevier): subscription route without a charge; optional paid open access.
+\item \emph{Bulletin of Mathematical Biology} and \emph{Journal of Mathematical Biology} (Springer): same model.
+\item \emph{Journal of the Royal Society Interface}: in 2026 the Royal Society's eight subscription journals publish open access with no article-processing charge under Subscribe to Open; whether this continues for 2027 must be checked at submission.
+\item Excluded for charging authors: \emph{Epidemics}, \emph{PLOS Computational Biology}, \emph{Royal Society Open Science}, \emph{Scientific Reports}.
+\end{itemize}
+The publishers' fee terms above, except the Royal Society statement, are from general knowledge and must be confirmed on each journal's page before submission.
+
+\section{Candidate directions and the six gates}
+
+Table~\ref{tab:gates} summarises the verdicts. Each rejection names the gate it fails.
+
+\begin{table}[ht]
+\centering\small
+\caption{Gate verdicts. a: gap confirmed by papers read in full; b: data downloaded and audited; c: data pin down what the question needs, and licence allows sharing; d: pilot in days; e: negative result publishable; f: doable with mathematics and Python. \checkmark{} pass; $\circ$ pass pending your answer; \texttimes{} fail.}
+\label{tab:gates}
+\begin{tabular}{@{}p{6.6cm}cccccc l@{}}
+\toprule
+Direction & a & b & c & d & e & f & Verdict\\
+\midrule
+A. What inter-outbreak stability measures (dengue) & \checkmark & \checkmark & $\circ$ & \checkmark & \checkmark & \checkmark & candidate\\
+B. Generic EWS of dengue outbreak onset & \texttimes & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & reject\\
+C. Identifiability of epidemic models & \texttimes & -- & -- & \checkmark & \checkmark & \checkmark & reject\\
+D. A new COVID-19 model question & \texttimes & -- & -- & -- & -- & \checkmark & reject\\
+E. Serotype dynamics of recent dengue surges & -- & \texttimes & \texttimes & -- & -- & \checkmark & reject\\
+F. Direction A on influenza (WHO FluNet) & \checkmark & \texttimes & -- & \checkmark & \checkmark & \checkmark & on hold\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{B. Generic early-warning signals of dengue outbreak onset (rejected, gate a).} The open questions here have been taken up at scale: \citet{Zhao2026} tested 17 indicators across 31 diseases including dengue, \citet{Brett2020} applied a trained detector to dengue serotypes in Puerto Rico, and \citet{Miller2017} showed that the signals survive seasonal forcing in models (\citet{Brett2020} and \citet{Miller2017} not read in full). A dengue-only repeat would be an incremental application. The one EWS idea that is still unexamined, the onset rule $\lambda^*>1$, is part of Direction~A.
+
+\paragraph{C. Identifiability of epidemic models (rejected, gate a).} Recent tutorials and Bayesian frameworks \citep{Liyanage2025,Liyanage2026,Wang2026} (not read in full) leave no general gap that we could state sharply; a model-specific identifiability paper risks being judged routine.
+
+\paragraph{D. A new COVID-19 modelling question (rejected, gate a).} No specific unclaimed gap was found, and journals see a very large volume of such work.
+
+\paragraph{E. Serotype-level explanation of dengue surges (rejected, gates b and c).} The question needs serotype-resolved case series. OpenDengue does not record serotype \citep{Clarke2024}; the only open serotyped series we found are San~Juan and Iquitos, which end in 2013 (Table~\ref{tab:noaa}).
+
+\paragraph{F. Direction A applied to influenza (on hold, gate b).} \citet{Rypdal2019} also analysed 27 countries from the WHO influenza database. That database (FluNet, \url{https://www.who.int/tools/flunet}) cannot be reached from my workspace, so the file is not in \texttt{data/}. This stays unapproved unless you download it and want influenza in scope.
+
+\section{Direction A in detail}
+
+\subsection{The claim being examined}
+\citet{Rypdal2019} start from a property of epidemic models without births: every state with no infection is an equilibrium, whatever the number of susceptibles $S^*$. Linearising the SIR model there gives $\dot I=(\beta S^*-\gamma)I$, so the leading eigenvalue $\lambda=\beta S^*-\gamma$ grows with $S^*$; for the two-host Bailey--Dietz vector model it is $\lambda=\tfrac{\gamma_h}{2}\pm\sqrt{(\gamma_h/2)^2+\beta_1\beta_2 S_h^*S_v^*}$, again increasing in the susceptible pools. In weekly data they estimate a discrete multiplier $\lambda^*_t$ by least squares \emph{through the origin} on $I(t+1)=\lambda^* I(t)$ in 12-week windows, average it over an ``assessment interval'' before each season, and report a Pearson correlation of 0.71 ($p=6\times10^{-4}$) between that average and the following outbreak's size in San~Juan, and 0.76 with a fixed calendar window. They also report positive correlations in 26 of 27 countries for influenza, and that $\lambda^*$ beat mean incidence (``momentum'') as a predictor in San~Juan (the momentum comparison is in their supplement, which I have not read). \citet{Nova2021} then used the same 12-week $\lambda$ as a ``susceptibles index'' and concluded that climate affects dengue in San~Juan only when $\lambda>0.85$, stating that the proxy is valid where the transmission rate varies little within the inter-outbreak period.
+
+\subsection{The gap}
+Three things are missing from that body of work, and each is visible in the papers themselves.
+\begin{enumerate}
+\item \textbf{No analysis of the estimator.} The argument is about the true eigenvalue. The quantity computed is a zero-intercept regression on small, noisy counts. Two effects that the papers do not treat pull it in opposite directions, and both depend on the \emph{level} of incidence. If a constant background of cases $c$ (importation, misclassification) is present, $y_{t+1}\approx m\,y_t+c$, and the through-origin estimate is pushed upward by about $c\,\sum y_t/\sum y_t^2$, most when counts are low. If reported counts carry sampling noise of variance comparable to their mean, as Poisson reporting does, the slope is pulled toward zero by an errors-in-variables factor that is also strongest at low counts. Either way the estimate can move with the incidence level even when $S^*$ does not. That gives a concrete mechanism by which ``stability'' and ``momentum'' can be the same signal, which is exactly the distinction on which the published interpretation rests. (These two expressions are my own first-order sketches; making them exact, and finding the conditions under which $\lambda^*$ still ranks $S^*$ correctly, is the mathematical core of the work.)
+\item \textbf{Within-window changes in transmission.} The theory needs $\beta$ fixed while $\lambda^*$ is estimated. A fixed calendar window removes the average seasonal cycle but not year-to-year climate anomalies, so $\lambda^*$ mixes $S^*$ with $\beta$; \citet{Nova2021} note this mixing near $\lambda\approx1$ but do not separate the two.
+\item \textbf{One dengue site.} All dengue evidence comes from San~Juan (19--23 seasons). No study has tested the predictor elsewhere for dengue, against a momentum baseline and a null that keeps the seasonal shape.
+\end{enumerate}
+I screened all 40 works that OpenAlex lists as citing \citet{Rypdal2019} (titles; two read further). None tests, extends or critiques the estimator; most are COVID-19 machine-learning papers citing it in passing. The two that build on it use it as a susceptibility proxy, for dengue \citep{Nova2021} and for bacillary dysentery \citep{Ni2023} (the latter read as abstract only). So the gap is real, and it matters downstream, because later climate-attribution work rests on the proxy.
+
+\subsection{The question, stated for a referee}
+\emph{When does the inter-outbreak growth multiplier estimated from weekly case counts measure the susceptible pool, and when does it only re-express the incidence level or the transmission rate? Does its reported skill in predicting dengue outbreak size hold across many places once these effects are accounted for?}
+
+\subsection{Data needed and data in hand}
+Only weekly case counts with many seasons per place are needed; no population, climate or serology data are required for the core question. Both sources are now in \texttt{data/raw/} and have been audited by \texttt{scripts/s1\_inspect\_data.py} (all six built-in checks passed; log in \texttt{data/derived/s1\_checks\_log.txt}).
+
+\begin{enumerate}
+\item \textbf{OpenDengue V1.4}, temporal extract, downloaded from the project's public GitHub repository (release folder \texttt{data/releases/V1.4}), 12~December~2026. Records described by \citet{Clarke2024}. Of all its weekly series, \NODseries{} are at least 12 years long and at least 90\,\% complete: \NODadminZero{} national, \NODadminOne{} first-level and \NODadminTwo{} second-level units, including \NODcolombia{} Colombian municipalities and \NODnicaragua{} Nicaraguan departments; lengths range from \ODyearsMin{} to \ODyearsMax{} years (median \ODyearsMed). Each is listed with its gaps, zero share, size and case definition in Table~\ref{tab:od} (Appendix). Only \NODimputedSeries{} of these series contain records that the OpenDengue team imputed or zero-filled (Grenada). Licence: the data paper states CC~BY-SA; the project website says CC~BY~4.0. We must follow the stricter of the two (share derived data under the same licence) unless the authors confirm otherwise.
+\item \textbf{NOAA Dengue Forecasting Project series for San Juan and Iquitos}, the series analysed by \citet{Rypdal2019} and \citet{Nova2021}, in the copy distributed with \citet{Johnson2018} (GitHub repository \texttt{lrjohnson0/vbdcast}, commit \texttt{df871e2}, 2017). Table~\ref{tab:noaa}. These include serotype counts, which allow a direct check of whether $\lambda^*$ jumps when a new serotype arrives. Licence: the repository has no licence file. The original data were released publicly for the US-government forecasting challenge \citep{Johansson2019}, but I have not confirmed their terms, so for now this fails the sharing half of gate~c. We can still analyse and cite them; we should not push the raw files to a public repository until the terms are confirmed.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering\small
+\caption{NOAA dengue challenge series (file \texttt{data/derived/s1\_noaa\_summary.csv}). Zero = share of weeks with 0 cases; Med/Max = median/maximum weekly count; serotyped share = cases with a serotype / all cases.}
+\label{tab:noaa}
+\input{tables/s1_noaa_table.tex}
+\end{table}
+
+\paragraph{Data caveats found in the audit, to resolve in Stage 2.}
+(i) In the Colombian series, weeks absent from the record may be weeks with zero cases rather than missing reports (no zeros are recorded in any Colombian series, yet up to 89 weeks are absent). This matters for $\lambda^*$, which is computed on low counts. (ii) Each Nicaraguan department's 20-year weekly series comes from a single PAHO source file; its provenance needs checking against the OpenDengue source table. (iii) In both NOAA files the step between consecutive weeks is 8 or 9 days once per season, at the season boundary; this must be handled before computing week-to-week multipliers. (iv) Case definitions differ by place (total, confirmed, probable+confirmed), which is acceptable within a place but rules out pooling raw counts across places. (v) Several Asian national series (Cambodia, Laos) have gaps of 4--8 months.
+
+\subsection{What a positive result would look like}
+A theorem (with the exact bias of the zero-intercept multiplier under importation and reporting noise) that states when $\lambda^*$ ranks $S^*$ correctly, confirmed by stochastic vector--host simulations with known $S^*$; a bias-corrected estimator that, across most of the \NODseries{}+2 series, predicts next-season size better than momentum and better than a seasonal-shape-preserving null. Title shape: ``When does inter-outbreak stability measure susceptibility? Theory and a multi-site test for dengue''.
+
+\subsection{What a negative or partial result would look like, and why it is still publishable}
+If the multi-site skill disappears, or reduces to momentum once the bias is removed, the paper shows that a published proxy, already used in climate-attribution work, measures incidence level rather than susceptibility outside one city, and explains why. Negative tests of epidemic warning indicators are being published in the journals we are targeting and their peers \citep{Dablander2022,JarvisCross2025,Drake2026measles}. The theory part stands whatever the data show.
+
+\subsection{What could kill it}
+\begin{itemize}
+\item The San~Juan result cannot be reproduced from this copy of the data (for example because the original used a different case series; the paper says ``hospitalizations'' while this file holds reported cases). The pilot tests this first.
+\item Too few seasons per place for a per-site correlation to mean anything (12--26). Mitigation: pool across places with a hierarchical or rank-based analysis; this is decided before the pilot.
+\item Places without a clear annual inter-outbreak period (equatorial or bimodal series, e.g.\ Singapore, Iquitos) where ``onset'' is undefined. These would be reported, not silently dropped.
+\item Someone publishes the same analysis first. The citation screen found no sign of this.
+\end{itemize}
+
+\subsection{Pilot (Stage 2, after approval)}
+A pilot of a few days: (1) reproduce the San~Juan correlation; (2) compute $\lambda^*$, momentum and next-season size for all series; (3) a short simulation of a seasonally forced model with known $S^*$, importation and Poisson reporting to see whether the bias is large enough to matter. The go/no-go pass mark will be written down and sent to you before the pilot runs, as the project rules require.
+
+\subsection{Fit with the authors' skills}
+The mathematics is linearisation of epidemic models, least-squares estimators under noise, and stochastic simulation; the data work is time-series handling in Python. No laboratory, field or clinical data are needed.
+
+\section{What I need from you before recommending}\label{sec:questions}
+\begin{enumerate}
+\item \textbf{Approve, reject or redirect Direction A.} If you would prefer a different area altogether, say which.
+\item \textbf{Authors.} Is this project yours alone, or with Rashid Musah and Phyllis French as on the meningitis paper? Author order?
+\item \textbf{Target journal.} Preference among \emph{J.\ Theor.\ Biol.}, \emph{J.\ R.\ Soc.\ Interface}, \emph{Bull.\ Math.\ Biol.}? (My provisional choice: \emph{J.\ R.\ Soc.\ Interface} if its no-fee route holds for 2027, otherwise \emph{J.\ Theor.\ Biol.})
+\item \textbf{Licences.} (a) Are you content to release derived OpenDengue data under CC~BY-SA in the public repository? (b) For the NOAA San~Juan/Iquitos files, may I keep them out of the public GitHub repository (listed in \texttt{.gitignore}) until their terms are confirmed, or would you rather write to the data holders first?
+\item \textbf{Scope.} Dengue only, or also influenza (Direction~F)? Influenza needs you to download the WHO FluNet export (link above) into \texttt{data/raw/}.
+\item \textbf{Repository and folder.} Proposed folder \texttt{dengue\_stability} and GitHub repository \texttt{dengue-stability-proxy}. Public or private?
+\item \textbf{Manuscript guidelines.} I will follow the guidelines document already in this project (the one used for the meningitis paper). Confirm, or send the version you want.
+\item \textbf{Papers to obtain.} The supplementary information of \citet{Rypdal2019} holds the momentum comparison and the robustness analysis that the pilot must reproduce; I could not open it. Link: \url{https://doi.org/10.1038/s41467-019-10099-y} (``Supplementary Information'' PDF on that page). Please download it into \texttt{papers/} if you can.
+\item \textbf{Time frame.} Any deadline I should plan the stages around?
+\end{enumerate}
+
+\section*{How the papers were read}
+Read in full: \citet{Rypdal2019}, \citet{Nova2021}, \citet{Clarke2024} (all from PubMed Central full text); \citet{Zhao2026}: introduction and methods read in full text. All other papers are cited from their abstracts or search records and are marked ``(not read in full)'' in the reference list. No direction-defining claim rests on a paper not read in full.
+
+\appendix
+\section{OpenDengue series audited}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/s1_opendengue_table.tex}}

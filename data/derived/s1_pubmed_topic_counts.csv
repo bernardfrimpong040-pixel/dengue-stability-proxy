@@ -1,0 +1,10 @@
+topic,pubmed_hits_2024_2026,query_suffix,note
+all infectious-disease papers,705,(epidemic OR infectious OR transmission),baseline for the five journals
+COVID-19 / SARS-CoV-2,173,(COVID-19 OR SARS-CoV-2),
+behaviour and epidemics,232,(behaviour OR behavior OR behavioural) AND epidemic,UNRELIABLE: PubMed expands 'behavior' to include 'pattern'; overcounts
+vaccination,119,(vaccination OR vaccine) AND (epidemic OR infectious OR transmission),
+vector-borne (dengue/malaria/mosquito),106,(dengue OR malaria OR vector-borne OR mosquito),
+AMR / within-host / waning immunity,94,(antimicrobial resistance OR within-host OR immunity waning),
+seasonality / forcing,90,(seasonal OR seasonality OR forcing) AND (epidemic OR infectious OR transmission),
+identifiability / inference,83,(identifiability OR "parameter estimation" OR inference) AND (epidemic OR infectious),
+forecasting / wastewater,61,(wastewater OR forecasting OR forecast) AND (epidemic OR infectious),

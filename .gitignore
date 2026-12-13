@@ -1,0 +1,12 @@
+# NOAA San Juan / Iquitos files: licence not yet confirmed -> keep out of the public repo
+data/raw/noaa_dengue_challenge/
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+# run output sent back for checking
+run_output_*.txt
+__pycache__/

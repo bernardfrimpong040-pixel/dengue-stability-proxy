@@ -1,0 +1,12 @@
+C1 passed: all input files present with the recorded SHA-256.
+C2 passed: temporal extract has 2,941,773 rows.
+Temporal resolution counts: {'Week': 2349899, 'Month': 583190, 'Year': 8684}
+C3 passed: no duplicated (series, week) rows.
+C4 passed: all weekly counts are non-negative.
+C5 passed: the audit is reproduced exactly on a second pass.
+C6 passed: week counts agree between row count and date arithmetic.
+OpenDengue: 54 long weekly series (>= 12 y, >= 90% complete); {'Admin2': 29, 'Admin1': 20, 'Admin0': 5}
+NOAA series audited:                series      start        end  weeks
+San Juan, Puerto Rico 1990-04-30 2013-04-23   1196
+        Iquitos, Peru 2000-07-01 2013-06-25    676
+ALL CHECKS PASSED
