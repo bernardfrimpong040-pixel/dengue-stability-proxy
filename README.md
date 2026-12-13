@@ -41,3 +41,8 @@ Requires scipy (added to requirements.txt).
 Full run order now: s1_inspect_data, s1_make_tables, s2_check_estimator_theory, s2_make_tables, ds_core,
 s2b_pilot_sanjuan, s2b_pilot_multisite, s2b_pilot_simulation, s2b_make_tables,
 s3_flu_usability, s3_theory_rising, s3_make_tables.
+
+## Stage 3b (main analysis)
+* `papers/ds_stage3b_main_report.pdf` -- pre-registered results, exploratory trend check, held-out test rules.
+* `scripts/s4_main_analysis.py` (main test), `s4b_trend_diagnostic.py` (exploratory), `s4_make_tables.py`.
+Full run order: as Stage 3a, then s4_main_analysis, s4b_trend_diagnostic, s4_make_tables.

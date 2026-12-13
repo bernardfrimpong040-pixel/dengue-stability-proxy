@@ -1,0 +1,84 @@
+% Body of the Stage 3b report: main analysis. Numbers from papers/tables/s4_*.tex.
+
+\section{What was run}
+
+The main analysis followed the rules fixed in the Stage~3a report, Section~4 (script \texttt{s4\_main\_analysis.py}):
+\begin{itemize}
+\item \textbf{Sites:} the 15 usable influenza countries and the 4 usable dengue series.
+\item \textbf{Predictors:} the published proxy $\langle\hat\lambda\rangle$; mean incidence $\langle I\rangle$; and the theory's growth term $\hat G$.
+\item \textbf{Outcome:} next-season size.
+\item \textbf{Statistics:} per-site Pearson correlations with a permutation null, and random-effects pooling.
+\item \textbf{Reading:} a predictor ``generalises'' if its pooled correlation is at least 0.30 with a 95\,\% interval excluding~0.
+\end{itemize}
+The rules left one thing open: how to estimate $G$ from data. I fixed it before running anything: $\hat G=e^{b}-1$, where $b$ is the least-squares slope of $\log(y+0.5)$ against week over the same weeks the proxy uses. This is the empirical counterpart of the relative growth $G_t=\mu_{t+1}/\mu_t-1$ in Theorem~2.
+
+The built-in checks all passed:
+\begin{itemize}
+\item the four dengue series give exactly the pilot's correlations (A2);
+\item $\hat G$ recovers a known growth rate (A3);
+\item every permutation null is centred on zero (A4);
+\item the run is reproducible (A5).
+\end{itemize}
+
+\section{Pre-registered results}
+
+\begin{table}[ht]
+\centering\small
+\caption{Pooled correlations with next-season size (file \texttt{data/derived/s4\_pooled.csv}). ``Perm.\ $p$'' is the pooled one-sided permutation $p$-value; ``Generalises'' applies the reading fixed in advance.}
+\label{tab:pooled}
+\input{tables/s4_pooled_table.tex}
+\end{table}
+
+Under the fixed reading (Table~\ref{tab:pooled}; per-site values in Table~\ref{tab:s4sites}, last section):
+\begin{enumerate}
+\item \textbf{Influenza, main analysis:} the published proxy generalises (pooled $r=\FluMainLam$, 95\,\% interval \FluMainLamLo{} to \FluMainLamHi, no between-country heterogeneity). Mean incidence also generalises ($r=\FluMainI$, interval \FluMainILo{} to \FluMainIHi), but varies much more between countries ($\tau^2=\FluMainITau$). The growth term does not reach the 0.30 mark ($r=\FluMainG$, interval \FluMainGLo{} to \FluMainGHi).
+\item \textbf{Without the two low-count countries}, the conclusions are unchanged.
+\item \textbf{With Rypdal and Sugihara's influenza windows}, the proxy is stronger ($r=\FluRSLam$), and so is mean incidence ($r=\FluRSI$).
+\item \textbf{On test positivity}, no predictor generalises ($\langle\hat\lambda\rangle$: \FluPosLam; $\langle I\rangle$: \FluPosI; $\hat G$: \FluPosG; \NPosSites{} countries with enough data).
+\item \textbf{Dengue (4 sites):} no predictor generalises; the proxy's pooled $r$ is \DenLam{} with a wide interval.
+\end{enumerate}
+
+Taken at face value, these results confirm the original influenza claim of \citet{Rypdal2019} on longer, independently compiled data. Item~4, however, is a warning, and it is followed up next.
+
+\section{Exploratory check: are the count results driven by rising testing?}
+
+\emph{This check was decided after seeing the results above. It is exploratory and does not change any pre-registered verdict.}
+
+FluNet counts are positive specimens, and testing grew about five-fold over the period (Stage~1 audit). If testing rises over the years, the counts in the quiet weeks and next season's total both rise with calendar time. A predictor computed from counts can then correlate with outcome size across seasons for that reason alone. Positivity removes testing volume, and on positivity nothing generalised. To test this directly, script \texttt{s4b\_trend\_diagnostic.py} removes a straight-line trend in season year from both the predictor and the outcome at each site and correlates the residuals (a partial correlation given season year).
+
+\begin{table}[ht]
+\centering\small
+\caption{Exploratory: pooled partial correlations with next-season size, after removing a linear trend in season year from predictor and outcome (file \texttt{data/derived/s4b\_trend\_partial.csv}).}
+\label{tab:trend}
+\input{tables/s4_trend_table.tex}
+\end{table}
+
+Table~\ref{tab:trend} changes the picture:
+\begin{itemize}
+\item \textbf{Mean incidence loses its skill} once the trend is removed (influenza main: \TrFluI, interval \TrFluILo{} to \TrFluIHi). Its pre-registered success looks like a testing-trend artefact.
+\item \textbf{The published proxy weakens} in the main windows (\TrFluLam, interval \TrFluLamLo{} to \TrFluLamHi). It keeps some skill with Rypdal and Sugihara's windows (\TrRSLam).
+\item \textbf{The theory's growth term becomes the strongest predictor} (influenza main: \TrFluG, interval \TrFluGLo{} to \TrFluGHi). In dengue its detrended value is \TrDenG, on four sites.
+\end{itemize}
+This is the pattern Theorem~2 and Proposition~4 predict. The information about susceptibles sits in the growth of the expected level during the build-up, and that growth is scale-free, so slow changes in testing or reporting leave it untouched. Level-based predictors pick up the trend instead.
+
+\paragraph{How much weight this can bear.} The detrending was chosen after seeing the data, and the growth term's success is on the same 15 countries used to choose it. It is a strong lead, not a confirmed result. Confirming it needs data not used so far. That test is set out next, with its rules fixed now.
+
+\section{Next step: a confirmatory test on held-out countries (rules fixed now)}
+
+\textbf{Hold-out set.} The FluNet countries that meet the seasonality and count rules but were excluded from the main set only because they have 7--9 complete seasons (fewer than 10). There are 15 of them (file \texttt{data/derived/s3\_flu\_usability.csv}): Bangladesh, Cameroon, DR Congo, France, Iceland, Jordan, Laos, Nepal, Slovenia, South Africa, Spain, Togo, and England, Northern Ireland and Scotland. Their outcome data have not been analysed.
+
+\textbf{Test.} For each held-out country, the partial correlation of $\hat G$ with next-season size given season year, computed exactly as in Table~\ref{tab:trend}, then pooled.
+\emph{Confirmed} if the pooled partial correlation is positive with a 95\,\% interval excluding~0. \emph{Not confirmed} otherwise.
+The same is reported for $\langle\hat\lambda\rangle$ and $\langle I\rangle$, for comparison only. With 7--9 seasons per country the test has limited power. A ``not confirmed'' outcome would be reported as such, and the paper would then present the growth-term finding as exploratory.
+
+\section{What the paper can now claim}
+\begin{enumerate}
+\item Theory (Theorems~1 and~2, Propositions~3 and~4), checked in simulation: the proxy measures the relative growth of the expected case level on the rising arm, not a stationary eigenvalue, and is insensitive to imports at moderate counts.
+\item Data, pre-registered: on raw influenza counts, the proxy predicts next-season size across 15 countries, as originally claimed. On test positivity it does not.
+\item Data, exploratory and pending the held-out test: once secular trends in testing are removed, level-based predictors lose their skill, and the growth term the theory identifies is what carries information.
+\end{enumerate}
+Whatever the held-out test shows, the paper has a defensible story. Either the theory-derived predictor is confirmed, or the original claim is shown to rest substantially on reporting trends, with the theory explaining why.
+
+\section{Per-site results}
+{\footnotesize
+\input{tables/s4_sites_table.tex}}
