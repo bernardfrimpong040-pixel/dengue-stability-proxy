@@ -1,0 +1,126 @@
+% Body of the Stage 4 report: held-out confirmatory test. Numbers from papers/tables/s5_*.tex.
+
+\section{What was tested, and why}
+
+The Stage~3b trend check was exploratory. After a straight-line trend in season year was removed from predictor and outcome, the theory's growth term $\hat G$ became the best predictor of next-season influenza size in the 15 main countries (pooled partial $r=\TrFluG$). That check was chosen after looking at the data, and it was found on the same countries. A finding found that way tends to look stronger than it is. So the Stage~3b report fixed a confirmatory test on countries not used so far, \emph{before} this stage's script was written. Its rules are copied here unchanged:
+\begin{itemize}
+\item \textbf{Hold-out set:} the FluNet countries that meet the seasonality and count rules but were left out of the main set only because they have 7--9 complete seasons. There are 15 of them: Bangladesh, Cameroon, DR Congo, France, Iceland, Jordan, Laos, Nepal, Slovenia, South Africa, Spain, Togo, and England, Northern Ireland and Scotland.
+\item \textbf{Test:} for each country, the partial correlation of $\hat G$ with next-season size given season year, computed exactly as in the trend check, then pooled.
+\item \textbf{Verdict:} \emph{confirmed} if the pooled partial correlation is positive and its 95\,\% interval excludes~0; \emph{not confirmed} otherwise.
+\item $\langle\hat\lambda\rangle$ and $\langle I\rangle$ are reported for comparison only, with no verdict attached.
+\end{itemize}
+Everything else is the main-analysis protocol (12-pair windows, 16 window ends, 16-week lead, 52-week outbreak window, seasons touching March 2020 to December 2022 dropped). Script \texttt{s5\_holdout\_test.py} ran it on \HOseasons{} seasons in total.
+
+The built-in checks all passed:
+\begin{itemize}
+\item the hold-out set rebuilt from the usability table is exactly the 15 named countries (H1), and none of them is in the main set (H2);
+\item the script's season code reproduces the main analysis's season table on all 15 main countries, so the hold-out countries are treated identically (H3);
+\item the residuals carry no year trend, to within $10^{-10}$ (H4);
+\item a second run gives identical output (H5).
+\end{itemize}
+
+\section{The mathematics of the test, step by step}
+
+\subsection{Partial correlation given season year}
+At one country, let season $j=1,\dots,n$ have season year $t_j$, predictor $x_j$ (for example $\hat G_j$) and outcome $y_j$ (next-season size). Fit a straight line in $t$ to each variable by least squares and keep the residuals:
+\begin{equation}
+e^{x}_j = x_j - (a_x + b_x t_j),\qquad e^{y}_j = y_j - (a_y + b_y t_j),
+\end{equation}
+where
+\begin{equation}
+b_x=\frac{\sum_j (t_j-\bar t)(x_j-\bar x)}{\sum_j (t_j-\bar t)^2},\qquad a_x=\bar x-b_x\bar t ,
+\end{equation}
+and likewise for $y$. By construction $\sum_j e^x_j=0$ and $\sum_j (t_j-\bar t)e^x_j=0$: the residuals have mean zero and are uncorrelated with year (this is check H4). The partial correlation is the ordinary correlation of the residuals:
+\begin{equation}
+r_{xy\cdot t}=\frac{\sum_j e^x_j e^y_j}{\sqrt{\sum_j (e^x_j)^2\,\sum_j (e^y_j)^2}} .
+\end{equation}
+Why this is the right quantity: by the Frisch--Waugh--Lovell theorem, the slope of $x$ in the regression $y=\alpha+\beta x+\gamma t+\varepsilon$ is exactly the slope of $e^y$ on $e^x$. So $r_{xy\cdot t}$ measures how far seasons with a higher predictor than the country's trend predicts also have a larger outbreak than its trend predicts. A slow rise in testing moves both $x$ and $y$ along the trend line, and it is removed. Equivalently,
+\begin{equation}
+r_{xy\cdot t}=\frac{r_{xy}-r_{xt}\,r_{yt}}{\sqrt{(1-r_{xt}^2)(1-r_{yt}^2)}},
+\end{equation}
+which shows directly that if $x$ and $y$ are related only through $t$ (so that $r_{xy}=r_{xt}r_{yt}$), the partial correlation is zero.
+
+\subsection{Pooling across countries}
+Each country gives $r_i=r_{xy\cdot t}$ from $n_i$ seasons. Removing the year trend uses one more parameter than an ordinary correlation, so the effective sample size is $n_i'=n_i-1$. Fisher's transformation $z_i=\operatorname{artanh}(r_i)=\tfrac12\ln\frac{1+r_i}{1-r_i}$ is approximately normal with variance
+\begin{equation}
+v_i=\frac{1}{n_i'-3}.
+\end{equation}
+The DerSimonian--Laird random-effects pool then takes these steps:
+\begin{align}
+w_i&=1/v_i, & \bar z_F&=\frac{\sum w_i z_i}{\sum w_i}, & Q&=\sum w_i(z_i-\bar z_F)^2,\\
+\hat\tau^2&=\max\!\Bigl(0,\;\frac{Q-(k-1)}{\sum w_i-\sum w_i^2/\sum w_i}\Bigr), & w_i^*&=\frac{1}{v_i+\hat\tau^2}, & \bar z&=\frac{\sum w_i^* z_i}{\sum w_i^*},
+\end{align}
+with standard error $\mathrm{se}(\bar z)=(\sum w_i^*)^{-1/2}$. The pooled correlation and its 95\,\% interval are $\tanh(\bar z)$ and $\tanh(\bar z\pm1.96\,\mathrm{se})$. Here $k$ is the number of countries and $\hat\tau^2$ is the between-country variance.
+
+\subsection{How much power the test had}
+Suppose every country has the same true partial correlation $\rho$, so $\tau^2=0$. Then $\bar z$ is approximately normal with mean $\operatorname{artanh}\rho$ and standard error
+\begin{equation}
+\mathrm{se}=\Bigl(\sum_i (n_i'-3)\Bigr)^{-1/2}=\HOsumN^{-1/2}=\HOse .
+\end{equation}
+The test confirms when $\bar z-1.96\,\mathrm{se}>0$, which happens with probability
+\begin{equation}
+\text{power}(\rho)=\Phi\!\Bigl(\frac{\operatorname{artanh}\rho}{\mathrm{se}}-1.96\Bigr),
+\end{equation}
+where $\Phi$ is the standard normal distribution function. At the exploratory value $\rho=0.33$ this gives \HOpowFull. At half that value, which allows for the overstatement that comes from choosing an analysis after looking, it gives \HOpowHalf. These numbers were computed with the results and play no part in the verdict. They show what a negative result can and cannot rule out.
+
+\section{Result}
+
+\begin{table}[ht]
+\centering\small
+\caption{Pooled correlations with next-season influenza size: main set (Stage~3b), hold-out set (this stage) and all 30 countries together. Entries are pooled $r$ [95\,\% interval]. Only the partial correlation of $\hat G$ in the hold-out column carries a verdict; the ``All 30'' column was added after the verdict was known and is descriptive. Files \texttt{data/derived/s4\_pooled.csv}, \texttt{s4b\_trend\_partial.csv}, \texttt{s5\_holdout\_pooled.csv}, \texttt{s5\_all30\_pooled.csv}.}
+\label{tab:compare}
+\input{tables/s5_compare_table.tex}
+\end{table}
+
+\paragraph{Pre-registered verdict: \HOverdict.} In the 15 held-out countries, the pooled partial correlation of $\hat G$ with next-season size is \HOG{} (95\,\% interval \HOGLo{} to \HOGHi; Table~\ref{tab:compare}). Only \HOGpos{} of the 15 countries have a positive value (Table~\ref{tab:holdsites}). Leaving out one country at a time moves the pooled value only between \HOlooMin{} and \HOlooMax, and none of these 15 intervals excludes zero. No single country is masking an effect.
+
+This is an informative negative, not only an underpowered one. If the true effect were the exploratory 0.33, the test would have confirmed it about three times in four (power \HOpowFull). A true effect of about half that size, however, would usually be missed (power \HOpowHalf). The fair reading: the large growth-term effect seen in the main set does not hold up out of sample, and most of it was probably the result of choosing the analysis after looking. A small effect cannot be ruled out.
+
+The ``All 30'' partial value for $\hat G$ (\AllParG, interval \AllParGLo{} to \AllParGHi) is \emph{not} evidence for it. Half of those countries are the ones in which the effect was found, and they carry it.
+
+\paragraph{What the comparison predictors show (no verdict).}
+\begin{itemize}
+\item \textbf{The published proxy replicates on raw counts.} In the held-out countries $\langle\hat\lambda\rangle$ predicts next-season size with pooled $r=\HORawLam$ (interval \HORawLamLo{} to \HORawLamHi), almost the same as in the main set. Over all 30 countries it is \AllRawLam{} (\AllRawLamLo{} to \AllRawLamHi). Rypdal and Sugihara's influenza claim \citep{Rypdal2019} therefore holds on countries not used to set up this analysis.
+\item \textbf{But mean incidence does better on raw counts.} Mean incidence in the same weeks gives \HORawI{} (\HORawILo{} to \HORawIHi) in the hold-out set and \AllRawI{} over all 30. A plain level predictor is at least as good as the stability proxy.
+\item \textbf{Most of either predictor's skill goes with the trend.} Given season year, both weaken in the hold-out set: $\langle\hat\lambda\rangle$ to \HOParLam{} (\HOParLamLo{} to \HOParLamHi) and $\langle I\rangle$ to \HOParI{} (\HOParILo{} to \HOParIHi), neither interval excluding zero. The proxy's partial value is the most stable of the three across the two sets (\TrFluLam{} and \HOParLam; \AllParLam{} over all 30, interval \AllParLamLo{} to \AllParLamHi, with no between-country variation, $\hat\tau^2=\AllParLamTau$). That is a small residual association at best.
+\end{itemize}
+
+\begin{table}[ht]
+\centering\small
+\caption{Hold-out countries: per-country partial correlations (given season year) and raw Pearson correlations with next-season size (file \texttt{data/derived/s5\_holdout\_sites.csv}).}
+\label{tab:holdsites}
+\input{tables/s5_sites_table.tex}
+\end{table}
+
+\section{Why the growth term may have failed, in terms of the theory}
+Theorem~2 gives the proxy's expected value week by week as
+\[
+\lambda_t=\frac{1+G_t+m_tQ_t}{1+Q_t+1/(\rho\mu_t)},
+\]
+with $G_t$ the relative growth of the expected level, $Q_t=V_t/\mu_t^2$ the squared coefficient of variation, and $\rho\mu_t$ the expected reported count. Two features of this formula bear on the result.
+\begin{enumerate}
+\item At the counts seen in the inter-season blocks (median a few to a few tens per week), the term $1/(\rho\mu_t)$ is not small. The proxy therefore mixes growth with a level term. Its small residual skill after detrending need not come from growth at all: it may be level information that departs from the country's trend. The data cannot separate these two sources.
+\item $\hat G$ is a log-linear slope over 28 low-count weeks. At counts of order 1--10, Poisson noise in $\log(y+0.5)$ is of the same order as the seasonal build-up, so the slope estimates growth only roughly. Proposition~3 (imports cancel as $\iota\to\infty$) describes the high-count limit, which most inter-season blocks do not reach.
+\end{enumerate}
+These are explanations to state in a paper, not tested claims.
+
+\section{What the paper can now claim}
+\begin{enumerate}
+\item \textbf{Theory} (Theorems~1 and~2, Propositions~1--4), checked against simulation. The published multiplier is not an estimate of a stationary reproduction-type quantity. It is a ratio of second moments that mixes growth of the expected level, overdispersion and count level, and it lies below~1 in any stationary state.
+\item \textbf{Replication.} On raw influenza counts, the proxy predicts next-season size in 15 countries chosen in advance and again in 15 held-out countries ($r\approx0.35$ in both). The original claim replicates.
+\item \textbf{Proper baseline.} Mean incidence over the same weeks predicts as well or better. The proxy adds nothing over a level predictor.
+\item \textbf{Reporting trends.} On test positivity nothing generalises, and given season year all predictors are weak. Much of the skill on counts is shared with slow changes in testing.
+\item \textbf{A tested and failed lead.} The theory-derived growth term looked promising in the main set but did not confirm out of sample. This is reported as such.
+\end{enumerate}
+This is a clarifying and largely negative result, with the theory explaining why. It is the kind of outcome gate~(e) required to be publishable. The likely title shape is ``What does the inter-outbreak multiplier measure? Theory and a 30-country test''.
+
+\section{Next stage}
+Publication figures for this story, drawn to the journal's sizes:
+\begin{itemize}
+\item \textbf{Fig.~1:} the data and the estimator on one country.
+\item \textbf{Fig.~2:} Theorems~1--2 against simulation.
+\item \textbf{Fig.~3:} simulated ranking.
+\item \textbf{Fig.~4:} the 30-country forest plot, raw and given season year, with main and held-out sets marked.
+\item \textbf{Fig.~5:} the positivity and trend comparison.
+\end{itemize}
+The dengue multi-lag extension was planned when the growth term looked central. It is now optional, and I suggest dropping it from this paper.

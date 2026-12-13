@@ -46,3 +46,9 @@ s3_flu_usability, s3_theory_rising, s3_make_tables.
 * `papers/ds_stage3b_main_report.pdf` -- pre-registered results, exploratory trend check, held-out test rules.
 * `scripts/s4_main_analysis.py` (main test), `s4b_trend_diagnostic.py` (exploratory), `s4_make_tables.py`.
 Full run order: as Stage 3a, then s4_main_analysis, s4b_trend_diagnostic, s4_make_tables.
+
+## Stage 4 (held-out confirmatory test)
+Report: `papers/ds_stage4_holdout_report.pdf`. Combined PDF: `papers/ds_master_all_in_one.pdf`.
+* `scripts/s5_holdout_test.py` -- pre-registered test on the 15 held-out FluNet countries (checks H1-H5).
+* `scripts/s5_make_tables.py` -- Stage 4 tables and number macros (checks G1-G3).
+Full run order: as Stage 3b, then s5_holdout_test, s5_make_tables.
