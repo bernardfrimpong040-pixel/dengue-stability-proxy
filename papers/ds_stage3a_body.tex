@@ -1,0 +1,150 @@
+% Body of the Stage 3a report: gates of the re-scoped project (Option 1).
+% Numbers come from papers/tables/s3_*.tex (scripts/s3_make_tables.py).
+\setcounter{theorem}{1}\setcounter{proposition}{2}\setcounter{corollary}{1}\setcounter{remark}{2}
+
+\section{Verdicts and decision}
+
+You chose Option~1: re-scope the project to the question \emph{what does the inter-outbreak multiplier measure in seasonal epidemics?}, with influenza as the multi-country test. Its two gates were written in the pilot report before any influenza analysis and before this theory work. Both were run exactly as written.
+
+\begin{center}\small
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Gate & Pass mark & Result & Verdict\\
+\midrule
+P3-flu: usable countries & at least 15 & \NFluUsable{} of \NFluExamined & PASS (at the mark)\\
+P5(A): theory vs simulation & $|\text{difference}|\le0.02$ & largest difference \PfiveAerr & PASS\\
+P5(B): ranking advantage & same sign, within 0.10 & largest difference \PfiveBdiff & PASS\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Decision: GO for the re-scoped project.} One caution: P3-flu passes with no margin, and two of the 15 countries (Germany, Niger) have a median of only one positive specimen per week in their assessment blocks. The influenza test will therefore report its result with and without the low-count countries.
+
+\section{P3-flu: fifteen usable influenza countries}
+
+The same rules and season construction as for dengue were applied to the weekly influenza-positive counts of every FluNet country with at least five years of reports (\NFluExamined{} countries), leaving out every season that touches March~2020 to December~2022 (script \texttt{s3\_flu\_usability.py}). As a check, the shared season code reproduces the San~Juan pilot table exactly (check F1). Most countries fail on record length: \NFluFailSeas{} have fewer than 10 complete seasons, typically because summer weeks are not reported, which leaves the quiet-season assessment blocks incomplete. \NFluFailRtwo{} fail the seasonality rule and \NFluFailMed{} the count rule; a country can fail more than one. No correlation with outbreak size was computed: that is the main test, which comes next.
+
+\begin{table}[ht]
+\centering\small
+\caption{The usable influenza countries (file \texttt{data/derived/s3\_flu\_usability.csv}, which lists all \NFluExamined{} countries and why each failed).}
+\input{tables/s3_flu_table.tex}
+\end{table}
+
+\section{P5: the multiplier on a rising transmission arm}\label{sec:rising}
+
+The pilot showed that the stationary theory (Theorem~1) does not describe the regime that matters: in a real season, transmission rises through the quiet period. This section derives what $\hat\lambda$ converges to in that regime, step by step, and then tests the result.
+
+\subsection{Setting}
+The model is the one of Stage~2a, with one change: the weekly multiplier now depends on time,
+\begin{equation}
+x_{t+1}\mid x_t\sim\mathrm{Poisson}(m_t x_t+\iota),\qquad y_t\mid x_t\sim\mathrm{Poisson}(\rho x_t+b).\label{eq:tv}
+\end{equation}
+In a seasonal epidemic $m_t=\beta_t S_t/N$: it rises because the transmission rate $\beta_t$ rises with the season, and it is proportional to the susceptible fraction. Write $\mu_t=\mathbb{E}[x_t]$, $V_t=\mathrm{Var}(x_t)$. No stationarity is assumed.
+
+\subsection{Step 1: exact recursions for the first two moments}
+\paragraph{Mean.} By the tower rule, $\mu_{t+1}=\mathbb{E}\big[\mathbb{E}[x_{t+1}\mid x_t]\big]=\mathbb{E}[m_tx_t+\iota]$, so
+\begin{equation}
+\mu_{t+1}=m_t\mu_t+\iota .\label{eq:murec}
+\end{equation}
+\paragraph{Variance.} By the law of total variance, with $\mathrm{Var}(x_{t+1}\mid x_t)=m_tx_t+\iota$ (Poisson),
+\begin{equation}
+V_{t+1}=\mathbb{E}[m_tx_t+\iota]+\mathrm{Var}(m_tx_t+\iota)=m_t\mu_t+\iota+m_t^2V_t .\label{eq:Vrec}
+\end{equation}
+These two recursions are exact for any sequence $m_t$. Given a starting mean and variance, they give every $\mu_t$ and $V_t$ in the block.
+
+\subsection{Step 2: the expected products that enter $\hat\lambda$}
+Conditionally on $x_t$, the reports $y_t$ and $y_{t+1}$ are independent: $y_t$ depends only on $x_t$ and its own reporting noise, and $y_{t+1}$ depends on $x_t$ only through $x_{t+1}$. Therefore
+\begin{equation}
+\mathbb{E}[y_ty_{t+1}]=\mathbb{E}\Big[\mathbb{E}[y_t\mid x_t]\;\mathbb{E}[y_{t+1}\mid x_t]\Big].
+\end{equation}
+Here $\mathbb{E}[y_t\mid x_t]=\rho x_t+b$ and $\mathbb{E}[y_{t+1}\mid x_t]=\rho\,\mathbb{E}[x_{t+1}\mid x_t]+b=\rho(m_tx_t+\iota)+b$. Multiplying out,
+\begin{align}
+\mathbb{E}[y_ty_{t+1}]&=\mathbb{E}\big[(\rho x_t+b)(\rho m_tx_t+\rho\iota+b)\big]\nonumber\\
+&=\rho^2m_t\,\mathbb{E}[x_t^2]+\rho(\rho\iota+b)\mu_t+\rho b\,m_t\mu_t+b(\rho\iota+b),\label{eq:Eyy}
+\end{align}
+with $\mathbb{E}[x_t^2]=V_t+\mu_t^2$. For the denominator, the law of total variance gives $\mathrm{Var}(y_t)=\rho\mu_t+b+\rho^2V_t$, so
+\begin{equation}
+\mathbb{E}[y_t^2]=\rho^2V_t+\rho\mu_t+b+(\rho\mu_t+b)^2 .\label{eq:Ey2}
+\end{equation}
+
+\begin{theorem}[The multiplier under time-varying transmission]\label{thm:rising}
+Let $W$ be a set of weeks $t$ (the first members of the pairs $(t,t+1)$ in a window). Under \eqref{eq:tv}, pool $R$ independent seasons with the same parameters: add the numerators $\sum_{t\in W}y_ty_{t+1}$ over seasons, and separately the denominators $\sum_{t\in W}y_t^2$. As $R\to\infty$, the pooled ratio converges to
+\begin{equation}
+\Lambda_W=\frac{\sum_{t\in W}\mathbb{E}[y_ty_{t+1}]}{\sum_{t\in W}\mathbb{E}[y_t^2]},\label{eq:LambdaW}
+\end{equation}
+with the expectations given by \eqref{eq:murec}--\eqref{eq:Ey2}.
+\end{theorem}
+\begin{proof}
+Divide the pooled numerator and denominator by $R$. Each is then an average of $R$ independent, identically distributed terms with finite mean, because a Poisson branching process over a finite block has finite moments of every order. By the strong law of large numbers, they converge to $\sum_W\mathbb{E}[y_ty_{t+1}]$ and $\sum_W\mathbb{E}[y_t^2]>0$. Their ratio converges to the ratio of the limits.
+\end{proof}
+\emph{In plain words:} Theorem~1 averaged over a long stretch of one stationary series. Here a season cannot be lengthened, so the average is over many seasons alike. The result is again a ratio of two exactly computable expected sums. For a single season, $\hat\lambda$ scatters around $\Lambda_W$, with a small finite-window bias that the check below measures.
+
+\subsection{Step 3: the per-week form, and what it measures}
+Take $b=0$ to keep the algebra short (the code keeps it general). Define the \emph{relative growth of the mean} and the \emph{relative variance}
+\begin{equation}
+G_t=\frac{\mu_{t+1}}{\mu_t}-1,\qquad Q_t=\frac{V_t}{\mu_t^2}.\label{eq:GQ}
+\end{equation}
+From \eqref{eq:murec}, $m_t\mu_t+\iota=\mu_{t+1}=(1+G_t)\mu_t$, so $\iota\mu_t=(1+G_t)\mu_t^2-m_t\mu_t^2$. Substituting into \eqref{eq:Eyy} with $b=0$:
+\begin{align}
+\mathbb{E}[y_ty_{t+1}]&=\rho^2m_t(V_t+\mu_t^2)+\rho^2\iota\mu_t
+=\rho^2m_tV_t+\rho^2m_t\mu_t^2+\rho^2\big[(1+G_t)\mu_t^2-m_t\mu_t^2\big]\nonumber\\
+&=\rho^2m_tV_t+\rho^2(1+G_t)\mu_t^2 .
+\end{align}
+Dividing this and \eqref{eq:Ey2} (with $b=0$) by $\rho^2\mu_t^2$ gives the per-week value $\lambda_t=\mathbb{E}[y_ty_{t+1}]/\mathbb{E}[y_t^2]$:
+\begin{equation}
+\boxed{\;\lambda_t=\frac{1+G_t+m_tQ_t}{1+Q_t+1/(\rho\mu_t)}\;}\qquad\text{and}\qquad
+\Lambda_W=\sum_{t\in W}w_t\lambda_t,\quad w_t=\frac{\mathbb{E}[y_t^2]}{\sum_{s\in W}\mathbb{E}[y_s^2]}.\label{eq:perweek}
+\end{equation}
+The second identity holds because $\sum_W\mathbb{E}[y_ty_{t+1}]=\sum_W\lambda_t\mathbb{E}[y_t^2]$. In the stationary case $G_t=0$ and \eqref{eq:perweek} is exactly the second form of Theorem~1 (with $q=Q$, $\mu_y=\rho\mu$), so Theorem~2 contains Theorem~1.
+
+\begin{proposition}[Imports cancel at high counts]\label{prop:imports}
+Suppose the block starts with mean and variance proportional to $\iota$ (as when it starts from the quasi-stationary state $\mu=\iota/(1-m)$, $V=\mu/(1-m^2)$). Then for every $t$ in the block: (i) $\mu_t=\iota\,c_t$ and $V_t=\iota\,d_t$, with $c_t,d_t$ independent of $\iota$; (ii) $G_t$ does not depend on $\iota$; (iii) $Q_t=d_t/(\iota c_t^2)$ and $1/(\rho\mu_t)=1/(\rho\iota c_t)$ both shrink like $1/\iota$; hence (iv) $\lambda_t\to1+G_t$ as $\iota\to\infty$, while the mean count $\rho\mu_t$ grows in proportion to $\iota$.
+\end{proposition}
+\begin{proof}
+(i) By induction. It holds at the start by assumption. If $\mu_t=\iota c_t$ and $V_t=\iota d_t$, then \eqref{eq:murec} gives $\mu_{t+1}=\iota(m_tc_t+1)$ and \eqref{eq:Vrec} gives $V_{t+1}=\iota(m_t c_t+1+m_t^2d_t)$, so $c_{t+1}=m_tc_t+1$ and $d_{t+1}=m_tc_t+1+m_t^2d_t$ do not involve $\iota$. (ii) $G_t=\mu_{t+1}/\mu_t-1=c_{t+1}/c_t-1$. (iii) Substitute (i) into \eqref{eq:GQ}. (iv) In \eqref{eq:perweek}, $Q_t\to0$ and $1/(\rho\mu_t)\to0$, leaving $(1+G_t)/1$.
+\end{proof}
+\emph{In plain words:} once counts are reasonably large, the published proxy stops responding to how many cases are imported. It measures how fast the expected level of cases is growing, $G_t$. Mean incidence, by contrast, scales directly with imports. This is why, in the pilot simulation, the proxy kept ranking the susceptible pool when imports varied between seasons, and mean incidence did not.
+
+\begin{proposition}[What sets the growth term]\label{prop:G}
+Write $\mu^*_t=\iota/(1-m_t)$ for the level the mean would settle at if $m_t$ were frozen, and $e_t=\mu_t/\mu^*_t-1$ for the relative lag behind it. Then, exactly,
+\begin{equation}
+1+e_{t+1}=\frac{1-m_{t+1}}{1-m_t}\,(1+m_te_t),\label{eq:lag}
+\end{equation}
+and if the lag is small ($|e_t|\ll1$, which needs $m_{t+1}-m_t\ll(1-m_t)^2$),
+\begin{equation}
+G_t\approx\frac{m_{t+1}-m_t}{1-m_{t+1}} .\label{eq:Gadiab}
+\end{equation}
+\end{proposition}
+\begin{proof}
+From \eqref{eq:murec}, $\mu^*_{t+1}(1+e_{t+1})=m_t\mu^*_t(1+e_t)+\iota$. Since $\iota=\mu^*_t(1-m_t)$, the right side is $\mu^*_t[m_t(1+e_t)+1-m_t]=\mu^*_t(1+m_te_t)$. Dividing by $\mu^*_{t+1}$, and using $\mu^*_t/\mu^*_{t+1}=(1-m_{t+1})/(1-m_t)$, gives \eqref{eq:lag}. If $e_t,e_{t+1}\approx0$, then $1+G_t=\mu_{t+1}/\mu_t\approx\mu^*_{t+1}/\mu^*_t=(1-m_t)/(1-m_{t+1})$, and subtracting 1 gives \eqref{eq:Gadiab}. Linearising \eqref{eq:lag} in $e$ shows the lag settles near $-(m_{t+1}-m_t)/(1-m_t)^2$, which is small only under the stated condition.
+\end{proof}
+\emph{In plain words:} the growth term is large when transmission is rising fast \emph{and} the multiplier is already close to 1. Both happen when more people are susceptible, because $m_t=\beta_tS_t/N$ is larger and rises faster with $\beta_t$ when $S_t$ is larger. That is the route by which the proxy carries information about susceptibles: through the slope of the season's build-up, not through a stationary eigenvalue. Near $m_t\approx1$ the small-lag condition fails, so the paper uses the exact recursion \eqref{eq:murec} rather than \eqref{eq:Gadiab}.
+
+\subsection{Test of the theory (gate P5)}
+\textbf{(A) Accuracy.} Script \texttt{s3\_theory\_rising.py} simulates the pilot's seasonal model (3\,000 seasons at each of 8 settings: two count levels by four susceptible fractions) and compares the average simulated $\langle\hat\lambda\rangle$ with Theorem~2 computed from the exact recursions (Table~\ref{tab:grid}). The largest difference is \PfiveAerr. As a direct check of Theorem~2, pooling numerators and denominators over the simulated seasons reproduces $\Lambda_W$ to within \KtwoMax{} (check K2). The last column gives the high-count limit $1+\bar G$ of Proposition~\ref{prop:imports}: at about 250 cases a week the proxy is already close to it, while at about 30 it is pulled below by the noise terms $Q_t$ and $1/(\rho\mu_t)$.
+
+\begin{table}[ht]
+\centering\small
+\caption{Theorem~2 against simulation (file \texttt{data/derived/s3\_theory\_grid.csv}). $s$ = susceptible fraction; level = approximate median weekly reported count.}
+\label{tab:grid}
+\input{tables/s3_grid_table.tex}
+\end{table}
+
+\textbf{(B) Does the theory explain the ranking result?} For every simulated season of the pilot design with variable imports, Theorem~2 gives the expected $\langle\hat\lambda\rangle$ and expected $\langle I\rangle$ from that season's susceptible fraction and import rate. Season-to-season sampling noise of the size measured in (A) is then added, and the rank correlation with the true susceptible fraction is computed. Table~\ref{tab:rank} compares the predicted advantage of the proxy over mean incidence with the advantage seen in the pilot. The largest difference is \PfiveBdiff, with the sign right in every scenario. The theory accounts for the pilot's main simulation finding.
+
+\begin{table}[ht]
+\centering\small
+\caption{Ranking of the true susceptible fraction: Theorem~2 with measured noise against the pilot simulation (file \texttt{data/derived/s3\_theory\_ranking.csv}). $c$ = coefficient of variation of imports between seasons.}
+\label{tab:rank}
+\input{tables/s3_rank_table.tex}
+\end{table}
+
+\subsection{What this changes in the paper's story}
+The paper's central claim is now precise and checked in simulation. \emph{The inter-outbreak multiplier does not measure the stationary eigenvalue it was justified by. On the rising arm of a season it measures the relative growth of the expected case level, which depends on susceptibility through the slope and closeness to threshold of the build-up, and which becomes insensitive to imports once counts are moderate.} This explains why the published San~Juan result works (P2), why the stationary correction fails (P4), and why the proxy outperforms raw incidence. It also predicts \emph{where} the proxy should fail: at low counts, where the noise terms dominate (at about 5 cases a week in the pilot, nothing ranked well), and where the quiet period is not followed by a seasonal rise. The San~Juan finding that the proxy's skill sits in the relative-spread term $\hat\kappa$ is consistent with this, since the denominator of \eqref{eq:perweek} is a relative-noise term; turning that into a test is part of the main analysis.
+
+\section{What comes next (after your ``next'')}
+\begin{enumerate}
+\item \textbf{Main analysis, run once with the rules fixed now.} For the 15 influenza countries and the 4 usable dengue series: per-site correlation of next-season size with $\langle\hat\lambda\rangle$, $\langle I\rangle$ and the theory's growth term, with a seasonal-shape-preserving surrogate null; pooled random-effects estimates. Reading, fixed now: a predictor ``generalises'' if its pooled Pearson correlation is at least 0.30 with a 95\,\% interval excluding~0. Influenza is analysed with the dengue protocol (main) and with the influenza windows of \citet{Rypdal2019} (30-week regressions, 5-week assessment; sensitivity). Results are shown with and without the two low-count countries.
+\item \textbf{Theory figures and the simulation figure} of the figure plan (Stage~2a, Section~4), redrawn for the new story: Figure~2 shows Theorems~1 and~2 and Proposition~3; Figure~3 shows the ranking results with theory against simulation.
+\item \textbf{Extension to dengue's longer generation interval} (Stage~2a, Remark~2(c)): the multi-lag version of \eqref{eq:murec}--\eqref{eq:Vrec}.
+\end{enumerate}

@@ -33,3 +33,11 @@ Run order: s1_inspect_data.py, s1_make_tables.py, s2_check_estimator_theory.py, 
 Full run order: s1_inspect_data, s1_make_tables, s2_check_estimator_theory, s2_make_tables,
 ds_core, s2b_pilot_sanjuan, s2b_pilot_multisite, s2b_pilot_simulation, s2b_make_tables.
 Requires scipy (added to requirements.txt).
+
+## Stage 3a (re-scoped project: gates P3-flu and P5)
+* `papers/ds_stage3a_gates_report.pdf` -- P3-flu (15 usable FluNet countries) and P5 (Theorem 2, Propositions 3-4, checks).
+* `scripts/ds_seasons.py` -- season construction shared by the multi-site analyses (copied from the dengue pilot).
+* `scripts/s3_flu_usability.py` (P3-flu), `s3_theory_rising.py` (P5), `s3_make_tables.py` (report tables).
+Full run order now: s1_inspect_data, s1_make_tables, s2_check_estimator_theory, s2_make_tables, ds_core,
+s2b_pilot_sanjuan, s2b_pilot_multisite, s2b_pilot_simulation, s2b_make_tables,
+s3_flu_usability, s3_theory_rising, s3_make_tables.
