@@ -36,6 +36,7 @@ Run from the project root:  python scripts/s4_main_analysis.py
 import os
 import sys
 import numpy as np
+import flunet_io as fio
 import pandas as pd
 from scipy import stats
 
@@ -101,9 +102,8 @@ def load_flu(positivity=False):
     f = pd.read_csv(os.path.join(ROOT, "data", "raw", "flunet", "VIW_FNT.csv"), low_memory=False)
     f = f.drop_duplicates()
     f["date"] = pd.to_datetime(f["ISO_WEEKSTARTDATE"])
-    wk = (f.groupby(["COUNTRY_AREA_TERRITORY", "date"])
-            .agg(inf=("INF_ALL", lambda s: s.sum(min_count=1)),
-                 proc=("SPEC_PROCESSED_NB", lambda s: s.sum(min_count=1))).reset_index())
+    wk = fio.weekly(f)                     # specimens validated by source (flunet_io.py)
+    fio.check(wk)
     use = pd.read_csv(os.path.join(DER, "s3_flu_usability.csv"))
     use = use[use.usable]
     out = {}
@@ -112,7 +112,8 @@ def load_flu(positivity=False):
         val = d["inf"].to_numpy(float)
         if positivity:
             proc = d["proc"].to_numpy(float)
-            val = np.where(proc > 0, 100 * val / proc, np.nan)   # percent positive
+            with np.errstate(divide="ignore", invalid="ignore"):    # weeks with 0 specimens -> NaN, silently
+                val = np.where(proc > 0, 100 * val / proc, np.nan)   # percent positive
         out[u.country] = (ss.regular_grid(d["date"], val), int(u.onset_week))
     return out
 

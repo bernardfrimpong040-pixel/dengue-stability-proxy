@@ -3,178 +3,301 @@
 \externaldocument[S-]{ms_supplement}
 \onehalfspacing
 
-\title{What does the inter-outbreak multiplier measure? Theory and a thirty-country test on influenza surveillance}
+\title{Pre-outbreak stability of case counts does not reveal the susceptible pool in influenza surveillance: theory and a thirty-country test}
 \author{Bernard Frimpong\\[2pt]
 \small Independent Researcher, Akron, Ohio, USA\\
 \small \texttt{bernardfrimpong040@gmail.com}\quad ORCID 0009-0006-2214-252X}
-% Co-authors, if any, are to be added here once agreed (see the Stage 6 report).
+% Co-authors, if any, are to be added here once agreed.
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent It has been proposed that the stability of disease incidence between outbreaks, measured by a regression through the origin of next week's cases on this week's, reflects the size of the susceptible pool and forecasts the next epidemic. We derive what this inter-outbreak multiplier estimates. Under a branching process with imports and Poisson reporting, its limit is a ratio of second moments that lies below one, rises with imports at fixed transmission and equals the true weekly multiplier for only one import rate. Under seasonally rising transmission it tracks the relative growth of the expected case level. In simulations it ranks the susceptible pool when imports vary between seasons, where mean incidence fails. In World Health Organization influenza surveillance, it predicted next-season size in 15 countries chosen in advance (pooled correlation \FluMainLam) and in 15 held-out countries (\HORawLam), but mean incidence predicted at least as well (\FluMainI{} and \HORawI). On test positivity, or after removing linear trends in season year, neither kept clear skill, and a growth-based predictor from the theory failed a pre-specified held-out test. Much of the multiplier's apparent skill appears to reflect rising testing rather than the depletion of susceptibles.
+\noindent Rypdal and Sugihara proposed that the stability of case counts between outbreaks, estimated by regressing next week's cases on this week's through the origin, measures the susceptible pool and forecasts the next epidemic. Using classical results for branching processes with immigration, we show that, pooled over seasons, the estimator converges to the weekly multiplier damped by reporting noise plus a term driven by imported cases. In World Health Organization influenza surveillance from 30 countries, the proxy predicted next-season size under two protocols (pooled correlations \ZMainAllRawLam{} and \ZRSAllRawLam), as originally reported, but no better than mean incidence. Specimens tested rose several-fold; in analyses added after these results, adjustment for pre-season testing and year lowered the correlations to \ZMainAllBYLam{} [\ZMainAllBYLamLo, \ZMainAllBYLamHi] and \ZRSAllBYLam{} [\ZRSAllBYLamLo, \ZRSAllBYLamHi]. Simulations matched to each country's data predict \YMsCplMainLamBY{} and \YMsCplRSLamBY{} after the same adjustment if the susceptible pool drives season size, and \YMsArtRSLamBY{} if the counts carry no information about it. The adjusted association stayed near zero in high-count countries, in year-to-year changes and on test positivity, and the proxy did not improve out-of-sample forecasts. In these data, its predictive skill cannot be separated from the growth of testing.
 \end{abstract}
 
-\noindent\textbf{Keywords:} seasonal epidemics; susceptible pool; influenza surveillance; branching process with immigration; epidemic forecasting; out-of-sample validation
+\noindent\textbf{Keywords:} seasonal epidemics; susceptible pool; influenza surveillance; branching process with immigration; early-warning signals; out-of-sample validation
 
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 
-Whether a seasonal epidemic will be large or small depends heavily on how many people are susceptible when the season starts, but the susceptible pool is rarely observed. Rypdal and Sugihara \cite{Rypdal2019} proposed a way to read it from routine case counts. Between outbreaks, an epidemic sits near a disease-free state whose stability depends on the number of susceptibles; the closer that state is to losing stability, the more slowly fluctuations decay. They estimated this stability from weekly counts $y_t$ by fitting $y_{t+1}=\lambda y_t$ through the origin in short running windows, averaged the estimates over a quiet interval before each season, and showed that the average correlated with the size of the following epidemic in dengue in San Juan, Puerto Rico, and in influenza across many countries \cite{Rypdal2019}. The quantity has since been used as a proxy for the susceptible pool in studies of how climate affects dengue \cite{Nova2021} and bacillary dysentery \cite{Ni2023}.
+How large a seasonal epidemic becomes depends largely on how many people are susceptible when it starts, but the susceptible pool is almost never observed. Rypdal and Sugihara \cite{Rypdal2019} proposed a way to read it from routine case counts. Between outbreaks, an infection persists close to a disease-free state, and the more susceptible people there are, the closer that state is to losing its stability and the more slowly random fluctuations die away. They measured this stability by fitting $y_{t+1}=\lambda y_t$ through the origin to weekly counts $y_t$ in short running windows, averaged the estimates over a fixed period before each season, and found that the average correlated with the size of the following epidemic: for dengue in San Juan, Puerto Rico, and for influenza in 26 of 27 countries of the World Health Organization (WHO) database \cite{Rypdal2019}. The quantity has since been used as a measure of the susceptible pool in studies of how climate affects dengue \cite{Nova2021} and bacillary dysentery \cite{Ni2023}. Of the \CSn{} works that OpenAlex listed as citing the original paper in December 2026, \CSapply{} use the proxy in this way and none appears to test it (\ESM, section~\ref{S-sec:s-citing}).
 
-The method rests on an argument about deterministic dynamics near an equilibrium, but it is applied to small, noisy counts that are sustained between outbreaks partly by imported infections and are shaped by reporting. Three questions follow. What does the estimator converge to when counts are random, imports are present and only a fraction of infections is reported? Does it rank seasons by their susceptible pool in a setting where the truth is known? And does its forecasting skill in real surveillance exceed that of a simpler quantity computed from the same weeks, such as the mean count, once slow changes in surveillance are taken into account? Related work on early-warning signals of outbreaks has asked similar questions of other statistics \cite{Tredennick2022,Zhao2026}, and estimator-comparison studies have assessed how well transmission quantities can be recovered from surveillance data \cite{Wunrow2025}. To our knowledge, no study has examined the inter-outbreak multiplier in this way; the works that cite it use it rather than test it.
+The argument behind the proxy concerns deterministic dynamics near an equilibrium, but the proxy is computed from small, noisy counts that are kept going between outbreaks partly by imported infections and that depend on how much testing is done. It is closely related to estimating the offspring mean of a branching process with immigration \cite{WeiWinnicki1990}, to autoregression with measurement error \cite{Staudenmayer2005}, to estimating the distance to an epidemic threshold \cite{ODea2018}, and to early-warning signals of critical transitions \cite{Scheffer2009}, including disease emergence with imports \cite{ORegan2013} and imperfect reporting \cite{Brett2018,Tredennick2022,Zhao2026}. Three questions follow. What does the estimator actually measure when counts are random, imports are present and only part of the infections are reported? If the susceptible pool does drive season size, how strong an association should the proxy show in surveillance data like the WHO's? And does the proxy predict better than the mean count from the same weeks once the growth of testing is taken into account?
 
-The goal of this study is to establish what the inter-outbreak multiplier measures and whether its forecasting skill reflects the susceptible pool. The objectives are (i) to derive its limit under a stochastic model of the quiet weeks, for constant and for seasonally rising transmission; (ii) to test in simulation whether it ranks the susceptible pool, compared with mean incidence; (iii) to test its forecasting skill across countries in World Health Organization (WHO) influenza surveillance \cite{FluNet}, with rules fixed before analysis and a held-out set of countries; and (iv) to assess how much of that skill survives when rising testing is accounted for.
+We answer these questions in three steps. First, we derive the limit of the estimator under a stochastic model of the weeks between outbreaks, for constant and for seasonally varying transmission. Second, we test the proxy in WHO influenza surveillance \cite{FluNet} from 30 countries, under the original authors' protocols and in countries held out from the main analysis, against mean incidence and the previous season's size, before and after adjustment for testing volume, and in out-of-sample forecasts. Third, we simulate each country's surveillance, with its own seasons, counts and testing history, to find what the data should show if the susceptible pool drives season size and what they should show if it does not.
 
-In brief, we find that the estimator is not the weekly multiplier: it rises with imports at fixed transmission, and under rising transmission it responds to how fast the expected case level grows. In simulation this lets the proxy rank the susceptible pool when imports vary between seasons, where mean incidence does not. In influenza surveillance the proxy did predict next-season size, in countries chosen in advance and in held-out countries, but no better than mean incidence, and the skill of both largely disappeared once rising testing was accounted for. A predictor based on the growth term of the theory failed a pre-specified test on held-out countries.
+The results are consistent. The estimator converges to the weekly multiplier damped by reporting noise plus an import term (Corollary~\ref{cor:decomp}). In the data the proxy's original finding replicates, but mean incidence predicts as well, testing rose several-fold, and after adjustment for testing the proxy's association disappears. The simulations show that a real effect of the susceptible pool would have survived that adjustment, and that a model in which only testing changes reproduces what we observe.
 
 \section{Theory}\label{sec:theory}
 
-\subsection{Model of the quiet weeks}
-Let $x_t$ be the number of new infections in week $t$ and $y_t$ the number of cases reported. Between outbreaks we model infections as a branching process with immigration and reports as Poisson draws:
+The results below apply classical moment calculations for branching processes with immigration and for autoregression with measurement error \cite{WeiWinnicki1990,Staudenmayer2005,ORegan2013,Brett2018} to the statistic actually used as the proxy, a ratio of uncentred moments, with imports, reporting noise and seasonal transmission together. Each result is stated with the steps that establish it; the \ESM{} (sections~\ref{S-sec:s-model}--\ref{S-sec:s-thm2}) gives every step in full.
+
+\subsection{Model of the weeks between outbreaks}
+Let $x_t$ be the number of new infections in week $t$ and $y_t$ the number of cases reported. We model infections as a branching process with immigration and reports as Poisson draws:
 \begin{equation}
 x_{t+1}\mid x_t\sim\mathrm{Poisson}(m_t x_t+\iota),\qquad y_t\mid x_t\sim\mathrm{Poisson}(\rho x_t+b).\label{eq:model}
 \end{equation}
-Here $m_t$ is the weekly multiplier (the mean number of next-week infections per infection), $\iota$ the mean number of imported infections per week, $\rho\in(0,1]$ the reporting fraction and $b$ the mean number of reported cases per week that are not local infections. In an SIR-type model $m_t=\beta_tS_t/N$ is proportional to the susceptible fraction, which is the basis of the proxy \cite{Rypdal2019}. The \emph{estimator} computed from a window of weeks $W$ is the least-squares slope through the origin,
+Here $m_t$ is the weekly multiplier (the mean number of next-week infections per infection), $\iota>0$ the mean number of imported infections per week, $\rho\in(0,1]$ the reporting fraction and $b\ge0$ the mean number of reported cases per week that are not local infections. Reports in different weeks are independent given the infections.
+
+The multiplier carries the susceptible pool. In the SIR model $\dot S=-\beta SI/N$, $\dot I=\beta SI/N-\gamma I$, every state with $I=0$ is an equilibrium. Near one with susceptible level $S^*$, write $I=\varepsilon$; then $\dot\varepsilon=(\beta S^*/N-\gamma)\varepsilon+O(\varepsilon^2)$, so infections change by the factor $m=\mathrm{e}^{\beta S^*/N-\gamma}$ per week, which increases with $S^*$. In discrete time, $m_t=\beta_tS_t/N$. This is the basis of the proxy \cite{Rypdal2019}.
+
+\subsection{The estimator and what it is built from}
+From a window $W$ of weeks, the least-squares fit of $y_{t+1}=\lambda y_t$ through the origin minimises $\sum_{t\in W}(y_{t+1}-\lambda y_t)^2$. Setting the derivative $-2\sum y_t(y_{t+1}-\lambda y_t)$ to zero gives the \emph{estimator}
 \begin{equation}
 \lamhat=\frac{\sum_{t\in W}y_ty_{t+1}}{\sum_{t\in W}y_t^2}.\label{eq:lamhat}
 \end{equation}
-Its average over a fixed set of window ends before a season, $\lavg$, is the \emph{proxy} for the susceptible pool proposed in \cite{Rypdal2019}; we use ``estimator'' for $\lamhat$ and ``proxy'' for $\lavg$. Let $\bar y$, $\hat\gamma_0$ and $\hat\gamma_1$ be the mean, variance and lag-one autocovariance of the counts in the window. Up to end effects, $\lamhat\approx(\hat\gamma_1+\bar y^{\,2})/(\hat\gamma_0+\bar y^{\,2})$ for any data (\ESM, section~\ref{S-sec:s-model}). This already shows the estimator's main feature: when counts are large relative to their spread, $\bar y^{\,2}$ dominates both numerator and denominator and the estimate is pulled towards~1, whatever the dynamics.
-
-\subsection{Constant transmission}
-\begin{theorem}\label{thm:one}
-Under \eqref{eq:model} with constant $m_t=m<1$, write $\mu=\iota/(1-m)$, $s^2=\mu/(1-m^2)$ and $\mu_y=\rho\mu+b$. As the window length grows, $\lamhat$ converges to
+Its average over a fixed set of window ends before a season, $\lavg$, is the \emph{proxy} for the susceptible pool proposed in \cite{Rypdal2019}. Let $\bar y$, $\hat\gamma_0$ and $\hat\gamma_1$ be the mean, variance and lag-one autocovariance of the counts in the window. Writing $\frac1n\sum y_t^2=\hat\gamma_0+\bar y^{\,2}$ and $\frac1n\sum y_ty_{t+1}\approx\hat\gamma_1+\bar y^{\,2}$ (up to end effects of order $1/n$),
 \begin{equation}
-\lambda_\infty=\frac{\rho^2ms^2+\mu_y^2}{\rho^2s^2+\mu_y+\mu_y^2}.\label{eq:thm1}
+\lamhat\approx\frac{\hat\gamma_1+\bar y^{\,2}}{\hat\gamma_0+\bar y^{\,2}}=\frac{\hat r_1\hat\kappa+1}{\hat\kappa+1},\qquad\hat r_1=\frac{\hat\gamma_1}{\hat\gamma_0},\quad\hat\kappa=\frac{\hat\gamma_0}{\bar y^{\,2}},\label{eq:identity}
+\end{equation}
+for any data. When counts are large relative to their spread ($\hat\kappa$ small), $\bar y^{\,2}$ dominates both numerator and denominator and the estimate is pulled towards~1, whatever the dynamics.
+
+\subsection{Constant transmission}\label{sec:thm1}
+Take $m_t=m<1$. Three moments of \eqref{eq:model} are needed. By the tower rule, $\mathbb{E}x_{t+1}=m\,\mathbb{E}x_t+\iota$, so the stationary mean is $\mu=\iota/(1-m)$. By the law of total variance, $\mathrm{Var}(x_{t+1})=\mathbb{E}[mx_t+\iota]+m^2\mathrm{Var}(x_t)=\mu+m^2\mathrm{Var}(x_t)$ (because $m\mu+\iota=\mu$), so $s^2=\mathrm{Var}(x_t)=\mu/(1-m^2)$. Finally $\mathrm{Cov}(x_t,x_{t+1})=\mathbb{E}[x_t(mx_t+\iota)]-\mu^2=ms^2$. For the reports, with $\mu_y=\rho\mu+b$,
+\begin{equation}
+\mathrm{Var}(y_t)=\mu_y+\rho^2s^2,\qquad\mathrm{Cov}(y_t,y_{t+1})=\rho^2ms^2,\label{eq:ymoments}
+\end{equation}
+where the reporting noise adds $\mu_y$ to the variance but nothing to the covariance, because it is independent across weeks.
+
+\begin{theorem}\label{thm:one}
+Under \eqref{eq:model} with constant $m_t=m\in[0,1)$ and $\iota>0$, as the window length grows,
+\begin{equation}
+\lamhat\to\lambda_\infty=\frac{\rho^2ms^2+\mu_y^2}{\rho^2s^2+\mu_y+\mu_y^2}\quad\text{almost surely.}\label{eq:thm1}
 \end{equation}
 \end{theorem}
-The proof (\ESM, section~\ref{S-sec:s-thm1}) uses the stationary moments of \eqref{eq:model}, $\mathrm{Var}(y_t)=\mu_y+\rho^2s^2$ and $\mathrm{Cov}(y_t,y_{t+1})=\rho^2ms^2$, and the ergodic theorem. Three consequences follow.
+\begin{proof}[Proof (outline)]
+The chain $x_t$ is irreducible and aperiodic on $\{0,1,2,\dots\}$: from any state the next value is $0$ with positive probability, and from $0$ every value has positive probability because $\iota>0$. It satisfies a geometric drift condition. With $V(x)=1+x$,
+\[
+\mathbb{E}[V(x_{t+1})\mid x_t=x]=1+mx+\iota\le\tfrac{1+m}{2}V(x)\qquad\text{whenever }x\ge1+\tfrac{2\iota}{1-m},
+\]
+and the remaining states form a finite set; likewise for $V(x)=1+x^2$. The chain is therefore geometrically ergodic with finite second moments \cite{MeynTweedie2009}, and so is the process of consecutive pairs $(y_t,y_{t+1})$. The law of large numbers for such chains then gives $\frac1n\sum y_ty_{t+1}\to\mathrm{Cov}(y_t,y_{t+1})+\mu_y^2$ and $\frac1n\sum y_t^2\to\mathrm{Var}(y_t)+\mu_y^2>0$. Inserting \eqref{eq:ymoments} gives \eqref{eq:thm1}. The full argument is in the \ESM, section~\ref{S-sec:s-thm1}.
+\end{proof}
 
 \begin{proposition}\label{prop:below}
-$\lambda_\infty<1$ for every $m<1$, and $\lambda_\infty=m$ only when $\mu_y=m/(1-m)$.
+$\lambda_\infty<1$, and $\lambda_\infty=m$ if and only if $\mu_y=m/(1-m)$.
 \end{proposition}
+\begin{proof}
+Divide numerator and denominator of \eqref{eq:thm1} by $\mu_y^2$ and write $q=\rho^2s^2/\mu_y^2$: $\lambda_\infty=(mq+1)/(q+1+1/\mu_y)$. Numerator minus denominator is $-(1-m)q-1/\mu_y<0$. Setting $\lambda_\infty=m$ and clearing the denominator gives $mq+1=mq+m+m/\mu_y$, that is $\mu_y=m/(1-m)$.
+\end{proof}
 
-With full reporting and no background cases ($\rho=1$, $b=0$), \eqref{eq:thm1} reduces to
+With full reporting and no background cases ($\rho=1$, $b=0$), $\mu_y=\mu$ and $\mu(1-m^2)=\iota(1+m)$. Multiplying numerator and denominator of \eqref{eq:thm1} by $(1-m^2)/\mu$ gives
 \begin{equation}
 \lambda_\infty=\frac{m+\iota(1+m)}{2-m^2+\iota(1+m)},\label{eq:closed}
 \end{equation}
-and $\lambda_\infty=m$ exactly when $\iota=m$.
+and $\lambda_\infty=m$ exactly when $\iota=m$, since then \eqref{eq:closed} is $m(2+m)/(2+m)$.
 
 \begin{proposition}\label{prop:channels}
-In \eqref{eq:closed}, $\lambda_\infty$ increases with $m$ at fixed $\iota$, and increases with $\iota$ at fixed $m$, from $m/(2-m^2)$ at $\iota=0$ to $1$ as $\iota\to\infty$.
+In \eqref{eq:closed}, $\lambda_\infty$ increases with $\iota$ at fixed $m$, from $m/(2-m^2)$ as $\iota\to0^+$ to~1, and increases with $m$ at fixed $\iota$.
 \end{proposition}
+\noindent\emph{Proof:} \ESM, section~\ref{S-sec:s-thm1}.
 
-The estimator therefore responds to the susceptible pool through $m$, as intended, but also responds to imports, so that two seasons with the same susceptible pool and different import rates give different values. Subtracting the Poisson part of the variance removes this dependence: $\hat m_c=\hat\gamma_1/(\hat\gamma_0-\bar y)\to m$, with $\iota$, $\rho$ and $b$ cancelling (\ESM, Corollary~\ref{S-cor:corrected}). We use $\hat m_c$ as a comparison in simulation.
+The estimator therefore responds to the susceptible pool through $m$, as intended, but also responds to imports: two seasons with the same susceptible pool and different import rates give different values. Subtracting the Poisson part of the variance removes the imports.
 
-\subsection{Seasonally rising transmission}
-In real seasons the multiplier is not constant in the weeks where the proxy is computed: transmission rises towards the season. Let $\mu_t=\mathbb{E}[x_t]$ and $V_t=\mathrm{Var}(x_t)$. Model \eqref{eq:model} gives the exact recursions $\mu_{t+1}=m_t\mu_t+\iota$ and $V_{t+1}=m_t\mu_t+\iota+m_t^2V_t$.
+\begin{corollary}\label{cor:corrected}
+$m=\mathrm{Cov}(y_t,y_{t+1})/(\mathrm{Var}(y_t)-\mathbb{E}y_t)$, so $\hat m_c=\hat\gamma_1/(\hat\gamma_0-\bar y)\to m$, whatever $\iota$, $\rho$ and $b$.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:ymoments}, $\rho^2ms^2/(\mu_y+\rho^2s^2-\mu_y)=m$, and the sample moments converge as in Theorem~\ref{thm:one}.
+\end{proof}
+
+\subsection{Seasonally varying transmission}\label{sec:thm2}
+Before a season the multiplier is not constant. In the influenza data most assessment windows lie on the decline after the previous season, where counts fall (section~\ref{sec:res-countries}). Let $\mu_t=\mathbb{E}x_t$ and $V_t=\mathrm{Var}(x_t)$, with no stationarity assumed. The tower rule and the law of total variance give, exactly and for any sequence $m_t$,
+\begin{equation}
+\mu_{t+1}=m_t\mu_t+\iota,\qquad V_{t+1}=m_t\mu_t+\iota+m_t^2V_t.\label{eq:rec}
+\end{equation}
+Because $y_t$ and $y_{t+1}$ are independent given $x_t$, $\mathbb{E}[y_ty_{t+1}]=\mathbb{E}\{(\rho x_t+b)(\rho(m_tx_t+\iota)+b)\}$, which for $b=0$ is $\rho^2m_t(V_t+\mu_t^2)+\rho^2\iota\mu_t$. Also $\mathbb{E}y_t^2=\rho^2V_t+\rho\mu_t+\rho^2\mu_t^2$.
 
 \begin{theorem}\label{thm:two}
-Pooling the numerator and denominator of \eqref{eq:lamhat} over many independent seasons with the same parameters, the ratio converges to $\Lambda_W=\sum_{t\in W}w_t\lambda_t$, with weights $w_t\propto\mathbb{E}[y_t^2]$ and, for $b=0$,
+Pool the numerators and, separately, the denominators of \eqref{eq:lamhat} over many independent seasons with the same parameters. The pooled ratio converges to $\Lambda_W=\sum_{t\in W}w_t\lambda_t$ with $w_t\propto\mathbb{E}y_t^2$ and, for $b=0$,
 \begin{equation}
-\lambda_t=\frac{1+G_t+m_tQ_t}{1+Q_t+1/(\rho\mu_t)},\qquad G_t=\frac{\mu_{t+1}}{\mu_t}-1,\quad Q_t=\frac{V_t}{\mu_t^2}.\label{eq:thm2}
+\lambda_t=\frac{\mathbb{E}[y_ty_{t+1}]}{\mathbb{E}y_t^2}=\frac{1+G_t+m_tQ_t}{1+Q_t+1/(\rho\mu_t)},\qquad G_t=\frac{\mu_{t+1}}{\mu_t}-1,\quad Q_t=\frac{V_t}{\mu_t^2}.\label{eq:thm2}
 \end{equation}
 \end{theorem}
+\begin{proof}[Proof (outline)]
+The pooled sums divided by the number of seasons are averages of independent terms with finite means, so by the strong law of large numbers their ratio converges to $\sum\mathbb{E}[y_ty_{t+1}]/\sum\mathbb{E}y_t^2$. Writing this as $\sum w_t\lambda_t$ is algebra. For the per-week form, \eqref{eq:rec} gives $\iota\mu_t=(1+G_t-m_t)\mu_t^2$. Substituting into $\mathbb{E}[y_ty_{t+1}]$ gives $\rho^2m_tV_t+\rho^2(1+G_t)\mu_t^2$, and dividing it and $\mathbb{E}y_t^2$ by $\rho^2\mu_t^2$ gives \eqref{eq:thm2} (\ESM, section~\ref{S-sec:s-thm2}).
+\end{proof}
 
-When $G_t=0$, \eqref{eq:thm2} is Theorem~\ref{thm:one}. The new term $G_t$ is the relative growth of the expected case level in week~$t$. If the quiet period starts from the quasi-stationary state, $\mu_t$ and $V_t$ are proportional to $\iota$, so $G_t$ does not depend on $\iota$ while $Q_t$ and $1/(\rho\mu_t)$ shrink like $1/\iota$; hence $\lambda_t\to1+G_t$ as counts grow (Proposition~\ref{S-prop:imports} of the \ESM). At moderate counts the proxy mixes the growth term with an overdispersion term and a count-level term. The growth term is approximately $(m_{t+1}-m_t)/(1-m_{t+1})$ when the expected level keeps pace with the multiplier, and is larger when transmission rises quickly and the multiplier is already close to one, which is when more people are susceptible (Proposition~\ref{S-prop:G}). This suggests a second predictor, the observed growth $\hat G$ of counts over the same weeks, which we tested alongside the proxy.
+Here $\lambda_t$ is a ratio of expected moments: it is the limit of the estimator pooled over many seasons, not the expected value of a single 12-pair estimate, which is biased at low counts. When $G_t=0$, \eqref{eq:thm2} reduces to Theorem~\ref{thm:one}. One more line shows what it means.
+
+\begin{corollary}\label{cor:decomp}
+For $b=0$, $G_t=m_t-1+\iota/\mu_t$ exactly, and
+\begin{equation}
+\lambda_t=A_t\,m_t+I_t,\qquad A_t=\frac{1+Q_t}{1+Q_t+1/(\rho\mu_t)}\in(0,1),\qquad I_t=\frac{\iota/\mu_t}{1+Q_t+1/(\rho\mu_t)}.\label{eq:decomp}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Divide $\mu_{t+1}=m_t\mu_t+\iota$ by $\mu_t$: $1+G_t=m_t+\iota/\mu_t$. The numerator of \eqref{eq:thm2} becomes $1+G_t+m_tQ_t=m_t(1+Q_t)+\iota/\mu_t$, and division by the denominator gives \eqref{eq:decomp}.
+\end{proof}
+
+Corollary~\ref{cor:decomp} says what the estimator measures. It is the true weekly multiplier, scaled down by a factor $A_t<1$ that comes from the reporting noise (the term $1/(\rho\mu_t)$), plus an import term $I_t$. Far above the level that imports alone would sustain ($\iota/\mu_t\to0$) and with many reports ($\rho\mu_t$ large), $\lambda_t\to m_t$. Near that level $\iota/\mu_t\approx1-m_t$ and the import term pulls the estimate towards~1; this is Theorem~\ref{thm:one} again. In the trough between seasons, where the proxy's rationale of slow decay near a disease-free state applies, the import term is largest.
+
+\begin{proposition}\label{prop:imports}
+If a block starts with mean and variance proportional to $\iota$ (as from the import-sustained state), then $G_t$ does not depend on $\iota$, while $Q_t$ and $1/(\rho\mu_t)$ shrink like $1/\iota$; hence $\lambda_t\to1+G_t$ as $\iota\to\infty$, whereas the mean count grows in proportion to $\iota$.
+\end{proposition}
+\noindent\emph{Proof:} \ESM, section~\ref{S-sec:s-thm2}.
+
+\begin{proposition}\label{prop:G}
+Let $\mu_t^*=\iota/(1-m_t)$ and $e_t=\mu_t/\mu_t^*-1$. Then exactly $1+e_{t+1}=\frac{1-m_{t+1}}{1-m_t}(1+m_te_t)$, and when the lag is small, $G_t\approx(m_{t+1}-m_t)/(1-m_{t+1})$.
+\end{proposition}
+\noindent\emph{Proof:} \ESM, section~\ref{S-sec:s-thm2}.
+
+Together, Propositions~\ref{prop:imports} and~\ref{prop:G} give the best case for the proxy. In the trough and early rise, the growth term reflects how fast the multiplier rises, which is faster when more people are susceptible, and it does not depend on imports, whereas mean incidence is proportional to them. This is why the proxy could outperform mean incidence, and it suggests a second predictor, the observed growth $\hat G$ over the assessment weeks. On a \emph{decline} the same equations point the other way: far above the import level $\lambda_t\approx1+G_t$, and a season with fewer susceptibles reaches its plateau ($G_t=0$) sooner, so late in a decline the estimator can be \emph{lower} when more people are susceptible.
 
 \section{Methods}\label{sec:methods}
 
 \subsection{Data}
-We used the WHO FluNet export of weekly laboratory-confirmed influenza \cite{FluNet} (\NFLUcountries{} countries and territories, \FLUfirst{} to \FLUlast). For each country and week we summed the influenza-positive specimens over surveillance-site types after removing \NFLUdup{} exact duplicate rows; weeks absent from the export were treated as missing, not as zero. For influenza, ``cases'' are these positive specimens. Test positivity was computed as positives divided by specimens processed. We first planned to use dengue, but only \NUsable{} of \NSeries{} long weekly dengue series from OpenDengue \cite{Clarke2024,OpenDengueV14} and the NOAA forecasting challenge \cite{Johansson2019,Johnson2018} met the usability rules below. Influenza was therefore used as the test set, and the dengue results are reported in the \ESM{} (section~\ref{S-sec:s-dengue}).
+We used the WHO FluNet export of weekly laboratory-confirmed influenza \cite{FluNet}: \NFLUcountries{} countries and territories, from \FLUfirst{} to \FLUlast. ``Cases'' are influenza-positive specimens, summed over surveillance-site types after removing \NFLUdup{} exact duplicate rows; weeks absent from the export were treated as missing, not as zero. A week's number of specimens tested was used only if every surveillance source that reported positives also reported at least as many specimens; otherwise it was treated as missing (\YAuditMiss{} country-weeks; \ESM, section~\ref{S-sec:s-checks2}). The original influenza data \cite{Rypdal2019} also came from the WHO database, via \cite{Deyle2016}; our series overlap them and extend them by about a decade. Only \NUsable{} of \NSeries{} long dengue series \cite{Clarke2024,OpenDengueV14,Johansson2019,Johnson2018} met the rules below, so dengue is reported in the \ESM{} (section~\ref{S-sec:s-dengue}).
 
-\subsection{Seasons and predictors}
-For each country, the typical onset week was the first week, after the trough of the smoothed mean seasonal profile of $\log(1+y_t)$, at which the profile rose half-way from trough to peak. Each season's outcome was the number of positives in the 52 weeks from its onset, and its season year was the calendar year of its onset. The proxy $\lamhat_t$ was computed in running windows of 12 week-pairs, and $\lavg$ was its mean over 16 consecutive window ends finishing 16 weeks before onset. This is the dengue protocol of \cite{Rypdal2019}, with their fixed calendar date replaced by each country's onset week. These windows cover 28 consecutive weeks (16 window ends, each with the 12 pairs before it). Over the same 28 weeks we computed mean incidence $\Iavg$ and the growth term $\hat G=\mathrm{e}^{b}-1$, where $b$ is the least-squares slope of $\log(y_t+0.5)$ against week; the definition of $\hat G$ was fixed before any result was seen. Seasons with a missing week in these 28 weeks, or touching March 2020 to December 2022, were excluded. A country was usable if it had at least 10 complete seasons, a seasonal profile explaining at least 20\,\% of the variance of $\log(1+y_t)$, and a median of at least one positive per week in the assessment weeks. Of \NFluExamined{} countries with at least five years of reports, \NFluUsable{} were usable (the main set). The 15 countries that met the last two rules but had only 7--9 complete seasons formed the held-out set.
+\subsection{Seasons, outcome and predictors}
+\textit{Onset and outcome.} For each country, the typical onset week is the first week after the trough of the smoothed mean seasonal profile of $\log(1+y_t)$ at which the profile has risen half-way from trough to peak; a country-specific onset is needed because the countries span both hemispheres and the tropics. A season's size is the number of positives in the 52 weeks from its onset, as in \cite{Rypdal2019}, and its season year is the calendar year of onset.
 
-\subsection{Statistical analysis}
-Within each country we computed the Pearson correlation between each predictor and next-season size, with a permutation null that shuffles outcomes across seasons. Correlations were pooled across countries by DerSimonian--Laird random-effects meta-analysis on Fisher's $z$ \cite{DerSimonian1986}. We had fixed in advance that a predictor would be said to generalise if its pooled correlation was at least 0.30 with a 95\,\% interval excluding zero. A secondary analysis used test positivity; a sensitivity analysis used the influenza windows of \cite{Rypdal2019}. After the main results were seen, we added an exploratory analysis: the partial correlation given season year, obtained by removing a straight-line trend in season year from predictor and outcome within each country (effective sample size $n-1$). Because that analysis was chosen after the data were seen, we then fixed a confirmatory test before analysing the held-out countries: the pooled partial correlation of $\hat G$ with next-season size would count as confirmed if it was positive with a 95\,\% interval excluding zero. The rules for every analysis were written in dated project reports before the corresponding script was run; we call these analyses pre-specified, as they were not lodged with an external registry (\ESM, section~\ref{S-sec:s-prereg}).
+\textit{Two protocols.} The \emph{original influenza protocol} of \cite{Rypdal2019} averages $\lamhat_t$ from running windows of 30 week-pairs over 5 window ends, the last ending one week before onset. The \emph{main protocol}, fixed before any influenza data were analysed, averages 12-pair windows over 16 window ends finishing 16 weeks before onset (28 consecutive weeks); it is the original dengue protocol with the fixed calendar date replaced by each country's onset, and it keeps the assessment period clear of the epidemic's rise. We report both, the original protocol first. A third version, with onset defined by the estimator itself as in \cite{Rypdal2019}, is a sensitivity analysis (\ESM, section~\ref{S-sec:s-stage9}).
 
-\subsection{Simulation}
-To test the estimators where the susceptible pool is known, we simulated a seasonally forced version of \eqref{eq:model} with susceptible depletion: a 27-week quiet block per season, transmission $\beta_k=2(1+0.3\cos(2\pi(k-32)/52))$, a susceptible fraction drawn uniformly on $[0.25,0.38]$ each season, reporting fraction 0.5 and population $10^6$. Imports per season were drawn with mean set to give a median of about 30 or about 250 reported cases per week and a coefficient of variation $c\in\{0,0.5,1\}$ between seasons. Each scenario had 300 sites of 20 seasons; for each site we computed the Spearman correlation between each estimator and the true susceptible fraction. Theorem~\ref{thm:two} was evaluated from the exact moment recursions for the same scenarios (\ESM, section~\ref{S-sec:s-sim}).
+\textit{Comparison predictors.} Over the same weeks we computed mean incidence $\Iavg$ and the growth term $\hat G=\mathrm{e}^{\hat b}-1$, where $\hat b$ is the least-squares slope of $\log(y_t+0.5)$ against week.
+
+\textit{Countries.} Seasons with a missing week in the assessment period, or touching March 2020 to December 2022, were excluded. A country was usable with at least 10 complete seasons, a seasonal profile explaining at least 20\,\% of the variance of $\log(1+y_t)$, and a median of at least one positive a week in the assessment weeks. Of \NFluExamined{} countries with at least five years of reports, \NFluUsable{} were usable (the main set); the 15 that met the last two rules with 7--9 complete seasons formed a held-out set, analysed after the main results were fixed.
+
+\subsection{Statistical analysis}\label{sec:stats}
+\textit{Pooling.} Within each country we computed the Pearson correlation of each predictor with next-season size and pooled the correlations on Fisher's scale, $z_i=\operatorname{artanh}r_i$ with variance $v_i=1/(n_i-p-3)$ for $p$ covariates, by DerSimonian--Laird random effects \cite{DerSimonian1986}:
+\begin{equation}
+\bar z=\frac{\sum_iw_i^*z_i}{\sum_iw_i^*},\quad w_i^*=\frac{1}{v_i+\hat\tau^2},\quad\hat\tau^2=\max\Bigl\{0,\frac{Q-(k-1)}{\sum w_i-\sum w_i^2/\sum w_i}\Bigr\},\quad Q=\sum_iw_i(z_i-\bar z_F)^2,\label{eq:dl}
+\end{equation}
+with $w_i=1/v_i$, $\bar z_F$ the fixed-effect mean and standard error $(\sum w_i^*)^{-1/2}$; the pooled correlation is $\tanh\bar z$. Each pooled value was checked with a Hartung--Knapp--Sidik--Jonkman interval \cite{KnappHartung2003,IntHout2014} and two permutation tests, one shuffling outcomes within countries and one rotating them, which keeps their autocorrelation. The proxy and mean incidence were compared by the difference of their pooled correlations, with a 95\,\% interval from resampling countries (\ZNboot{} samples).
+
+\textit{Partial correlations.} To remove covariates $C$ (a constant plus season year, or testing volume), predictor and outcome are replaced within each country by their least-squares residuals $e=(I-C(C^\top C)^{-1}C^\top)x$, and the residuals are correlated. With season year $t$ alone,
+\begin{equation}
+r_{xy\cdot t}=\frac{\sum_je^x_je^y_j}{\sqrt{\sum_j(e^x_j)^2\sum_j(e^y_j)^2}}=\frac{r_{xy}-r_{xt}r_{yt}}{\sqrt{(1-r_{xt}^2)(1-r_{yt}^2)}},\label{eq:partial}
+\end{equation}
+which is zero when $x$ and $y$ are related only through $t$ (Frisch--Waugh--Lovell).
+
+\textit{Testing volume.} Let $B$ be the logarithm of the specimens tested in the assessment period and $T$ that in the 52 outcome weeks. $B$ is measured before the season, so it is the primary adjustment; because testing also responds to circulating influenza, adjusting for $B$ may remove some real signal, and the simulations below measure how much. Adjustments for $B$ with season year, and for $B$ with $T$, are sensitivity analyses. These analyses use the seasons with valid specimen counts in every assessment week and at least 48 outcome weeks, in countries with at least six such seasons (the testing sample). Equivalence with no association was tested by two one-sided tests at $|r|<0.2$. The adjusted analyses were repeated in countries with a median of at least 10 positives a week, in year-to-year differences of log size, and on weekly test positivity, which divides out testing volume.
+
+\textit{Out-of-sample forecasts.} Each season whose assessment period began after November 2016, after the data of \cite{Rypdal2019,Deyle2016}, was forecast at the end of its assessment period from seasons whose outcomes were already complete. The baseline is a least-squares regression of log size on a country intercept, $B$ and $P$, the logarithm of the positives from the previous season's onset to the end of the assessment period; the proxy, $\log(\Iavg+0.5)$ or $\hat G$ was then added, with slopes shared across countries. The change in squared error is averaged within and then across countries, with a bootstrap interval. Because the model specification was chosen with the full data, this is a pseudo-out-of-sample test (\ESM, section~\ref{S-sec:s-prosp}). Forecasts for each country's next season are frozen, with SHA-256 hashes of the forecasts and code, before the season begins; the protocol, the first frozen file and the code were registered on 14 December 2026 \cite{OSFreg2026}.
+
+\textit{Further checks.} We also adjusted for each season's influenza type and subtype composition, fitted a linear mixed model of log size with a random intercept and slope by country, and corrected the previous season's size for the downward bias of a short detrended series correlated with its own lag (by a within-country shuffle that keeps the bias).
+
+\textit{Primary tests and analysis status.} The conclusions rest on seven tests: the raw correlation of the proxy with next-season size (H1), its difference from that of mean incidence (H2), and the proxy given $B$ (H3), each under both protocols, and the change in forecast error from adding the proxy (H4). These have Holm-adjusted $p$-values; everything else is supporting. The main protocol, its raw analysis and a held-out test of $\hat G$ given year (positive with a 95\,\% interval excluding zero, power \ZHOpowFullTau{} at the main-set estimate) were specified in dated reports before the corresponding analyses. The original protocol as co-primary, the testing adjustments, the simulations of \S\ref{sec:sim} beyond single seasons, the forecasts and the seven-test family were added after the main results; the \ESM{} (table~\ref{S-tab:s-status}) gives the status of every analysis.
+
+\subsection{Simulation}\label{sec:sim}
+\emph{Single seasons.} To see whether the proxy can rank the susceptible pool where its rationale applies, we simulated \eqref{eq:model} in 27-week blocks in the trough and early rise, with seasonal forcing $\beta_k=2\{1+a\cos(2\pi(k-32)/52)\}$, depletion of susceptibles, a susceptible fraction $s\sim U[0.25,0.38]$ per season, Poisson reports and imports varying between seasons with coefficient of variation $c$, over a grid of \SGn{} scenarios (\ESM, section~\ref{S-sec:s-sim}).
+
+\emph{Multi-year model.} To see how the proxy carries information about the pool from one season to the next, we simulated 25 years of a weekly model with calendar-periodic transmission $\beta_t=1.6\{1+0.35\cos(2\pi d_t/365.25)\}$, $x_{t+1}\sim\mathrm{Poisson}(\beta_tS_tx_t/N+\iota_y)$, $S_{t+1}=S_t-x_{t+1}$, and a yearly partial return of immunity (a fraction $U[0.15,0.35]$ of the non-susceptible population returns to $S$ at week 30). Imports vary between years, reports are Poisson, reporting and testing rise four-fold, and testing responds to incidence (weekly specimens Poisson with mean $(300+4y_t)$ times the trend). In this \emph{coupled} model a large season depletes the pool for the next; in an \emph{uncoupled} version the pool is drawn afresh each year, as in the schematic of \cite{Rypdal2019} (\ESM, section~\ref{S-sec:s-coupled}).
+
+\emph{Simulation matched to the data.} To compare model and data on exactly the same design, we simulated every country of the testing sample with its own season years (including the 2020--22 gap), a reporting fraction that matches its median assessment-period count, reporting and testing that follow its own testing history, and a yearly shift in the timing of transmission that matches the data's spread of the epidemic peak. The per-country correlations were pooled exactly as for the data, in 200 replicate panels, under three scenarios: coupled, uncoupled, and a \emph{testing artefact} in which the pool is the same every year, so that the counts carry no information about it (\ESM, section~\ref{S-sec:s-matched}). The share of replicates at or below the observed value is a one-sided $p$-value.
 
 \subsection{Software and checks}
-All analyses were written in Python (NumPy, pandas, SciPy, Matplotlib). Every script stops with an error if a built-in check fails, including conservation of infections in the simulator, agreement of the theory with long simulations, reproduction of earlier tables by shared code, and reproducibility under a fixed seed. Every number in the text is written to a file by the script that computes it.
+All analyses were written in Python. Every script stops if a built-in check fails (theory against simulation, symbolic algebra, reproduction of earlier results, fixed seeds), every number in the text is written to a file by the script that computes it, and a rerun from the raw data in an empty folder reproduces every file.
 
 \section{Results}\label{sec:results}
 
-\subsection{The estimator in practice}
-Figure~\ref{fig:one} shows how the proxy is computed, using Canada as an example. The assessment weeks lie early on the rising arm before each season. There $\lamhat_t$ was below one in \FBlockBelow\,\% of weeks (maximum \FBlockMax; figure~\ref{fig:one}b): growth is still slow, so the estimate stays close to the stationary regime of Proposition~\ref{prop:below}. In the window shown, next week's count was on average \FWinSlope{} times this week's (figure~\ref{fig:one}c). Across Canada's \FCanN{} seasons, $\lavg$ correlated with next-season size ($r=\FCanR$; figure~\ref{fig:one}d). But both quantities rose over time: next-season size grew from about \FCanSizeMin{} thousand to \FCanSizeMax{} thousand positives between \FCanFirst{} and \FCanLast. A correlation across seasons can therefore arise from a shared trend in time rather than from the susceptible pool, which the later analyses address.
+\subsection{How the proxy is computed}\label{sec:res-canada}
+Figure~\ref{fig:one} shows the proxy for Canada. Under the main protocol the assessment weeks fall on the decline after the previous season (figure~\ref{fig:one}a), where $\lamhat_t$ was below one in \FBlockBelow\,\% of weeks (figure~\ref{fig:one}b). Across Canada's \FCanN{} seasons, $\lavg$ correlated with next-season size ($r=\FCanR$; figure~\ref{fig:one}d), but both rose over time: season size grew from about \FCanSizeMin{} thousand to \FCanSizeMax{} thousand positives between \FCanFirst{} and \FCanLast. A correlation across seasons can therefore come from a shared trend.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig1_estimator.png}
-\caption{The inter-outbreak multiplier and where it is computed, Canada. (a)~Weekly influenza-positive specimens (log scale; weeks with none at the floor marked 0). Shaded: the 16-week assessment interval of each analysed season, ending 16 weeks before onset. Hatched: March 2020 to December 2022, excluded. (b)~Running estimate $\lamhat_t$ from 12-pair windows; blue inside the assessment intervals; dashed $\lambda=1$. (c)~One window: the 12 pairs and the fit through the origin. (d)~$\lavg$ against positives in the next 52 weeks, coloured by season year.}
+\caption{The inter-outbreak multiplier, Canada. (a)~Weekly influenza positives (log scale); shaded: window ends of each season, ending 16 weeks before onset; hatched: March 2020 to December 2022, excluded. (b)~Running estimate $\lamhat_t$ (12-pair windows). (c)~One window and its fit through the origin. (d)~$\lavg$ against positives in the next 52 weeks, by season year.}
 \label{fig:one}
 \end{figure}
 
-\subsection{What the estimator measures}
-Figure~\ref{fig:two} illustrates Theorems~\ref{thm:one} and~\ref{thm:two}. For a given true multiplier, the long-run value of the estimator ranges between its value without imports and one, depending on the import rate (figure~\ref{fig:two}a). At fixed $m$ it rises steadily with imports and equals $m$ only at $\iota=m$ (figure~\ref{fig:two}b). The formulas agreed with simulation to within \TOneErr{} over \NGrid{} stationary parameter sets (400\,000 weeks each, all reporting fractions and background levels) and to within \PfiveAerr{} in eight seasonal scenarios with 12-pair windows (figure~\ref{fig:two}c). A high value of the proxy therefore indicates many imported or background cases as much as a large susceptible pool.
+\subsection{The theory agrees with simulation}\label{sec:res-theory}
+The long-run value of the estimator lies between its value without imports and one, and it equals the true multiplier $m$ only when $\iota=m$ (figure~\ref{fig:two}a,b). The formulas agreed with simulation to within \TOneErr{} over \NGrid{} stationary parameter sets, \PfiveAerr{} in eight rising seasonal scenarios (figure~\ref{fig:two}c) and \DecErr{} in \DecScen{} falling ones. On a decline with at least 300 expected reports a week, $\lambda_t$ was within \DecHiMax{} of the true multiplier; near the level that imports alone sustain it exceeded the multiplier by \DecLoMin--\DecLoMax, with imports contributing \DecLoImpMin--\DecLoImpMax\,\% of its value.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig2_theory.png}
-\caption{Theorems~1 and~2. (a)~Long-run value $\lambda_\infty$ against the true weekly multiplier $m$, from \eqref{eq:closed}, for three import rates $\iota$ (infections per week); dashed $\lambda=m$. (b)~$\lambda_\infty$ against $\iota$ for three values of $m$; open circles mark $\lambda_\infty=m$, reached only at $\iota=m$. (c)~Theory against simulation: Theorem~1 over 48 stationary parameter sets and Theorem~2 over 8 seasonal scenarios.}
+\caption{Theorems~1 and~2. (a)~Long-run value $\lambda_\infty$ against the true weekly multiplier $m$, from \eqref{eq:closed}, for three import rates $\iota$ (infections per week); dashed line $\lambda=m$. (b)~$\lambda_\infty$ against $\iota$ for three values of $m$; open circles mark $\lambda_\infty=m$, reached only at $\iota=m$. (c)~Theory against simulation: Theorem~1 over 48 stationary parameter sets and Theorem~2 over 8 seasonal scenarios.}
 \label{fig:two}
 \end{figure}
 
-\subsection{Ranking the susceptible pool in simulation}
-With the same import rate every season, mean incidence ranked the susceptible pool almost perfectly (mean Spearman correlation \FRankIConst{} at about 250 cases per week) and better than the proxy (\FRankLamConst; figure~\ref{fig:three}). When imports varied between seasons, mean incidence tracked the imports instead (\FRankIHi{} at $c=1$), while the proxy kept much of its skill (\FRankLamHi). This is what Theorem~\ref{thm:two} implies: the growth term does not depend on the import rate, whereas the mean count is proportional to it. Theorem~\ref{thm:two} predicted the proxy's advantage over mean incidence to within \PfiveBdiff{} in every scenario with varying imports. The corrected multiplier $\hat m_c$ ranked poorly throughout (\FRankMcHi), because in a seasonal block the multiplier is not constant, as $\hat m_c$ assumes. In principle, then, the proxy carries information about the susceptible pool that mean incidence lacks when imports vary.
+\subsection{The original finding replicates, but mean incidence predicts as well}\label{sec:res-countries}
+In the data the assessment windows mostly lie on falling counts ($\hat G<0$ in \YFallRS\,\% and \YFallMain\,\% of seasons under the two protocols), so the proxy is computed mainly from the decline after the previous season.
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{fig3_ranking.png}
-\caption{Ranking of the true susceptible fraction in simulation, 300 sites of 20 seasons per scenario. Boxes: 25th--75th percentiles of the per-site Spearman correlation; whiskers: 5th--95th; line: median; white marker: mean; crosses: Theorem~2's prediction of the mean. (a)~About 30 and (b)~about 250 reported cases per week; $c$ is the coefficient of variation of imports between seasons.}
-\label{fig:three}
-\end{figure}
+The proxy predicted next-season size under the original influenza protocol (pooled $r=\ZRSAllRawLam$ [\ZRSAllRawLamLo, \ZRSAllRawLamHi] over 30 countries; \ZRSMnRawLam{} in the 15 main and \ZRSHoRawLam{} in the 15 held-out countries) and under the main protocol (\ZMainAllRawLam{} [\ZMainAllRawLamLo, \ZMainAllRawLamHi]; table~\ref{tab:main}). The original finding \cite{Rypdal2019} therefore replicates (H1, Holm-adjusted $p=\YPrHOneRSHolm$; table~\ref{tab:primary}). With onsets defined by the estimator itself the association was weak (\ZDynAllRawLam, \ZDynAllRawLamK{} countries; \ESM, table~\ref{S-tab:s-groups}).
 
-\subsection{Thirty countries}
-In the 15 main countries, the proxy predicted next-season size (pooled $r=\FluMainLam$, 95\,\% interval \FluMainLamLo{} to \FluMainLamHi; table~\ref{tab:pooled}, figure~\ref{fig:four}a), and so did mean incidence ($r=\FluMainI$, \FluMainILo{} to \FluMainIHi), both meeting the rule fixed in advance; the growth term did not ($r=\FluMainG$). With the influenza windows of \cite{Rypdal2019}, the proxy's pooled correlation was \FluRSLam{} and that of mean incidence \FluRSI{} (\ESM, section~\ref{S-sec:s-robust}). In the 15 held-out countries the results were similar: \HORawLam{} (\HORawLamLo{} to \HORawLamHi) for the proxy and \HORawI{} (\HORawILo{} to \HORawIHi) for mean incidence. The original claim \cite{Rypdal2019} thus held in countries and data not used to set up the analysis, but in neither set did the proxy outperform the mean count from the same weeks, unlike in the simulation.
+Mean incidence from the same weeks predicted at least as well. The difference between the pooled correlations of the proxy and of mean incidence was \ZCRSAllDiff{} [\ZCRSAllLo, \ZCRSAllHi] under the original protocol and \ZCMainAllDiff{} [\ZCMainAllLo, \ZCMainAllHi] under the main protocol, where the proxy was nominally worse (H2; unadjusted $p=\YPrHTwoMainP$, Holm-adjusted \YPrHTwoMainHolm). These results held with HKSJ intervals, both permutation tests and log season size (\ESM, section~\ref{S-sec:s-stage9}).
+
+The previous season's size also predicted the next (\ZRSAllRawPrev{} and \ZMainAllRawPrev), but through the shared trend: given season year and corrected for lag bias it was \YLagRSYrCorr{} and \YLagMainYrCorr. The proxy is not a stand-in for the previous season (given it, \ZRSAllPvLam{} and \ZMainAllPvLam), and adjusting for influenza type and subtype changed it little (\YSubRSTotCompLam{} and \YSubMainTotCompLam; \ESM, table~\ref{S-tab:s-checks}).
+
+Removing a linear trend in season year weakened every predictor. The proxy kept \ZRSAllYrLam{} [\ZRSAllYrLamLo, \ZRSAllYrLamHi] under the original protocol and \ZMainAllYrLam{} [\ZMainAllYrLamLo, \ZMainAllYrLamHi] under the main protocol, against \ZRSAllYrI{} and \ZMainAllYrI{} for mean incidence (table~\ref{tab:main}); in a mixed model, which weights seasons rather than countries, mean incidence had the larger slope (\YMxRSIYr{} against \YMxRSLamYr{} and \YMxMainIYr{} against \YMxMainLamYr{} per within-country standard deviation; \ESM, table~\ref{S-tab:s-mixed}). The growth term given year (\TrFluG{} in the main countries) failed its pre-specified held-out test (\HOG, interval \HOGLo{} to \HOGHi; one-sided permutation $p$ \PRHoldGPerm).
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Pooled correlation with next-season influenza size: pooled $r$ [95\,\% interval], DerSimonian--Laird random effects. ``Partial, given year'': after removing a straight-line trend in season year from predictor and outcome within each country. The main-set partial correlations are exploratory; the hold-out partial correlation of $\hat G$ is the pre-specified confirmatory test. The ``All 30'' column is descriptive.}
-\label{tab:pooled}
-\input{tables/s5_compare_table.tex}
+\caption{Correlation of the proxy $\lavg$ and mean incidence $\Iavg$ with next-season influenza size, all countries: pooled $r$ [95\,\% interval] (countries). Difference: $r(\lavg)-r(\Iavg)$, bootstrap interval over countries. $B$: log specimens tested in the assessment period. Raw values in the testing sample: table~\ref{tab:matched}; other adjustments: \ESM, table~\ref{S-tab:s-groups}. Main-protocol raw values pre-specified; given year exploratory; the rest added later.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{\input{tables/s7_main_table.tex}}
 \end{table}
 
-After a straight-line trend in season year was removed, every predictor weakened (table~\ref{tab:pooled}; open markers in figure~\ref{fig:four}). In the main set, mean incidence fell to \TrFluI{} and the proxy to \TrFluLam, while the growth term rose to \TrFluG{} (\TrFluGLo{} to \TrFluGHi). This exploratory result was the basis of the confirmatory test, which failed: in the held-out countries the pooled partial correlation of $\hat G$ was \HOG{} (\HOGLo{} to \HOGHi), positive in only \HOGpos{} of 15 countries, and no single country changed this (leave-one-out range \HOlooMin{} to \HOlooMax). With 7--9 seasons per country the test had a power of \HOpowFull{} to detect a true value of \TrFluG{} (the main-set estimate) and \HOpowHalf{} to detect half of it (\ESM, section~\ref{S-sec:s-holdout}), so a large effect of the growth term can be excluded but a small one cannot. Of the three predictors, the proxy had the most consistent partial correlation across sets (\TrFluLam{} and \HOParLam; \AllParLam{} over all 30 countries), a weak association at most.
+\subsection{Testing rose several-fold, and adjusting for it removes the proxy's association}\label{sec:res-testing}
+In the \FFoldN{} countries with complete specimen data by 2012, the median number of specimens tested per year grew \FFoldEarly-fold by 2017--2019 and \FFoldLate-fold by 2023--2025 (figure~\ref{fig:five}a). Testing moved with the counts on both sides of the comparison: the pooled correlation of log mean incidence with pre-season tests $B$ was \TTIB{} (\TTIBLo{} to \TTIBHi), and that of log season size with outcome-period tests $T$ was \TTSizeT.
 
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth]{fig4_forest.png}
-\caption{Correlation of each predictor with next-season influenza size in 30 countries. Filled markers: Pearson correlation across seasons within a country; open markers: partial correlation given season year. Shaded rows: pooled estimates (diamonds) with 95\,\% intervals. Main countries: usable with at least 10 complete seasons; held-out countries: 7--9 seasons, analysed after the main results were fixed.}
-\label{fig:four}
-\end{figure}
+Given pre-season tests, the proxy's pooled correlation with season size was \ZRSAllBLam{} [\ZRSAllBLamLo, \ZRSAllBLamHi] under the original protocol and \ZMainAllBLam{} [\ZMainAllBLamLo, \ZMainAllBLamHi] under the main protocol (H3; table~\ref{tab:main}, figure~\ref{fig:five}b), falls of \YEqRSCh{} and \YEqMainCh{} on the same seasons; mean incidence kept no positive association either. Under the main protocol the 90\,\% interval (\YEqMainLo{} to \YEqMainHi) lies within $\pm0.2$, so the adjusted association is equivalent to none; under the original protocol (\YEqRSLo{} to \YEqRSHi) equivalence is not shown. The result held with $B$ and year, with $B$ and $T$, with log season size and in the mixed model.
 
-\subsection{Rising testing}
-Testing in the analysed countries rose over the study period: among the \FFoldN{} countries with complete specimen data by 2012, the median number of specimens tested per year had grown \FFoldEarly-fold by 2017--2019 and \FFoldLate-fold by 2023--2025, relative to each country's first three complete years (figure~\ref{fig:five}a). Because FluNet counts are positive specimens, the quiet-week counts and next season's total both rise with testing. On test positivity, which divides out testing volume, no predictor generalised in the main set (proxy \FluPosLam, mean incidence \FluPosI, growth term \FluPosG; \NPosSites{} countries with enough data), and the same was true after removing the trend in season year (figure~\ref{fig:five}b).
+Low counts do not explain it. Given $B$ and year, the proxy's correlation was \YSeHcRSLamBY{} [\YSeHcRSLamBYLo, \YSeHcRSLamBYHi] and \YSeHcMainLamBY{} [\YSeHcMainLamBYLo, \YSeHcMainLamBYHi] in the \YSeHcRSLamBYK{} and \YSeHcMainLamBYK{} countries with at least 10 positives a week. In year-to-year differences of log size it was \YSeFdRSLam{} [\YSeFdRSLamLo, \YSeFdRSLamHi] and \YSeFdMainLam{} [\YSeFdMainLamLo, \YSeFdMainLamHi], and on test positivity, which removes testing volume altogether, \YSePosRSLam{} [\YSePosRSLamLo, \YSePosRSLamHi] and \YSePosMainLam{} [\YSePosMainLamLo, \YSePosMainLamHi] (\YSePosRSLamK{} and \YSePosMainLamK{} countries; figure~\ref{fig:five}b).
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig5_trends.png}
-\caption{Testing and the correlations. (a)~Specimens tested per year in the analysed countries, relative to each country's first complete year (grey) and their median (black); grey band 2020--2022. (b)~Pooled correlation with next-season size in the main countries, on positive counts or on test positivity, raw (filled) or given season year (open); lines are 95\,\% intervals.}
+\caption{Testing and the correlations. (a)~Specimens tested per year, relative to each country's first complete year (grey), and their median (black); grey band 2020--2022. (b)~Pooled correlation with next-season size, original influenza protocol, all countries: raw, given year, given pre-season tests $B$, given $B$ and year, and on test positivity (raw, given year); filled: raw; lines: 95\,\% intervals.}
 \label{fig:five}
 \end{figure}
 
+\subsection{A real effect of the susceptible pool would have survived the adjustment}\label{sec:res-sim}
+\textit{Where the proxy can work.} In single seasons with imports that vary between seasons, the proxy ranked the susceptible pool better than mean incidence in all \SGvarHiN{} scenarios with about 30 or 250 cases a week, as Proposition~\ref{prop:imports} predicts; with steady imports, or at about 5 cases a week, it did not (\ESM, figures~\ref{S-fig:s-rising} and~\ref{S-fig:s-grid}). In the multi-year model the pool at onset largely determined season size ($r=\YEndoMainSizeS$). Under the original protocol, whose last windows reach into the epidemic's rise, the proxy tracked the pool ($r=\YEndoRSLamS$) through early growth, with or without coupling; under the main protocol, which ends on the previous decline, it did so only when seasons were coupled (\YEndoMainLamS{} against \YNullEndoMainLamS). The model's pre-season testing followed pre-season counts at least as closely as in the data ($r=\YEndoRSIB$ and \YEndoMainIB, against \TTIB), and the proxy kept \YEndoRSLamSizeBY{} and \YEndoMainLamSizeBY{} after adjustment for $B$ and year (\ESM, table~\ref{S-tab:s-fingerprint}).
+
+\textit{Model and data on the same design.} Table~\ref{tab:matched} sets the data beside the simulations matched to them (\YMsCalRSK{} and \YMsCalMainK{} countries; median \YMsCalRSSeas{} seasons; median \YMsCalRSCount{} and \YMsCalMainCount{} positives a week in the assessment period). Without adjustment every scenario reproduces the data's correlation (\ZRSAllTRawLam{} and \ZMainAllTRawLam{} in this sample), so the raw association cannot distinguish them. After adjustment for $B$ and year they separate. If the pool drives season size, the proxy keeps \YMsCplRSLamBY{} [\YMsCplRSLamBYLo, \YMsCplRSLamBYHi] under the original protocol (\YMsUncRSLamBY{} without coupling) and \YMsCplMainLamBY{} [\YMsCplMainLamBYLo, \YMsCplMainLamBYHi] under the main protocol (\YMsUncMainLamBY{} without coupling). The observed \ZRSAllBYLam{} and \ZMainAllBYLam{} lie below these ranges (one-sided $p$ \YMsCplRSLamBYP{} and \YMsCplMainLamBYP; without coupling \YMsUncRSLamBYP{} and \YMsUncMainLamBYP). The testing-artefact model gives \YMsArtRSLamBY{} and \YMsArtMainLamBY, as observed, although it overstates the raw association of mean incidence (\YMsArtRSI{} against \ZRSAllTRawI).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Pooled correlation of the proxy with next-season size in the data and in simulations matched to them country by country (season years, count level, testing history, timing spread) and pooled identically; simulated values are means over 200 replicate panels with 2.5th--97.5th percentiles. Coupled: depletion and partial return of immunity; Uncoupled: pool drawn afresh each year; Artefact: pool fixed, so the counts carry no information about it. Testing sample. Mean incidence: \ESM, table~\ref{S-tab:s-matched}.}
+\label{tab:matched}
+\resizebox{\textwidth}{!}{\input{tables/s11_matched_table_proxy.tex}}
+\end{table}
+
+\subsection{The proxy does not improve forecasts}\label{sec:res-fingerprint}
+In out-of-sample forecasts of \YBtN{} seasons in \YBtK{} countries after November 2016, adding the proxy to the baseline changed the mean squared error of log size by \YBtLam{} [\YBtLamLo, \YBtLamHi] (H4; table~\ref{tab:primary}); log mean incidence changed it by \YBtI{} [\YBtILo, \YBtIHi] and the growth term by \YBtG{} [\YBtGLo, \YBtGHi] (\ESM, table~\ref{S-tab:s-backtest}). None improved forecasts. Forecasts frozen before each country's next onset (so far \YFrozenN; code SHA-256 beginning \texttt{\YScriptHashShort}), under a protocol registered on 14 December 2026 \cite{OSFreg2026}, will test the proxy prospectively over three seasons. With 15--30 countries this test can detect the improvement implied by the original-protocol model value (power \YPowFifteenSThreeRRS--\YPowThirtySThreeRRS) but not the smaller one implied by the main-protocol value (\YPowFifteenSThreeRMain--\YPowThirtySThreeRMain).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The seven primary tests. H1: raw correlation of the proxy with next-season size; H2: its difference from that of mean incidence; H3: the proxy given pre-season tests; H4: change in forecast error from adding the proxy. $p$ for H1 and H3 from the within-country shuffle test (smallest possible 0.001), for H2 and H4 from the bootstrap by a normal approximation; Holm: step-down adjustment over the seven tests, a family defined after the results were known.}
+\label{tab:primary}
+\input{tables/s10_primary_table.tex}
+\end{table}
+
 \section{Discussion}\label{sec:discussion}
 
-The inter-outbreak multiplier is not an estimate of a stability eigenvalue or of the weekly multiplier. It is a ratio of second moments that, under constant transmission, lies below one in every steady state and rises with imports as well as with the susceptible pool (Theorem~\ref{thm:one}, Propositions~\ref{prop:below} and~\ref{prop:channels}). Under rising transmission it combines the relative growth of the expected case level with terms set by overdispersion and by the count level (Theorem~\ref{thm:two}). The growth term carries information about the susceptible pool and does not depend on the import rate, which is why, in simulation, the proxy ranked the susceptible pool when imports varied and mean incidence did not.
+The stability of case counts before an epidemic does not reveal the susceptible pool in WHO influenza surveillance. Five findings support this, each with its own evidence.
 
-In surveillance data that advantage did not appear. The proxy did predict next-season influenza size, in the main countries and again in held-out countries, so the original finding \cite{Rypdal2019} replicates on independently compiled data. But mean incidence over the same weeks predicted at least as well, and the skill of both was largely shared with slow trends: it disappeared on test positivity and was much reduced once a trend in season year was removed. The growth term, which the theory singles out and which looked promising in the main countries, did not survive a test on countries that had not been used. The simplest reading is that, in these data, most of what the proxy and the mean count share with next season's size is the growth of testing, which raises both the counts before a season and the size of the season that follows.
+\textit{The estimator measures more than the pool.} Pooled over seasons, it converges to the true weekly multiplier damped by reporting noise plus an import term (Corollary~\ref{cor:decomp}). The import term dominates near the level that imports alone sustain, and through the factor $A_t$ the estimator rises with the reporting fraction, so rising testing can raise the proxy itself. These are classical calculations \cite{WeiWinnicki1990,Staudenmayer2005,ORegan2013} applied to the statistic used in practice; their value is to show what, besides the pool, moves it.
 
-These results bear on studies that use the proxy as a measure of the susceptible pool, for example to separate climate effects from susceptibility in dengue \cite{Nova2021} or bacillary dysentery \cite{Ni2023}. Our results do not show that those conclusions are wrong; they concern influenza and the forecasting use of the proxy. They do show that the proxy responds to imports, background cases and the count level as well as to the susceptible pool, and that, in influenza surveillance, its predictive skill is matched by the mean count and is largely accounted for by trends in testing. A study that uses the proxy should therefore compare it with mean incidence from the same weeks, and should check that its effect survives on test positivity or after removing secular trends.
+\textit{The original finding is real but not specific.} The proxy's raw association with next-season size replicates, under the authors' protocol and in countries outside the main set, but mean incidence from the same weeks predicts at least as well.
 
-The analysis has limitations. The model is a single-generation weekly branching process with Poisson reporting. Overdispersed reporting changes the formulas but not their form (\ESM, Remark~\ref{S-rem:nb}), and a disease with a generation interval longer than a week, such as dengue, would need a multi-lag model. Each country contributes 7--23 seasons, so per-country correlations are imprecise and only pooled results are interpretable. A straight-line trend in season year is a crude description of changes in surveillance, and the partial correlations may remove some real signal along with the trend. The positivity analysis covered only the countries that report specimens processed. The held-out test had little power against small effects. Finally, our influenza series come from FluNet and differ from the compilation analysed in \cite{Rypdal2019}, and only four dengue series met our usability rules, so the dengue results in the \ESM{} are inconclusive.
+\textit{Its association disappears with testing.} Testing rose several-fold and tracked the counts on both sides. After adjustment for pre-season testing the proxy's association is near zero, and it stays near zero in high-count countries, in year-to-year changes and on test positivity.
+
+\textit{A real effect would have survived.} Adjusting for testing can remove real signal, so we asked how much a real effect would keep. In simulations matched to each country's design, whose testing follows incidence at least as closely as the data's, a pool that drives season size leaves a clearly positive correlation after the same adjustment. The data fall below that range and coincide with a model in which only testing changes.
+
+\textit{It does not help forecasts.} Added to testing and the known part of the previous season, the proxy did not improve out-of-sample forecasts, whereas forecasts built on transmission models have shown real skill for influenza seasons \cite{Shaman2012,Reich2019}.
+
+Why the data lack the signal that the models predict is open. Ascertainment that varies within seasons and between countries, co-circulating subtypes and weak seasonality in tropical countries are all absent from the models and could each blur the link between the pool and the counts before a season.
+
+\textit{Implications.} Studies that use the proxy \cite{Nova2021,Ni2023} concern other diseases, and our results do not show that their conclusions are wrong. They do show that the proxy responds to imports, reporting, the count level and the phase of the season as well as to the pool. A study that uses it should compare it with mean incidence and the previous season's size from the same weeks, check that it survives adjustment for testing or reporting effort, and use a model of its own surveillance to judge how much a real effect would keep.
+
+\textit{Limitations.}
+\begin{itemize}
+\item \textbf{Model.} The theory uses a single-strain weekly branching process with Poisson reporting. Influenza's generation interval is about three days, so a weekly step spans more than one generation and $m$ is a weekly growth factor, not a reproduction number \cite{Wallinga2007}. Overdispersed reporting changes the formulas but not their form, and makes the corrected multiplier of Corollary~\ref{cor:corrected} inconsistent (\ESM, Remark~\ref{S-rem:nb}). The simulations are matched to the data's design but not fitted to its dynamics, and the testing-artefact model overstates the raw association of mean incidence.
+\item \textbf{Adjustments and missing data.} The matched models follow each country's testing history but cannot know exactly how its testing depends on incidence. A linear trend in season year describes surveillance change only roughly. Testing adjustments cover only countries and weeks with valid specimen counts, and seasons with an assessment window without any positives (\YZeroRS{} and \YZeroMain{} under the two protocols) were lost; these are low-count seasons, so their loss is not at random.
+\item \textbf{Design.} Countries contribute \YSeasMinRS--\YSeasMaxMain{} seasons, and our data overlap the original ones before 2016. The testing adjustments, simulations and forecasts were added after the main results; they are reported with their status, and the prospective test, with \YFrozenN{} forecast frozen so far, can detect only a large effect.
+\end{itemize}
 
 \section{Conclusion}
-The inter-outbreak multiplier measures a mixture of how fast the expected case level is growing, how variable the counts are and how large they are; its value rises with imports at fixed transmission. In simulation this mixture can rank the susceptible pool better than mean incidence when imports vary. In influenza surveillance from 30 countries it predicted next-season size, as originally reported, but no better than mean incidence, and most of that skill reflected rising testing. A growth-based predictor derived from the theory failed a pre-specified test on held-out countries.
+The inter-outbreak multiplier converges to the weekly multiplier damped by reporting noise plus an import term. In influenza surveillance from 30 countries it predicted next-season size, as originally reported, but no better than mean incidence. After adjustment for the growth of testing its association was near zero, below what simulations matched to the data predict if the susceptible pool drives season size and as predicted if it does not, and it did not improve out-of-sample forecasts. In these data, the proxy's predictive skill cannot be separated from the growth of testing. Frozen forecasts will test this prospectively.
 
 \section*{Ethics}
 This study used only publicly available, aggregated surveillance counts; no individual-level data were used and no ethical approval was required.
 
 \section*{Data accessibility}
-Influenza data are from WHO FluNet \cite{FluNet}; dengue data are from OpenDengue version~1.4 \cite{OpenDengueV14} and the NOAA Dengue Forecasting Project series \cite{Johansson2019} as distributed in \cite{Johnson2018}. All code, derived data files, figure scripts and the dated project reports are available at \url{https://github.com/bernardfrimpong040-pixel/dengue-stability-proxy} [to be made public and archived with a DOI before submission].
+Influenza data are from WHO FluNet \cite{FluNet}; dengue data are from OpenDengue version~1.4 \cite{OpenDengueV14} and the NOAA Dengue Forecasting Project series \cite{Johansson2019} as distributed in \cite{Johnson2018}. The list of works citing \cite{Rypdal2019} was retrieved from OpenAlex on 13 December 2026. The prospective protocol, frozen forecasts and forecasting code are registered at \url{https://osf.io/aetyj} (doi:10.17605/OSF.IO/AETYJ) \cite{OSFreg2026}. All code, derived data files, figure scripts and the dated project reports are available at \url{https://github.com/bernardfrimpong040-pixel/dengue-stability-proxy} [to be made public and archived with a DOI before submission].
 
 \section*{Declaration of AI use}
 [To be completed by the author. Generative AI (Claude, Anthropic) was used to help write and check the analysis code, to draft text and to prepare figures; the author checked all results, code and text. Please adjust to reflect actual use.]

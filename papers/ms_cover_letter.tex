@@ -5,6 +5,9 @@
 \usepackage{xurl}
 \input{tables/s4_numbers.tex}
 \input{tables/s5_numbers.tex}
+\input{tables/s6_numbers.tex}
+\input{tables/s7_numbers.tex}
+\input{tables/s8_numbers.tex}
 \signature{Bernard Frimpong\\Independent Researcher, Akron, Ohio, USA\\bernardfrimpong040@gmail.com\\ORCID 0009-0006-2214-252X}
 \address{Bernard Frimpong\\Akron, Ohio, USA}
 \date{[date of submission]}
@@ -12,16 +15,16 @@
 \begin{letter}{The Editor\\Journal of the Royal Society Interface}
 \opening{Dear Editor,}
 
-I am submitting the research article ``What does the inter-outbreak multiplier measure? Theory and a thirty-country test on influenza surveillance'' for consideration in the \emph{Journal of the Royal Society Interface}.
+I am submitting the research article ``Pre-outbreak stability of case counts does not reveal the susceptible pool in influenza surveillance: theory and a thirty-country test'' for consideration in the \emph{Journal of the Royal Society Interface}.
 
 Rypdal and Sugihara (\emph{Nature Communications}, 2019) proposed that a simple statistic of routine case counts, the stability of incidence between outbreaks, reflects the size of the susceptible pool and forecasts the next seasonal epidemic. The statistic has since been used as a measure of susceptibility in studies of climate effects on dengue and bacillary dysentery, but its behaviour has not been examined. The manuscript does this in three steps.
 \begin{itemize}
-\item \textbf{Theory.} Under a branching process with imports and reporting, I derive what the estimator converges to, for constant and for seasonally rising transmission. It is not the weekly multiplier: it rises with imports at fixed transmission, and on the rising arm of a season it responds to the growth of the expected case level.
-\item \textbf{Simulation.} Where the susceptible pool is known, the statistic ranks it better than mean incidence when imports vary between seasons, as the theory predicts.
-\item \textbf{Data.} In WHO influenza surveillance, it predicted next-season size in 15 countries chosen in advance and again in 15 held-out countries (pooled correlations \FluMainLam{} and \HORawLam). But mean incidence predicted at least as well, and the skill of both largely disappeared on test positivity or after removing trends in season year, while testing volume rose several-fold. A growth-based predictor suggested by the theory failed a test on the held-out countries that was specified before those countries were analysed.
+\item \textbf{Theory.} Applying classical moment calculations for branching processes with immigration and noisy observation, I show that the estimator, pooled over seasons, converges in each week to the true weekly multiplier scaled down by reporting noise plus an import term; in the stationary case it therefore rises with imports at fixed transmission.
+\item \textbf{Data.} In WHO influenza surveillance from 30 countries, the statistic predicted next-season size under a pre-specified protocol and the original authors' protocol, and in held-out countries, but no better than mean incidence. Testing rose several-fold. In post hoc analyses adjusted for pre-season testing and trend, its pooled correlation was near zero.
+\item \textbf{Model and data on the same design.} Simulations matched to each country's seasons, counts, testing trajectory and timing, and pooled exactly as the data, show that if the susceptible pool drove season size the adjusted correlation would remain clearly positive; the data fall below that range and match a model in which only testing changes. The adjusted association stayed near zero in high-count countries, in first differences and on test positivity, and the statistic did not improve out-of-sample forecasts. Seven primary tests, fixed after the results were known, are reported with Holm's adjustment. Forecasts for the coming seasons are being frozen under a protocol registered on OSF on 14 December 2026, before the first frozen onset (\url{https://osf.io/aetyj}, doi:10.17605/OSF.IO/AETYJ).
 \end{itemize}
 
-I believe the work suits the journal: it lies at the interface of probability theory and epidemiology, and it continues the journal's interest in how well quantities estimated from surveillance data measure what they are taken to measure. The result is in large part negative, and it is reported as such. All rules for the data analyses were fixed in dated reports before the analyses were run, and the code, derived data and reports are openly available.
+I believe the work suits the journal: it lies at the interface of probability theory and epidemiology, and it continues the journal's interest in how well quantities estimated from surveillance data measure what they are taken to measure. The result is in large part negative, and it is reported as such. The rules for the main and confirmatory analyses were fixed in dated reports before those analyses were run; every later analysis, including those added after two independent reviews, is listed with its status, and all pooled results are also given with small-sample (Hartung--Knapp) intervals and permutation tests. The code, derived data and reports will be openly available.
 
 The manuscript has not been published and is not under consideration elsewhere. I have no competing interests to declare, and the work received no funding.
 

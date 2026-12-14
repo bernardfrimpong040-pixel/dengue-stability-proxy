@@ -1,0 +1,63 @@
+\begin{longtable}{@{}l l r r r r r r r r r r @{}}
+\caption{Coupled and null simulations: mean over 200 sites of the per-site correlation (5th and 95th percentiles in \texttt{data/derived/s8\_sim\_fullseason.csv}). ``size$\mid$X'': correlation with next-season size given X; $S$: true susceptible fraction at onset. Scenarios as in the text; Endo.: endogenous, rising testing; Endo.+: testing 25 times more responsive to influenza; Null: pool redrawn each year independently of the previous epidemic; N+e.: Null with endogenous testing; I\_B: correlation of log mean incidence with $B$.}\label{tab:s-fullseason}\\
+\toprule
+Quantity & Protocol & Base & Steady & Low & Test. & Strain & Endo. & Endo.+ & Null & N+e. & N+e.+\\
+\midrule
+\endfirsthead
+\toprule
+Quantity & Protocol & Base & Steady & Low & Test. & Strain & Endo. & Endo.+ & Null & N+e. & N+e.+\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+G\_S & Main & 0.16 & 0.36 & 0.16 & 0.19 & 0.40 & 0.19 & 0.17 & \ensuremath{-}0.01 & \ensuremath{-}0.01 & \ensuremath{-}0.02\\
+G\_S & Original & 0.23 & 0.67 & 0.25 & 0.22 & 0.07 & 0.24 & 0.23 & 0.47 & 0.46 & 0.47\\
+G\_size$\mid$B & Main & -- & -- & -- & -- & -- & 0.45 & 0.45 & -- & 0.30 & 0.33\\
+G\_size$\mid$B & Original & -- & -- & -- & -- & -- & 0.39 & 0.39 & -- & 0.54 & 0.55\\
+G\_size$\mid$B\_year & Main & -- & -- & -- & -- & -- & 0.17 & 0.18 & -- & 0.10 & 0.09\\
+G\_size$\mid$B\_year & Original & -- & -- & -- & -- & -- & 0.38 & 0.38 & -- & 0.54 & 0.55\\
+G\_size$\mid$none & Main & 0.32 & 0.34 & 0.31 & 0.26 & 0.30 & 0.25 & 0.24 & 0.07 & 0.06 & 0.05\\
+G\_size$\mid$none & Original & 0.39 & 0.68 & 0.40 & 0.31 & 0.42 & 0.29 & 0.29 & 0.54 & 0.44 & 0.45\\
+G\_size$\mid$rho & Main & -- & -- & -- & 0.33 & -- & 0.33 & 0.31 & -- & 0.11 & 0.10\\
+G\_size$\mid$rho & Original & -- & -- & -- & 0.38 & -- & 0.38 & 0.37 & -- & 0.51 & 0.52\\
+G\_size$\mid$year & Main & 0.33 & 0.37 & 0.33 & 0.34 & 0.30 & 0.34 & 0.31 & 0.10 & 0.12 & 0.10\\
+G\_size$\mid$year & Original & 0.40 & 0.68 & 0.41 & 0.37 & 0.42 & 0.38 & 0.37 & 0.54 & 0.51 & 0.52\\
+I\_B & Main & -- & -- & -- & -- & -- & 0.88 & 0.94 & -- & 0.86 & 0.94\\
+I\_B & Original & -- & -- & -- & -- & -- & 0.86 & 0.95 & -- & 0.83 & 0.94\\
+I\_S & Main & \ensuremath{-}0.40 & \ensuremath{-}0.40 & \ensuremath{-}0.41 & \ensuremath{-}0.34 & \ensuremath{-}0.48 & \ensuremath{-}0.32 & \ensuremath{-}0.33 & \ensuremath{-}0.06 & \ensuremath{-}0.05 & \ensuremath{-}0.03\\
+I\_S & Original & \ensuremath{-}0.06 & 0.22 & \ensuremath{-}0.07 & \ensuremath{-}0.05 & 0.20 & \ensuremath{-}0.03 & \ensuremath{-}0.07 & 0.11 & 0.08 & 0.10\\
+I\_size$\mid$B & Main & -- & -- & -- & -- & -- & \ensuremath{-}0.52 & \ensuremath{-}0.45 & -- & \ensuremath{-}0.30 & \ensuremath{-}0.23\\
+I\_size$\mid$B & Original & -- & -- & -- & -- & -- & 0.02 & \ensuremath{-}0.07 & -- & 0.11 & 0.04\\
+I\_size$\mid$B\_year & Main & -- & -- & -- & -- & -- & \ensuremath{-}0.17 & \ensuremath{-}0.19 & -- & \ensuremath{-}0.07 & \ensuremath{-}0.02\\
+I\_size$\mid$B\_year & Original & -- & -- & -- & -- & -- & 0.10 & 0.06 & -- & 0.11 & 0.11\\
+I\_size$\mid$none & Main & \ensuremath{-}0.32 & \ensuremath{-}0.37 & \ensuremath{-}0.34 & 0.13 & \ensuremath{-}0.32 & 0.15 & 0.14 & \ensuremath{-}0.03 & 0.19 & 0.23\\
+I\_size$\mid$none & Original & 0.18 & 0.23 & 0.18 & 0.52 & 0.32 & 0.53 & 0.50 & 0.27 & 0.48 & 0.50\\
+I\_size$\mid$rho & Main & -- & -- & -- & \ensuremath{-}0.34 & -- & \ensuremath{-}0.33 & \ensuremath{-}0.30 & -- & \ensuremath{-}0.07 & \ensuremath{-}0.04\\
+I\_size$\mid$rho & Original & -- & -- & -- & 0.18 & -- & 0.19 & 0.17 & -- & 0.25 & 0.26\\
+I\_size$\mid$year & Main & \ensuremath{-}0.34 & \ensuremath{-}0.40 & \ensuremath{-}0.36 & \ensuremath{-}0.36 & \ensuremath{-}0.33 & \ensuremath{-}0.36 & \ensuremath{-}0.32 & \ensuremath{-}0.06 & \ensuremath{-}0.09 & \ensuremath{-}0.06\\
+I\_size$\mid$year & Original & 0.18 & 0.22 & 0.17 & 0.17 & 0.33 & 0.17 & 0.16 & 0.26 & 0.24 & 0.24\\
+lam\_S & Main & 0.19 & 0.37 & 0.12 & 0.22 & 0.60 & 0.23 & 0.20 & \ensuremath{-}0.02 & \ensuremath{-}0.02 & \ensuremath{-}0.01\\
+lam\_S & Original & 0.26 & 0.62 & 0.25 & 0.27 & 0.34 & 0.28 & 0.27 & 0.33 & 0.32 & 0.33\\
+lam\_size$\mid$B & Main & -- & -- & -- & -- & -- & 0.48 & 0.47 & -- & 0.29 & 0.30\\
+lam\_size$\mid$B & Original & -- & -- & -- & -- & -- & 0.42 & 0.40 & -- & 0.43 & 0.43\\
+lam\_size$\mid$B\_year & Main & -- & -- & -- & -- & -- & 0.25 & 0.25 & -- & 0.10 & 0.09\\
+lam\_size$\mid$B\_year & Original & -- & -- & -- & -- & -- & 0.42 & 0.41 & -- & 0.43 & 0.43\\
+lam\_size$\mid$none & Main & 0.35 & 0.35 & 0.30 & 0.38 & 0.41 & 0.37 & 0.37 & 0.08 & 0.13 & 0.12\\
+lam\_size$\mid$none & Original & 0.44 & 0.62 & 0.46 & 0.41 & 0.57 & 0.39 & 0.39 & 0.44 & 0.39 & 0.40\\
+lam\_size$\mid$rho & Main & -- & -- & -- & 0.37 & -- & 0.37 & 0.34 & -- & 0.11 & 0.10\\
+lam\_size$\mid$rho & Original & -- & -- & -- & 0.43 & -- & 0.43 & 0.42 & -- & 0.42 & 0.42\\
+lam\_size$\mid$year & Main & 0.37 & 0.38 & 0.31 & 0.38 & 0.42 & 0.37 & 0.35 & 0.11 & 0.12 & 0.10\\
+lam\_size$\mid$year & Original & 0.45 & 0.64 & 0.47 & 0.44 & 0.58 & 0.43 & 0.42 & 0.45 & 0.43 & 0.43\\
+prev\_size$\mid$B & Main & -- & -- & -- & -- & -- & \ensuremath{-}0.56 & \ensuremath{-}0.47 & -- & \ensuremath{-}0.23 & \ensuremath{-}0.14\\
+prev\_size$\mid$B & Original & -- & -- & -- & -- & -- & \ensuremath{-}0.49 & \ensuremath{-}0.46 & -- & \ensuremath{-}0.13 & \ensuremath{-}0.12\\
+prev\_size$\mid$B\_year & Main & -- & -- & -- & -- & -- & \ensuremath{-}0.27 & \ensuremath{-}0.27 & -- & 0.02 & 0.03\\
+prev\_size$\mid$B\_year & Original & -- & -- & -- & -- & -- & \ensuremath{-}0.49 & \ensuremath{-}0.47 & -- & \ensuremath{-}0.15 & \ensuremath{-}0.13\\
+prev\_size$\mid$none & Main & \ensuremath{-}0.36 & \ensuremath{-}0.35 & \ensuremath{-}0.37 & 0.10 & \ensuremath{-}0.38 & 0.11 & 0.11 & 0.00 & 0.20 & 0.24\\
+prev\_size$\mid$none & Original & \ensuremath{-}0.36 & \ensuremath{-}0.35 & \ensuremath{-}0.37 & 0.10 & \ensuremath{-}0.38 & 0.11 & 0.11 & 0.00 & 0.20 & 0.24\\
+prev\_size$\mid$rho & Main & -- & -- & -- & \ensuremath{-}0.38 & -- & \ensuremath{-}0.38 & \ensuremath{-}0.35 & -- & \ensuremath{-}0.05 & \ensuremath{-}0.02\\
+prev\_size$\mid$rho & Original & -- & -- & -- & \ensuremath{-}0.38 & -- & \ensuremath{-}0.38 & \ensuremath{-}0.35 & -- & \ensuremath{-}0.05 & \ensuremath{-}0.02\\
+prev\_size$\mid$year & Main & \ensuremath{-}0.38 & \ensuremath{-}0.38 & \ensuremath{-}0.39 & \ensuremath{-}0.40 & \ensuremath{-}0.39 & \ensuremath{-}0.40 & \ensuremath{-}0.37 & \ensuremath{-}0.04 & \ensuremath{-}0.06 & \ensuremath{-}0.04\\
+prev\_size$\mid$year & Original & \ensuremath{-}0.38 & \ensuremath{-}0.38 & \ensuremath{-}0.39 & \ensuremath{-}0.40 & \ensuremath{-}0.39 & \ensuremath{-}0.40 & \ensuremath{-}0.37 & \ensuremath{-}0.04 & \ensuremath{-}0.06 & \ensuremath{-}0.04\\
+size\_S & Main & 0.90 & 0.98 & 0.90 & 0.67 & 0.61 & 0.68 & 0.67 & 0.94 & 0.78 & 0.78\\
+size\_S & Original & 0.90 & 0.98 & 0.90 & 0.67 & 0.61 & 0.68 & 0.67 & 0.94 & 0.78 & 0.78\\
+\end{longtable}

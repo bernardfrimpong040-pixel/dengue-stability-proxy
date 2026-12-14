@@ -70,3 +70,72 @@ Build order (cross-references between the two documents): supplement, manuscript
 ## Stage 7 (final read, cover letter, submission checklist)
 Report: `papers/ds_stage7_submission_report.pdf`. Cover letter: `papers/ms_cover_letter.tex`/`.pdf`; media summary: `papers/ms_media_summary.txt` (<= 100 words).
 `scripts/m_check_manuscript.py` now also checks the media summary length and that the cover letter is built (Q9).
+
+## Stage 8 (review-stage analyses and restructured manuscript)
+Report: `papers/ds_stage8_review_report.pdf` (what was asked, results of the six gaps, errata, decisions).
+Manuscript and supplement were rewritten so that the main text carries the key derivation of every result.
+New scripts:
+* `scripts/s6_citation_screen.py` -- recounts the coded list of works citing Rypdal & Sugihara (OpenAlex, 13 Dec 2026).
+* `scripts/s6_testing_adjustment.py` -- partial correlations given specimens tested (and season year).
+* `scripts/s6_pooling_robustness.py` -- every pooled value with HKSJ intervals and permutation tests (needs s6_testing_adjustment).
+* `scripts/s6_sim_robustness.py` -- the 81-scenario simulation grid.
+* `scripts/s6_theory_decline.py` -- Corollary 2 (lambda_t = A_t m_t + I_t) and Theorem 2 on falling blocks.
+* `scripts/s6_make_tables.py` -- Stage 8 tables and number macros.
+* `scripts/fs1_sim_grid.py` -- Figure S1.
+* `scripts/m_check_algebra.py` -- symbolic (SymPy) check of every algebraic step of the theory.
+`scripts/f5_trends.py` now reads `data/derived/s6_testing_pooled.csv`, so the figures run after the s6 scripts.
+
+Full run order (from this folder):
+s1_inspect_data, s1_make_tables, s2_check_estimator_theory, s2_make_tables, ds_core,
+s2b_pilot_sanjuan, s2b_pilot_multisite, s2b_pilot_simulation, s2b_make_tables,
+s3_flu_usability, s3_theory_rising, s3_make_tables, s4_main_analysis, s4b_trend_diagnostic,
+s4_make_tables, s5_holdout_test, s5_make_tables,
+s6_citation_screen, s6_testing_adjustment, s6_pooling_robustness, s6_sim_robustness,
+s6_theory_decline, s6_make_tables,
+s7_protocols, s7_robustness, s7_sim_decline, s7_make_tables,
+s8_sim_fullseason, s8_data_checks, s8_small_counts, "s9_prospective backtest", "s9_prospective freeze",
+s10_primary, s10_specimen_audit, s11_matched_sim, s11_data_sensitivity, s8_make_tables,
+f1_estimator, f2_theory, f3_ranking, f4_forest, f5_trends, fs1_sim_grid, f_make_tables,
+m_check_algebra; then build the documents, then m_check_manuscript. Optional: rerun everything in an empty copy and
+compare with `python scripts/m_compare_copies.py PATH_TO_COPY`.
+Build order: ms_supplement, ms_manuscript (pdflatex, bibtex, pdflatex each), both twice more; then ms_cover_letter,
+the stage reports, and ds_master_all_in_one last.
+Python packages: numpy, pandas, scipy, matplotlib, pypdf, sympy, statsmodels.
+
+## Stage 9 (referee-proofing: fair test, pre-season testing, forward-in-time test)
+Report: `papers/ds_stage9_referee_report.pdf`.
+* `scripts/s7_protocols.py` -- seasons for three protocols (main, original influenza, dynamic onset) in all 30 countries.
+* `scripts/s7_robustness.py` -- pre-season testing adjustment (primary), proxy-vs-mean-incidence bootstrap,
+  log outcome, shuffle and circular-shift nulls, forward-in-time test on seasons after Nov 2016.
+* `scripts/s7_sim_decline.py` -- ranking of the susceptible pool on falling counts.
+* `scripts/s7_make_tables.py` -- Stage 9 tables and macros.
+`scripts/f5_trends.py` now reads `data/derived/s7_pooled.csv`, so the s7 scripts run before the figures (order above).
+
+## Stage 10 (sealing: coupled simulation, subtype, small counts, forecasts, prospective test)
+Report: `papers/ds_stage10_report.pdf`. Prospective protocol to register: `papers/ds_prospective_protocol.pdf`.
+* `scripts/s8_sim_fullseason.py` -- multi-year coupled model (depletion + yearly partial reset), seasons built as for FluNet.
+* `scripts/s8_data_checks.py` -- influenza A/B and subtype analyses, equivalence tests, m_c on data, zero-window seasons.
+* `scripts/s8_small_counts.py` -- bias of the proxy at 1-30 reports per week.
+* `scripts/s9_prospective.py` -- `backtest` (out-of-sample forecasts after Nov 2016), `freeze` (frozen forecasts + SHA-256),
+  `evaluate PATH` (score frozen forecasts on a later FluNet export; refuses while outcomes are incomplete).
+* `scripts/s8_make_tables.py` -- Stage 10 tables and macros.
+* `scripts/flunet_io.py` -- validated weekly specimen counts (a week's specimens are missing if any source reporting
+  positives reports fewer specimens); used by every script that reads specimens.
+* `scripts/s10_specimen_audit.py` -- counts the country-weeks the validation changed.
+* `scripts/s10_primary.py` -- the seven primary tests with Holm's adjustment, and the mixed-model sensitivity analysis.
+Second-review changes: coupled model with strain, endogenous-testing and no-coupling scenarios analysed with the data's
+adjustments; lag-bias null for the previous season's size; forecasts use only information available at forecast time
+(baseline B + P_known, log mean incidence); the freeze covers only seasons whose onset follows the data and also hashes
+the code; power analysis (`s9_power.csv`).
+Note: `s9_prospective freeze` depends on the current FluNet export; rerunning it on the same export reproduces the same hash.
+
+## Stage 11 (third independent review: design-matched simulation, honest power, sensitivity analyses)
+Report: `papers/ds_stage11_report.pdf`; review: `papers/referee3_report.pdf`.
+* `scripts/s11_matched_sim.py` -- the coupled model simulated country by country to match the data (season years,
+  2020-22 gap, count level, testing trajectory, onset-timing spread) and pooled exactly as the data (200 replicate
+  panels); scenarios coupled, uncoupled and testing artefact (pool carries no signal). About 60 minutes.
+* `scripts/s11_data_sensitivity.py` -- high-count countries only, first differences, test positivity in all 30 countries.
+* `scripts/s8_sim_fullseason.py` now uses calendar-periodic transmission (seasons stay aligned with ISO-week onsets).
+* `scripts/s9_prospective.py` -- power by a two-stage bootstrap with model-anchored effects; a real look-ahead test (X2);
+  each freeze writes a new dated file and appends to `s9_frozen_hash_log.csv` (X5: frozen files never change).
+* `scripts/f5_trends.py` -- panel b now shows the 30-country values of the original influenza protocol and positivity.

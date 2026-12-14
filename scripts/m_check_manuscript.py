@@ -16,6 +16,8 @@ Checks (stop with a clear error on failure; warnings are printed but do not stop
   Q6 every reference cited has a DOI, except the FluNet data record (a web resource);
   Q7 no forbidden phrase: "available on request", "upon request", "not read in full";
   Q8 every \\input table file and every \\includegraphics file exists;
+  Q11 the whole manuscript, references and table cells included, has at most 8000 words;
+  Q10 theorem, proposition and corollary numbers agree between manuscript and supplement;
   Q9 the media summary (papers/ms_media_summary.txt) has at most 100 words, and the
      cover letter (papers/ms_cover_letter.pdf) is built and up to date;
   W1 (warning) placeholders still to be completed by the author are listed;
@@ -137,6 +139,9 @@ if n_media > 100:
 cl_pdf, cl_tex = os.path.join(PAP, "ms_cover_letter.pdf"), os.path.join(PAP, "ms_cover_letter.tex")
 if not os.path.isfile(cl_pdf) or os.path.getmtime(cl_pdf) < os.path.getmtime(cl_tex):
     sys.exit("STOP Q9: ms_cover_letter.pdf is missing or older than its .tex; build it first")
+_cl_log = os.path.join(PAP, "ms_cover_letter.log")
+if os.path.exists(_cl_log) and re.search(r"^! ", open(_cl_log, errors="ignore").read(), re.M):
+    sys.exit("STOP Q9: the cover letter's last build reported a LaTeX error (see ms_cover_letter.log)")
 print(f"Q9 passed: media summary has {n_media} words (limit 100); cover letter built")
 
 # W1
@@ -162,4 +167,30 @@ for num in sorted(set(re.findall(r"(?<![\w.])\d+\.\d+", body))):
 
 words = len(re.findall(r"[A-Za-z]+", re.split(r"\n\s*Ethics\s*\n", txt["ms_manuscript"])[0]))
 print(f"main text (title to conclusion) about {words} words")
+# Q11 whole-article length.  J R Soc Interface research articles: 2500-8000 words including the
+#     cover page, references and acknowledgements, "strictly enforced" (journal instructions as
+#     copied in 2022; confirm on the journal's site before submission).  Counted here on the whole
+#     PDF, table cells included, which over-counts slightly.
+all_words = len(re.findall(r"[A-Za-z0-9]+(?:[.'-][A-Za-z0-9]+)*", txt["ms_manuscript"]))
+if all_words > 8000:
+    sys.exit(f"STOP Q11: the whole manuscript has about {all_words} words (limit 8000)")
+print(f"Q11 passed: whole manuscript about {all_words} words, table cells included (limit 8000)")
+# Q10 every theorem, proposition and corollary has the same number in the manuscript and the
+#     supplement, so that "Proposition 3" means the same result in both documents
+def numbered(aux):
+    out = {}
+    for m in re.finditer(r"\\newlabel\{((?:thm|prop|cor):[^}]+)\}\{\{(\d+)\}", open(aux).read()):
+        out[m.group(1).replace(":s-", ":")] = m.group(2)
+    return out
+NM = numbered(os.path.join(PAP, "ms_manuscript.aux"))
+NS = numbered(os.path.join(PAP, "ms_supplement.aux"))
+PAIRS = {"thm:one": "thm:one", "prop:below": "prop:below", "prop:channels": "prop:channels",
+         "cor:corrected": "cor:corrected", "thm:two": "thm:two", "cor:decomp": "cor:decomp",
+         "prop:imports": "prop:imports", "prop:G": "prop:G"}
+for a, b in PAIRS.items():
+    if a not in NM or b not in NS:
+        sys.exit(f"STOP Q10: result {a} missing from the manuscript or the supplement")
+    if NM[a] != NS[b]:
+        sys.exit(f"STOP Q10: {a} is number {NM[a]} in the manuscript but {NS[b]} in the supplement")
+print(f"Q10 passed: {len(PAIRS)} numbered results agree between manuscript and supplement")
 print("ALL CHECKS PASSED")

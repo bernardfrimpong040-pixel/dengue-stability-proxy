@@ -1,0 +1,55 @@
+\begin{longtable}{@{}l l l r l l r@{}}
+\caption{Every pooled correlation of the paper under three methods: DerSimonian--Laird (DL) interval, Hartung--Knapp--Sidik--Jonkman (HKSJ) interval and a two-sided permutation $p$-value for a pooled correlation of zero (5\,000 within-country shuffles). File \texttt{data/derived/s6\_pooling\_robustness.csv}.}\label{tab:s-pool}\\
+\toprule
+Analysis & Correlation & Predictor & $k$ & DL: $r$ [95\,\% interval] & HKSJ interval & $p_{\rm perm}$\\
+\midrule
+\endfirsthead
+\toprule
+Analysis & Correlation & Predictor & $k$ & DL: $r$ [95\,\% interval] & HKSJ interval & $p_{\rm perm}$\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Main & raw & $\langle\hat\lambda\rangle$ & 15 & 0.34 [0.19, 0.47] & [0.17, 0.49] & $<$0.001\\
+Main & raw & $\langle I\rangle$ & 15 & 0.46 [0.15, 0.69] & [0.11, 0.71] & $<$0.001\\
+Main & raw & $\hat G$ & 15 & 0.21 [0.05, 0.36] & [0.04, 0.37] & 0.014\\
+Main & given year & $\langle\hat\lambda\rangle$ & 15 & 0.15 [\ensuremath{-}0.02, 0.31] & [\ensuremath{-}0.04, 0.33] & 0.077\\
+Main & given year & $\langle I\rangle$ & 15 & 0.07 [\ensuremath{-}0.19, 0.32] & [\ensuremath{-}0.23, 0.35] & 0.400\\
+Main & given year & $\hat G$ & 15 & 0.33 [0.17, 0.47] & [0.15, 0.48] & $<$0.001\\
+Positivity & raw & $\langle\hat\lambda\rangle$ & 11 & 0.13 [\ensuremath{-}0.13, 0.37] & [\ensuremath{-}0.17, 0.40] & 0.237\\
+Positivity & raw & $\langle I\rangle$ & 11 & 0.08 [\ensuremath{-}0.20, 0.35] & [\ensuremath{-}0.23, 0.38] & 0.478\\
+Positivity & raw & $\hat G$ & 11 & 0.12 [\ensuremath{-}0.20, 0.40] & [\ensuremath{-}0.24, 0.44] & 0.294\\
+Positivity & given year & $\langle\hat\lambda\rangle$ & 11 & \ensuremath{-}0.02 [\ensuremath{-}0.27, 0.23] & [\ensuremath{-}0.30, 0.26] & 0.854\\
+Positivity & given year & $\langle I\rangle$ & 11 & 0.07 [\ensuremath{-}0.19, 0.32] & [\ensuremath{-}0.22, 0.35] & 0.520\\
+Positivity & given year & $\hat G$ & 11 & 0.01 [\ensuremath{-}0.28, 0.30] & [\ensuremath{-}0.32, 0.34] & 0.932\\
+Original protocol & raw & $\langle\hat\lambda\rangle$ & 15 & 0.51 [0.33, 0.66] & [0.31, 0.67] & $<$0.001\\
+Original protocol & raw & $\langle I\rangle$ & 15 & 0.49 [0.29, 0.65] & [0.27, 0.67] & $<$0.001\\
+Original protocol & raw & $\hat G$ & 15 & 0.18 [0.00, 0.35] & [\ensuremath{-}0.01, 0.37] & 0.024\\
+Original protocol & given year & $\langle\hat\lambda\rangle$ & 15 & 0.31 [0.14, 0.45] & [0.13, 0.47] & $<$0.001\\
+Original protocol & given year & $\langle I\rangle$ & 15 & 0.18 [\ensuremath{-}0.07, 0.41] & [\ensuremath{-}0.10, 0.44] & 0.031\\
+Original protocol & given year & $\hat G$ & 15 & 0.20 [0.03, 0.36] & [0.01, 0.37] & 0.017\\
+Held-out & raw & $\langle\hat\lambda\rangle$ & 15 & 0.36 [0.09, 0.59] & [0.06, 0.60] & 0.002\\
+Held-out & raw & $\langle I\rangle$ & 15 & 0.62 [0.38, 0.78] & [0.35, 0.80] & $<$0.001\\
+Held-out & raw & $\hat G$ & 15 & \ensuremath{-}0.17 [\ensuremath{-}0.40, 0.08] & [\ensuremath{-}0.42, 0.11] & 0.156\\
+Held-out & given year & $\langle\hat\lambda\rangle$ & 15 & 0.18 [\ensuremath{-}0.11, 0.45] & [\ensuremath{-}0.14, 0.47] & 0.108\\
+Held-out & given year & $\langle I\rangle$ & 15 & 0.23 [\ensuremath{-}0.09, 0.50] & [\ensuremath{-}0.12, 0.52] & 0.050\\
+Held-out & given year & $\hat G$ & 15 & 0.00 [\ensuremath{-}0.31, 0.31] & [\ensuremath{-}0.34, 0.34] & 0.992\\
+All 30 & raw & $\langle\hat\lambda\rangle$ & 30 & 0.35 [0.21, 0.47] & [0.21, 0.48] & $<$0.001\\
+All 30 & raw & $\langle I\rangle$ & 30 & 0.54 [0.34, 0.69] & [0.33, 0.69] & $<$0.001\\
+All 30 & raw & $\hat G$ & 30 & 0.07 [\ensuremath{-}0.08, 0.22] & [\ensuremath{-}0.09, 0.23] & 0.262\\
+All 30 & given year & $\langle\hat\lambda\rangle$ & 30 & 0.15 [0.01, 0.29] & [0.01, 0.30] & 0.022\\
+All 30 & given year & $\langle I\rangle$ & 30 & 0.13 [\ensuremath{-}0.07, 0.32] & [\ensuremath{-}0.08, 0.33] & 0.051\\
+All 30 & given year & $\hat G$ & 30 & 0.23 [0.07, 0.38] & [0.06, 0.38] & $<$0.001\\
+Main, tests & given tests & $\langle\hat\lambda\rangle$ & 11 & 0.12 [\ensuremath{-}0.20, 0.42] & [\ensuremath{-}0.24, 0.46] & 0.269\\
+Main, tests & given tests & $\langle I\rangle$ & 11 & 0.04 [\ensuremath{-}0.37, 0.45] & [\ensuremath{-}0.44, 0.51] & 0.686\\
+Main, tests & given tests & $\hat G$ & 11 & 0.16 [\ensuremath{-}0.23, 0.51] & [\ensuremath{-}0.37, 0.62] & 0.120\\
+Held-out, tests & given tests & $\langle\hat\lambda\rangle$ & 12 & 0.04 [\ensuremath{-}0.34, 0.40] & [\ensuremath{-}0.38, 0.44] & 0.789\\
+Held-out, tests & given tests & $\langle I\rangle$ & 12 & 0.08 [\ensuremath{-}0.30, 0.44] & [\ensuremath{-}0.35, 0.48] & 0.598\\
+Held-out, tests & given tests & $\hat G$ & 12 & 0.02 [\ensuremath{-}0.40, 0.44] & [\ensuremath{-}0.45, 0.48] & 0.866\\
+All, tests & given tests & $\langle\hat\lambda\rangle$ & 23 & 0.07 [\ensuremath{-}0.16, 0.30] & [\ensuremath{-}0.17, 0.31] & 0.406\\
+All, tests & given tests & $\langle I\rangle$ & 23 & 0.08 [\ensuremath{-}0.21, 0.36] & [\ensuremath{-}0.23, 0.38] & 0.344\\
+All, tests & given tests & $\hat G$ & 23 & 0.10 [\ensuremath{-}0.19, 0.37] & [\ensuremath{-}0.24, 0.41] & 0.284\\
+Original protocol, tests & given tests & $\langle\hat\lambda\rangle$ & 11 & 0.27 [\ensuremath{-}0.05, 0.55] & [\ensuremath{-}0.10, 0.58] & 0.013\\
+Original protocol, tests & given tests & $\langle I\rangle$ & 11 & 0.15 [\ensuremath{-}0.34, 0.57] & [\ensuremath{-}0.47, 0.66] & 0.209\\
+Original protocol, tests & given tests & $\hat G$ & 11 & 0.20 [\ensuremath{-}0.06, 0.43] & [\ensuremath{-}0.10, 0.46] & 0.085\\
+\end{longtable}

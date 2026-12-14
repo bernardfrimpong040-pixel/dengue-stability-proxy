@@ -10,12 +10,13 @@ Panels
   a  specimens processed per year in each of the 30 analysed countries, relative to
      that country's first complete reporting year (log axis); thin lines: countries;
      thick line: median across countries reporting in that year;
-  b  pooled correlation with next-season size, main 15 countries, for each predictor,
-     under four readings: positive counts, raw; counts given season year; test
-     positivity, raw; positivity given season year (diamond: pooled estimate;
-     line: 95 % interval).
+  b  pooled correlation with next-season size, main countries, for each predictor,
+     under five readings: positive counts, raw; counts given season year; counts given
+     the number of specimens tested before the season (s7_robustness.py; 12 countries); test
+     positivity, raw; positivity given season year (marker: pooled estimate; line: 95 %
+     interval).
 Data: FluNet VIW_FNT.csv (SPEC_PROCESSED_NB), data/derived/s4_pooled.csv,
-      s4b_trend_partial.csv, s3_flu_usability.csv, s5_holdout_sites.csv.
+      s4b_trend_partial.csv, s7_pooled.csv, s3_flu_usability.csv, s5_holdout_sites.csv.
 Writes: data/derived/f5_testing_volume.csv (country, year, specimens, relative),
         data/derived/f5_fold_change.csv (per country: mean of the first three complete
         years vs 2017-2019 and vs 2023-2025), images/fig5_trends.png
@@ -30,6 +31,7 @@ Run from the project root:  python scripts/f5_trends.py
 import os
 import sys
 import numpy as np
+import flunet_io as fio
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,8 +56,7 @@ if f.duplicated(["COUNTRY_CODE", "ISOYW", "ORIGIN_SOURCE"]).any():
     sys.exit("STOP K1: conflicting FluNet rows remain")
 print("K1/K2 passed: duplicates removed; 30 analysed countries")
 f["date"] = pd.to_datetime(f["ISO_WEEKSTARTDATE"])
-wk = (f.groupby(["COUNTRY_AREA_TERRITORY", "date"])
-        .agg(spec=("SPEC_PROCESSED_NB", lambda s: s.sum(min_count=1))).reset_index().dropna())
+wk = fio.weekly(f).rename(columns={"proc": "spec"})[["COUNTRY_AREA_TERRITORY", "date", "spec"]].dropna()   # validated (flunet_io.py)
 wk = wk[wk.spec > 0]
 wk["year"] = wk.date.dt.isocalendar().year.astype(int)
 yr = (wk.groupby(["COUNTRY_AREA_TERRITORY", "year"]).agg(specimens=("spec", "sum"), weeks=("spec", "size"))
@@ -87,29 +88,34 @@ print(f"testing volume: {n_cty} of 30 countries report specimens in complete yea
       f"({len(FOLD)} countries with data by 2012), {med_fold2:.1f} by 2023-2025 ({n_fold2} of them)")
 
 # ---------------------------------------------------------------- pooled values for panel b
-p4 = pd.read_csv(os.path.join(DER, "s4_pooled.csv"))
-t4 = pd.read_csv(os.path.join(DER, "s4b_trend_partial.csv"))
-VIEWS = [("Counts", "main", "raw"), ("Counts,\ngiven year", "main", "partial"),
-         ("Positivity", "positivity", "raw"), ("Positivity,\ngiven year", "positivity", "partial")]
+# Third review: panel b now shows the 30-country values quoted in the text, original influenza
+# protocol (s7_pooled.csv), and test positivity in all countries (s11_data_sensitivity.csv).
+t7 = pd.read_csv(os.path.join(DER, "s7_pooled.csv"))
+s11 = pd.read_csv(os.path.join(DER, "s11_data_sensitivity.csv"))
+PRED_B = ["lam_mean", "mean_I"]
+VIEWS = [("Raw", "full", "none"), ("Given\nyear", "full", "year"), ("Given\nB", "testing", "B"),
+         ("Given B\nand year", "testing", "B_year"), ("Positivity", "pos", "none"), ("Positivity,\ngiven year", "pos", "year")]
 B = []
-for vi, (lab, an, kind) in enumerate(VIEWS):
-    for p in PRED:
-        if kind == "raw":
-            q = p4[(p4.analysis == an) & (p4.disease == "influenza") & (p4.predictor == p) & (p4.correlation == "pearson")].iloc[0]
-            B.append(dict(view=lab.replace("\n", " "), predictor=p, pooled=q.pooled, lo95=q.lo95, hi95=q.hi95, sites=q.sites))
+for lab, smp, adj in VIEWS:
+    for p in PRED_B:
+        if smp == "pos":
+            q = s11[(s11.analysis == "positivity") & (s11.protocol == "RS") & (s11.predictor == p) & (s11.adjust == adj)].iloc[0]
+            B.append(dict(view=lab.replace("\n", " "), predictor=p, pooled=q.r, lo95=q.lo, hi95=q.hi, sites=q.k, raw=adj == "none"))
         else:
-            q = t4[(t4.analysis == an) & (t4.disease == "influenza") & (t4.predictor == p)].iloc[0]
-            B.append(dict(view=lab.replace("\n", " "), predictor=p, pooled=q.pooled_partial, lo95=q.lo95, hi95=q.hi95, sites=q.sites))
+            q = t7[(t7.protocol == "RS") & (t7.group == "all") & (t7["sample"] == smp) & (t7.adjust == adj)
+                   & (t7.outcome == "size") & (t7.predictor == p)].iloc[0]
+            B.append(dict(view=lab.replace("\n", " "), predictor=p, pooled=q.r, lo95=q.lo, hi95=q.hi, sites=q.k, raw=adj == "none"))
 B = pd.DataFrame(B)
-chk = p4[(p4.analysis == "main") & (p4.disease == "influenza") & (p4.predictor == "lam_mean") & (p4.correlation == "pearson")].pooled.iloc[0]
-if not np.isclose(B.loc[(B.view == "Counts") & (B.predictor == "lam_mean"), "pooled"].iloc[0], chk):
+chk = t7[(t7.protocol == "RS") & (t7.group == "all") & (t7["sample"] == "testing") & (t7.adjust == "B_year")
+         & (t7.outcome == "size") & (t7.predictor == "lam_mean")].r.iloc[0]
+if not np.isclose(B.loc[(B.view == "Given B and year") & (B.predictor == "lam_mean"), "pooled"].iloc[0], chk):
     sys.exit("STOP K3: panel b does not match the pooled results")
-print("K3 passed: panel b values are the pooled rows of s4_pooled / s4b_trend_partial")
+print("K3 passed: panel b values are the pooled rows of s7_pooled / s11_data_sensitivity")
 
 # ---------------------------------------------------------------- figure
 fc.apply_style()
 W, H = fc.W_TWO, 68 * fc.MM
-fig, axs = plt.subplots(1, 2, figsize=(W, H), gridspec_kw=dict(width_ratios=[1, 1.25]))
+fig, axs = plt.subplots(1, 2, figsize=(W, H), gridspec_kw=dict(width_ratios=[1, 1.5]))
 fig.subplots_adjust(left=0.095, right=0.985, top=0.80, bottom=0.2, wspace=0.30)
 
 ax = axs[0]
@@ -134,25 +140,27 @@ ax.set_title("Testing rose over the study period", pad=3)
 
 ax = axs[1]
 ax.axhline(0, color="black", lw=0.6)
-offs = {"lam_mean": -0.22, "mean_I": 0.0, "G_hat": 0.22}
-for vi, (lab, an, kind) in enumerate(VIEWS):
-    for p in PRED:
+offs = {"lam_mean": -0.14, "mean_I": 0.14}
+for vi, (lab, smp, adj) in enumerate(VIEWS):
+    for p in PRED_B:
         b = B[(B.view == lab.replace("\n", " ")) & (B.predictor == p)].iloc[0]
         x = vi + offs[p]
         ax.plot([x, x], [b.lo95, b.hi95], color=fc.COL[p], lw=1.1)
         ax.plot([x], [b.pooled], ls="none", marker=fc.MARK[p], ms=4.6, color=fc.COL[p],
-                mfc=fc.COL[p] if kind == "raw" else "white", mew=1.0, zorder=3)
+                mfc=fc.COL[p] if b.raw else "white", mew=1.0, zorder=3)
 ax.set_xticks(range(len(VIEWS)))
 ax.set_xticklabels([v[0] for v in VIEWS])
 ax.set_xlim(-0.5, len(VIEWS) - 0.5)
-ax.set_ylim(-0.35, 0.8)
+ax.set_ylim(min(-0.35, B.lo95.min() - 0.06), max(0.8, B.hi95.max() + 0.06))   # every interval in view
 ax.set_ylabel("Pooled correlation with\nnext-season size")
 n_pos = int(B[B.view == "Positivity"].sites.iloc[0])
+ax.text(0.99, 0.97, "original influenza protocol, all countries", transform=ax.transAxes, ha="right", va="top",
+        fontsize=fc.SMALL)
 ax.set_title(r"$\langle\hat\lambda\rangle$ and $\langle I\rangle$ lose their skill once testing is accounted for",
              pad=3)
-hk = [plt.Line2D([], [], ls="none", marker=fc.MARK[p], ms=4.6, color=fc.COL[p]) for p in PRED]
-fig.legend(hk, [r"$\langle\hat\lambda\rangle$ (published proxy)", r"$\langle I\rangle$ (mean incidence)",
-                r"$\hat G$ (growth term)"], loc="upper center", ncol=3, bbox_to_anchor=(0.66, 0.995),
+hk = [plt.Line2D([], [], ls="none", marker=fc.MARK[p], ms=4.6, color=fc.COL[p]) for p in PRED_B]
+fig.legend(hk, [r"$\langle\hat\lambda\rangle$ (published proxy)", r"$\langle I\rangle$ (mean incidence)"],
+           loc="upper center", ncol=2, bbox_to_anchor=(0.66, 0.995),
            handletextpad=0.3, columnspacing=1.6)
 fc.panel_letter(axs[0], "a", dx=-0.17)
 fc.panel_letter(axs[1], "b", dx=-0.13)

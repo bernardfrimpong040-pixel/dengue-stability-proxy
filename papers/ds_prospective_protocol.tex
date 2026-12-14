@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,booktabs,xurl}
+\setlength{\emergencystretch}{3em}
+\input{tables/s8_numbers.tex}
+\title{Prospective test of the inter-outbreak multiplier as a forecaster of influenza season size: protocol for registration}
+\author{Bernard Frimpong}
+\date{Written 13 December 2026; to be registered before 21 December 2026, the first frozen onset}
+\begin{document}
+\maketitle
+
+\section*{Purpose}
+To test prospectively whether the inter-outbreak multiplier (the proxy of Rypdal and Sugihara, \emph{Nat.\ Commun.} 2019) improves forecasts of influenza season size beyond a baseline of pre-season testing volume and the known part of the previous season. Secondary aims are to test whether log mean incidence or a simple growth term does. Every element below is fixed before any forecast outcome occurs.
+
+\section*{Data}
+WHO FluNet weekly influenza-positive specimens and specimens processed (export \texttt{VIW\_FNT.csv}, last week 7 December 2026), for the 30 countries of the accompanying paper. Evaluation uses a later FluNet export.
+
+\section*{Predictors and outcome (main protocol of the paper)}
+\begin{itemize}
+\item \textbf{Proxy.} $\langle\hat\lambda\rangle$, the mean of the 12-pair through-origin estimate over 16 window ends, the last 16 weeks before onset. Onset is each country's typical onset week, defined as the half-way rise of its mean seasonal profile.
+\item \textbf{Comparison predictors.} Mean incidence $\langle I\rangle$ and the growth term $\hat G$ over the same 28 weeks.
+\item \textbf{Covariates.} Log specimens processed in those weeks ($B$, using only weeks in which every source reporting positives reports at least as many specimens), and $P$, the log of positives (+0.5) from the previous season's onset to the end of the assessment period, which is known when the forecast is made.
+\item \textbf{Outcome.} Log positives in the 52 weeks from onset.
+\end{itemize}
+
+\section*{Models}
+Least squares on all seasons, of all countries, whose outcome window has ended when the forecast is made, with a separate intercept per country and slopes shared across countries:
+\begin{align*}
+\text{M0:}\quad & \log\text{size}=a_{\rm country}+b_1B+b_2P,\\
+\text{M1}=\text{M0}+\langle\hat\lambda\rangle,\quad & \text{M2}=\text{M0}+\log(\langle I\rangle+0.5),\quad\text{M3}=\text{M0}+\hat G.
+\end{align*}
+
+\section*{Frozen forecasts}
+A forecast for a country's season is frozen only if its assessment period is complete and its onset lies after the last week of the data used, so that no week of the outcome has been observed. Each run of \path{scripts/s9_prospective.py} (mode \texttt{freeze}) writes a new dated file containing only countries not frozen before for that season, never changes an existing file, and appends the file's and the script's SHA-256 to \path{data/derived/s9_frozen_hash_log.csv}. The first run, with data to 7 December 2026, froze \YFrozenN{} country (\YFrozenCountries; onset 21 December 2026) in \texttt{\YFrozenFile}, SHA-256
+\begin{center}\texttt{\YFrozenHash}\end{center}
+The script has SHA-256
+\begin{center}\texttt{\YScriptHash}\end{center}
+The same unchanged script is run again as each country's assessment period ends, over the 2026--27, 2027--28 and 2028--29 seasons, and each new file's hash is registered before the onsets it covers.
+
+\section*{Power}
+Power was estimated by a two-stage bootstrap of the retrospective backtest (countries, then seasons within countries), which reproduces the country-level averaging of the primary statistic. With three seasons per country, the standard error of the primary statistic is \YPowSeThirtyThree{} for 30 countries. A predictor whose partial correlation with log size, given the baseline, is $r$ lowers the mean squared error by about $r^2\,\mathrm{MSE}(\mathrm{M0})$. Against the effect implied by the model value under the original protocol ($r=0.45$, improvement \YPowEffRRS) power is \YPowFifteenSThreeRRS{} with 15 countries and \YPowThirtySThreeRRS{} with 30. Against the main-protocol model value ($r=0.22$, improvement \YPowEffRMain) it is only \YPowFifteenSThreeRMain{} and \YPowThirtySThreeRMain; against 0.04 it is \YPowFifteenSThreeFour{} and \YPowThirtySThreeFour. The test can therefore detect a large effect but not a small one; a result of no detectable improvement will be reported as such, not as evidence of no effect.
+
+\section*{Primary analysis and decision rule}
+Score: the squared error of the forecast log size. For each model the improvement over M0 is $\Delta=\text{SE(model)}-\text{SE(M0)}$, averaged within each country and then across countries, with a 95\,\% interval from 2\,000 bootstrap samples of countries. Primary: M1 (the proxy). Secondary: M2 and M3. The decision is taken after the 2026--27, 2027--28 and 2028--29 seasons, pooled:
+\begin{itemize}
+\item a predictor \textbf{improves forecasts} if the interval lies below 0;
+\item it \textbf{worsens forecasts} if the interval lies above 0;
+\item otherwise there is \textbf{no detectable improvement}.
+\end{itemize}
+All results will be reported, whatever they are. \path{scripts/s9_prospective.py} (mode \texttt{evaluate}) applies this rule and refuses to run while any outcome window is incomplete.
+
+\section*{Retrospective backtest (context, not part of the test)}
+With the same rules, on \YBtN{} seasons in \YBtK{} countries after November 2016, the change in mean squared error was \YBtLam{} [\YBtLamLo, \YBtLamHi] for the proxy, \YBtI{} [\YBtILo, \YBtIHi] for mean incidence and \YBtG{} [\YBtGLo, \YBtGHi] for the growth term.
+
+\section*{Deviations}
+Any deviation from this protocol will be reported with its reason.
+\end{document}

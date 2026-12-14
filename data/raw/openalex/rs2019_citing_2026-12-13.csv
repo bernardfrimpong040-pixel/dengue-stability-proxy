@@ -1,0 +1,42 @@
+openalex_id,doi,year,type,title,screened_from,category,note
+W3003302141,10.1109/iacc48062.2019.8971567,2019,conference-paper,Dengue Disease Spread Prediction Using Twofold Linear Regression,title,cites_only,regression forecasting of dengue
+W3122638632,10.2139/ssrn.3580188,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning
+W7212401954,,2020,article,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning
+W4211230579,10.21203/rs.3.rs-27130/v1,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning
+W3022163878,10.3390/math8060890,2020,article,COVID-19 Pandemic Prediction for Hungary; A Hybrid Machine Learning Approach,title,cites_only,COVID-19 machine learning
+W3035090627,10.1093/icesjms/fsaa087,2020,article,"Closing the gap between causality, prediction, emergence, and applied marine management",title,cites_only,fisheries / nonlinear dynamics
+W4254173386,10.1093/icesjms/fsaa144,2020,article,Science in support of a nonlinear non-equilibrium world: all articles,title,cites_only,journal theme-issue listing
+W3016540417,10.3390/a13100249,2020,article,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning
+W4205143221,10.31237/osf.io/a86jy,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W4205766975,10.31226/osf.io/dh9jt,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W4205886613,10.32942/osf.io/xq8rb,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W4206246915,10.31234/osf.io/5dyfc,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W4212792158,10.31224/osf.io/tn3wz,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W4232402908,10.35542/osf.io/pzhfj,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W4250157996,10.31235/osf.io/37b8f,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W4254151584,10.31219/osf.io/zat7w,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W4243032933,10.31221/osf.io/rw5cv,2020,preprint,COVID-19 Outbreak Prediction with Machine Learning,title,cites_only,COVID-19 machine learning (preprint copy)
+W3112168089,10.1111/ele.13652,2020,article,Susceptible host availability modulates climate effects on dengue dynamics,full_text,applies_proxy,uses the proxy as a susceptibility measure in an empirical dynamic model of dengue
+W3114266307,10.1016/j.scs.2020.102669,2020,article,COVID-19 cases prediction by using hybrid machine learning and beetle antennae search approach,title,cites_only,COVID-19 machine learning
+W3120414040,10.1063/5.0022251,2021,article,Chaos in the peroxidase-oxidase oscillator,title,cites_only,chemical oscillator dynamics
+W3158882006,10.1073/pnas.2007488118,2021,article,Comparing metapopulation dynamics of infectious diseases under different models of human movement,title,cites_only,metapopulation models
+W3161932972,10.1038/s41467-021-22878-7,2021,article,The epidemicity index of recurrent SARS-CoV-2 infections,title,cites_only,stability index for SARS-CoV-2 (different quantity)
+W3192402614,10.17350/hjse19030000222,2021,article,Hybrid Machine Learning Model Coupled with School Closure For Forecasting COVID-19 Cases in the Most Affected Countries,title,cites_only,COVID-19 machine learning
+W3189047435,10.1038/s41558-021-01097-4,2021,article,Observation-based early-warning signals for a collapse of the Atlantic Meridional Overturning Circulation,title,cites_only,climate early-warning signals
+W3195640342,10.1007/s00521-021-06376-x,2021,article,Machine learning-based diffusion model for prediction of coronavirus-19 outbreak,title,cites_only,COVID-19 machine learning
+W3194289859,10.1016/j.mlwa.2021.100136,2021,article,Estimating COVID-19 Rt in Real-time: An Indonesia health policy perspective,title,cites_only,COVID-19 reproduction number
+W3207148767,10.3390/life11111118,2021,article,A Bidirectional Long Short-Term Memory Model Algorithm for Predicting COVID-19 in Gulf Countries,title,cites_only,COVID-19 machine learning
+W4285135202,10.1016/b978-0-323-99878-9.00014-5,2022,book-chapter,Applications of machine learning approaches to combat COVID-19: A survey,title,cites_only,COVID-19 machine learning survey
+W4211161293,10.1007/s11517-022-02525-z,2022,article,Simulation of the COVID-19 patient flow and investigation of the future patient arrival using a time-series prediction model: a real-case study,title,cites_only,COVID-19 hospital flow
+W4220741267,10.3390/s22062313,2022,review,"Wireless Technologies for Social Distancing in the Time of COVID-19: Literature Review, Open Issues, and Limitations",title,cites_only,COVID-19 technology review
+W4220965302,10.1186/s12992-022-00827-3,2022,article,Predicting the number of COVID-19 infections and deaths in USA,title,cites_only,COVID-19 forecasting
+W4291002189,10.1007/s11356-022-22373-6,2022,article,Multi-region machine learning-based novel ensemble approaches for predicting COVID-19 pandemic in Africa,title,cites_only,COVID-19 machine learning
+W4307836622,10.1111/2041-210x.13983,2022,article,Recent developments in empirical dynamic modelling,title,cites_only,review of empirical dynamic modelling
+W4310127908,10.1016/j.scitotenv.2022.160553,2022,article,The size of the susceptible pool differentiates climate effects on seasonal epidemics of bacillary dysentery,abstract,applies_proxy,uses the proxy as a susceptibility measure for bacillary dysentery
+W4324107269,10.1016/j.amc.2023.127924,2023,article,Epidemic thresholds identification of susceptible-infected-recovered model based on the Eigen Microstate,title,cites_only,SIR threshold method (different quantity)
+W4379743985,10.1371/journal.pntd.0011418,2023,article,Dengue transmission dynamics prediction by combining metapopulation networks and Kalman filter algorithm,title,cites_only,dengue forecasting with Kalman filter
+W4394740750,10.1098/rsif.2024.0059,2024,article,A model free method of predicting transient dynamics in anaerobic digestion,title,cites_only,bioreactor dynamics
+W4411667488,10.1111/2041-210x.70066,2025,article,Refuting causal relations for synchronized pathogen dynamics,title,cites_only,causal inference for pathogen dynamics
+W4416389345,10.5194/esd-16-2035-2025,2025,article,Inconclusive early warning signals for Dansgaard-Oeschger events across Greenland ice cores,title,cites_only,palaeoclimate early-warning signals
+W7211881344,10.5287/ora-qrnpnn2gg,2026,dissertation,Forecasting dengue transmission in Thailand by time and space,abstract,cites_only,dengue forecasting thesis; abstract does not mention the proxy
+W7248768963,10.21203/rs.3.rs-11554713/v1,2026,preprint,Untangling causal effects of climate and vector abundance on dengue,abstract,applies_proxy,uses a 'susceptibility index' as a driver of dengue (undefined on the landing page; probably the proxy)

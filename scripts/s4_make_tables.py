@@ -35,7 +35,7 @@ if (S[(S.analysis == "main") & (S.disease == "influenza")].n < 10).any():
 
 NM = {"lam_mean": r"$\langle\hat\lambda\rangle$", "mean_I": r"$\langle I\rangle$", "G_hat": r"$\hat G$"}
 AN = {"main": "Main", "main_without_low_count": "Main, no Germany/Niger",
-      "RS_flu_windows": "R--S influenza windows", "positivity": "Test positivity"}
+      "RS_flu_windows": "Original influenza protocol", "positivity": "Test positivity"}
 L = [r"\begin{tabular}{@{}l l l r r r c@{}}", r"\toprule",
      r"Analysis & Disease & Predictor & Pooled $r$ & 95\,\% interval & Perm.\ $p$ & Generalises\\", r"\midrule"]
 for _, r in Pp.iterrows():

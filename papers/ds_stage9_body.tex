@@ -1,0 +1,69 @@
+% Body of the Stage 9 report: referee-proofing.
+
+\section{What you asked for}
+You asked for an honest verdict on how strong the paper is, and for every weakness a referee could find to be fixed, so that the paper is sent out for review and has a good chance of acceptance. You said ``next, pick the best''. I kept \emph{J R Soc Interface} as the target and took the narrowest headline the data support. The work had two rounds. The first fixed four weaknesses I had found. The second fixed what an independent referee found when reading the result cold.
+
+\section{Round 1: the four weaknesses}
+\begin{enumerate}
+\item \textbf{Over-adjustment for testing.} The earlier adjustment used $T$, the tests in the outcome weeks. A big epidemic causes more testing, so $T$ is partly a consequence of the outcome. Now $B$, the tests \emph{before} the season, is the primary adjustment.
+\item \textbf{Fair test of the original method.} The authors' own influenza protocol is now co-primary, and a dynamic-onset version was added. All are run in all 30 countries.
+\item \textbf{Data source.} The original influenza data also came from the WHO database (via Deyle et al.\ 2016), so ``independently compiled'' was wrong. The wording is corrected, and a forward-in-time test on seasons after November 2016 was added.
+\item \textbf{Literature.} I read O'Regan and Drake (2013) and Brett et al.\ (2018) and checked both DOIs. Neither treats the regression through the origin or derives the effect of reporting noise analytically. Both are now cited and positioned.
+\end{enumerate}
+
+\section{Round 2: the independent referee}
+A separate agent, which had not seen how the paper was made, refereed the full manuscript and supplement. It checked the numbers against the data files and redid the algebra by hand.
+\begin{itemize}
+\item It found the algebra correct.
+\item It found every cross-checked number consistent.
+\item Its recommendation was \emph{major revision, bordering on reject}.
+\end{itemize}
+Its main points, and what was done:
+\begin{center}\small
+\begin{longtable}{@{}p{0.43\textwidth}p{0.52\textwidth}@{}}
+\toprule
+Referee point & Action\\
+\midrule
+\endhead
+M1 Theory overlaps classical work on branching processes with immigration and on measurement error, which was not cited. & Cited Wei \& Winnicki (1990), Staudenmayer \& Buonaccorsi (2005) and O'Dea, Park \& Drake (2018), all checked against Crossref. The novelty claim is now an \emph{application} of known moment calculations to this statistic. \textbf{Read these three in full before submission}; I verified that they exist and what their titles establish, not their contents.\\
+M2 ``Expected value'' is wrong: the theory gives a ratio of expectations, which is the limit of the pooled estimator. & Wording fixed in the abstract, Discussion and Conclusion, with a sentence on the ratio-estimator bias of single windows at low counts.\\
+M3 Fairness of the test; dynamic onsets let outcome windows overlap. & Dynamic onsets are now at least 52 weeks apart, and this protocol is labelled a sensitivity analysis. The comparison with mean incidence is described as a new question, not a refutation.\\
+M4 Missing baseline: the previous season's size. & Added as baseline and covariate (results below). This changed the conclusion.\\
+M5 The falling-count simulation draws the starting level independently of the pool, and its claim was too strong. & Wording softened: the proxy ranks the pool \emph{worse than mean incidence}, not ``not at all''. The design limitation is stated. \textbf{Not fixed}: a coupled full-season simulation.\\
+M6 The forward test changed after the results were seen. & Removed from the abstract and called inconclusive; both versions reported, with permutation $p$-values.\\
+M7 The testing claim was overstated, and the theory's own mechanism through $\rho$ was not used. & Wording now ``cannot be separated from rising testing''. The mechanism is stated. The intervals are said not to exclude moderate effects.\\
+M8 The multiplicity argument was invalid. & Sentence removed. Every analysis is listed with its status in the supplement.\\
+M9 The power ignored heterogeneity. & Recomputed with the observed heterogeneity: \ZHOpowFullTau{} against the motivating effect and \ZHOpowHalfTau{} against half of it.\\
+M10 ``Never better than mean incidence'' is contradicted by the paper's own tables. & Removed. The comparison is now made under every adjustment.\\
+M11 A single-strain model is inadequate for influenza. & Added to the limitations, with the inconsistency of Corollary~1 under negative-binomial reporting. \textbf{Not done}: an analysis by subtype.\\
+M12 The citation screen was mostly coded from titles. & Softened (``appears'', with the count coded from titles).\\
+M13 Placeholders, internal ``Stage'' jargon and ``review stage''. & Jargon removed from both documents. \textbf{Your decisions}: placeholders and the repository name.\\
+\bottomrule
+\end{longtable}
+\end{center}
+Minor points fixed: the eigenvalue sentence, the Figure~5a country count, the subgroup $k$ values, ``three protocols'' in the abstract, the citation of Figure~4 for the dynamic-onset result, and others.
+
+\section{What the data now say}
+\begin{itemize}
+\item \textbf{Raw:} the proxy predicts next-season size under the main protocol (\ZMainAllRawLam) and the original influenza protocol (\ZRSAllRawLam). Mean incidence does as well or better over all seasons (difference \ZCMainAllDiff{} [\ZCMainAllLo, \ZCMainAllHi] and \ZCRSAllDiff{} [\ZCRSAllLo, \ZCRSAllHi]).
+\item \textbf{Persistence (new):} the previous season's size predicts as well as either predictor (\ZMainAllRawPrev, \ZRSAllRawPrev). But given it, the proxy keeps \ZMainAllPvLam{} [\ZMainAllPvLamLo, \ZMainAllPvLamHi] and \ZRSAllPvLam{} [\ZRSAllPvLamLo, \ZRSAllPvLamHi], and beats mean incidence. The proxy is not just persistence.
+\item \textbf{Testing:} given pre-season tests the proxy is \ZMainAllBLam{} and \ZRSAllBLam. Given both tests and previous size it is \ZMainAllBPvLam{} [\ZMainAllBPvLamLo, \ZMainAllBPvLamHi] and \ZRSAllBPvLam{} [\ZRSAllBPvLamLo, \ZRSAllBPvLamHi], from only \ZMainAllBPvLamK{} and \ZRSAllBPvLamK{} countries. This is positive but too uncertain to interpret.
+\item \textbf{Growth term:} given tests and previous size it reaches \ZMainAllBPvG{} in the main protocol. This is post hoc and cannot be checked in the held-out countries; it is a lead for future work, not a result.
+\end{itemize}
+The defensible headline is therefore: \emph{the proxy has real skill and carries information beyond persistence, but in these data that skill cannot be separated from the growth of testing.} This is weaker and less dramatic than any earlier version. It is also the only version that none of the analyses contradicts.
+
+\section{Checks}
+\begin{itemize}
+\item All scripts were rerun from a clean copy, with every output deleted except the PubMed snapshot. All 85 data and table files and all 6 figures were identical to the working copy.
+\item Every algebraic step of the theory checks symbolically.
+\item The manuscript checks Q1--Q11 pass: abstract 199 words; whole manuscript about 7\,860 words against the 8\,000 limit.
+\end{itemize}
+
+\section{My honest verdict now}
+The paper is much more defensible than at Stage~8. Every number traces to a script, and every headline claim is consistent with every table. But three things limit how strong it can be.
+\begin{enumerate}
+\item \textbf{The analysis history is long.} The headline changed several times as analyses were added. Each change is disclosed, but a referee will see many post hoc steps. The cleanest cure is a \emph{prospective} test: write the analysis down now, then apply it to the 2026--27 and 2027--28 influenza seasons when the data arrive.
+\item \textbf{The most informative adjustment has little data.} Testing plus previous-season size uses only 12--15 countries.
+\item \textbf{Two referee points were not fixed:} a coupled full-season simulation, and an analysis by influenza subtype. Each is a substantial piece of work.
+\end{enumerate}
+These are my judgements, not measured probabilities. As it stands I would expect review rather than desk rejection, and a likely outcome of major revision, with rejection still possible. That is better than at Stage~8 but not ``very high probability''. The two unfixed points and a registered prospective test would move it further.

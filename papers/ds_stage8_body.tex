@@ -1,0 +1,159 @@
+% Body of the Stage 8 report: the six gaps, the restructured manuscript, errata, decisions.
+
+\section{What you asked for, and where each part is}
+After Stage~7 you asked whether every part of the paper could be justified and whether all the justification was in the work. I answered that it was not yet, and listed six gaps. You asked for all six to be closed, and for a restructure: the main manuscript must carry most of the proofs, calculations and mathematics itself, not just state results, while the supplement keeps every step in full. This applies to everything in the paper, not only the six gaps. The table below maps each request to what was done.
+
+\begin{center}\small
+\begin{longtable}{@{}p{0.34\textwidth}p{0.6\textwidth}@{}}
+\toprule
+Request & Where it is now\\
+\midrule
+\endhead
+1. Test the testing explanation directly & New analysis \texttt{s6\_testing\_adjustment.py}; manuscript section~4.5 and Table~2; ESM section~S9. Result: \emph{\TTverdict} (section~\ref{sec:g1}).\\
+2. Small-sample pooling robustness & \texttt{s6\_pooling\_robustness.py}: HKSJ intervals and permutation tests for all \PRrows{} pooled values; manuscript section~4.4; ESM Table~S10.\\
+3. Prove the ergodicity step of Theorem~1 & Drift-condition proof: outline in the manuscript (proof of Theorem~1), all four steps in ESM section~S2.\\
+4. State what $\hat G$ does and does not measure & Precision and window placement computed; manuscript section~4.4 and Discussion; ESM section~S10.\\
+5. Document the citation screen & \texttt{s6\_citation\_screen.py} on the coded OpenAlex list; manuscript Introduction; ESM section~S11.\\
+6. Widen the simulation & \texttt{s6\_sim\_robustness.py}, \SGn{} scenarios; manuscript section~4.3; ESM Table~S2 and Figure~S1.\\
+Restructure: derivations in the main text & Section~2 of the manuscript now proves or derives every result (section~\ref{sec:restructure} below); Methods give the equations of every statistic.\\
+Same delivery standards & Every script has built-in checks and was run from a clean copy (section~\ref{sec:checks}); one zip; PDFs; PowerShell commands.\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{The six gaps}
+
+\subsection{Gap 1: adjusting directly for the number of specimens tested}\label{sec:g1}
+\paragraph{Why.} Stage~3b showed that testing rose several-fold and that both predictors lost their skill on test positivity or after removing a trend in season year. That was indirect: neither positivity nor a straight line in time measures testing volume itself.
+
+\paragraph{What was done.} For each season, $B=\log$(specimens processed in the 28 assessment weeks) and $T=\log$(specimens processed in the 52 outcome weeks). Within each country, predictor and outcome were regressed on a constant, $B$ and $T$ (and, in a second analysis, also season year), and the residuals were correlated. With covariate matrix $C$, the residuals are
+\[
+e^x=x-C(C^\top C)^{-1}C^\top x,
+\]
+and the partial correlation is $\sum e^xe^y/\sqrt{\sum(e^x)^2\sum(e^y)^2}$. With $p$ covariates the Fisher variance becomes $1/(n_i-p-3)$. The script computes every partial correlation a second way, from the inverse $P$ of the correlation matrix ($-P_{xy}/\sqrt{P_{xx}P_{yy}}$), and stops if the two differ by more than $10^{-8}$. The reading rule was written into the script header before it was run.
+
+\paragraph{Result.} \TTn{} countries report specimens in enough seasons (\TTnMain{} main, \TTnHold{} held-out; Japan, Sweden and England report none, and Niger, Cameroon and Togo had too few complete seasons).
+\begin{itemize}
+\item Testing moves both sides. The pooled correlation of log season size with log tests in the outcome weeks was \TTSizeT{} [\TTSizeTLo, \TTSizeTHi]; that of log mean incidence with log tests in the assessment weeks was \TTIB{} [\TTIBLo, \TTIBHi].
+\item Raw correlations with season size on the same seasons: proxy \TTRawLam, mean incidence \TTRawI.
+\item Given tests: proxy \TTAdjLam{} [\TTAdjLamLo, \TTAdjLamHi], mean incidence \TTAdjI{} [\TTAdjILo, \TTAdjIHi], growth term \TTAdjG.
+\end{itemize}
+By the rule fixed beforehand the testing explanation is \textbf{\TTverdict}. This makes the paper's main conclusion direct instead of indirect.
+
+\paragraph{The honest nuance.} With the original authors' influenza windows (30-pair windows, 5 window ends, lead 1), the proxy kept \TTAdjLamRS{} given tests, with interval \TTAdjLamRSLoExact{} to \TTAdjLamRSHi{} and permutation $p=\PRTestRSLamPerm$. It kept \TrRSLam{} given year alone. Only given tests \emph{and} year did it fall to \TTAdjYLamRS. The reason is that testing volume follows season year closely within these countries (median within-country correlation \TTyrB{} and \TTyrT), so each adjustment alone removes much but not all of the shared trend. The paper says this plainly, in Results and Discussion, and does not claim that the proxy has no residual signal under those windows.
+
+One secondary value was nominally significant: $\hat G$ given tests and year in the held-out countries, \TTAdjYGHold{} [\TTAdjYGHoldLo, \TTAdjYGHoldHi] from \TTAdjYGHoldK{} countries. It is one of 48 values in Table~2, was not specified in advance, and the pre-specified test in the same countries gave \HOG. The paper reports it as a chance finding.
+
+\subsection{Gap 2: small-sample pooling}
+\paragraph{Why.} DerSimonian--Laird intervals can be too narrow with 12--15 countries.
+
+\paragraph{What was done.} Every pooled value was recomputed with the Hartung--Knapp--Sidik--Jonkman interval,
+\[
+q=\frac{\sum_iw_i^*(z_i-\bar z)^2}{k-1},\qquad \bar z\pm t_{k-1,0.975}\sqrt{\frac{\max(1,q)}{\sum_iw_i^*}},
+\]
+and with a permutation test: outcomes shuffled within each country 5\,000 times, two-sided $p=(1+\#\{|\bar z_{\rm perm}|\ge|\bar z_{\rm obs}|\})/5001$.
+
+\paragraph{Result.} Of \PRrows{} pooled values, \PRchanged{} changed whether its interval excluded zero: the growth term with the original influenza windows, from [0.00, 0.35] to [$-0.01$, 0.37], a row on which no conclusion rests. \PRgenChanged{} ``generalises'' readings changed. For example: the main-set proxy's interval became \PRMainLamHkLo--\PRMainLamHkHi{} ($p_{\rm perm}$ \PRMainLamPerm); the held-out confirmatory test became \PRHoldGHkLo--\PRHoldGHkHi{} ($p_{\rm perm}$ \PRHoldGPerm). The conclusions do not depend on the pooling method.
+
+\subsection{Gap 3: the ergodicity step in Theorem 1}
+\paragraph{Why.} The Stage~7 proof said that the chain ``is ergodic'' without showing it.
+
+\paragraph{What was done.} The proof now has four steps (ESM section~S2; outline in the manuscript).
+\begin{enumerate}
+\item \emph{Irreducible and aperiodic.} $P(x\to0)=\mathrm{e}^{-(mx+\iota)}>0$ from any state, and from 0 every state has probability $\mathrm{e}^{-\iota}\iota^j/j!>0$ because $\iota>0$.
+\item \emph{Drift.} With $V(x)=1+x$,
+\[
+\tfrac{1+m}{2}(1+x)-\mathbb{E}[V(x_{t+1})\mid x]=\tfrac{1-m}{2}\Bigl(x-1-\tfrac{2\iota}{1-m}\Bigr)\ge0\quad\text{for }x\ge1+\tfrac{2\iota}{1-m},
+\]
+so the chain contracts by the factor $(1+m)/2<1$ outside a finite set. This is the geometric drift condition of Meyn and Tweedie, giving positive Harris recurrence and geometric ergodicity. The same with $V(x)=1+x^2$ gives finite second moments.
+\item \emph{Pair chain.} $(x_t,y_t,x_{t+1},y_{t+1})$ is driven by $x_t$ and inherits these properties.
+\item \emph{Law of large numbers} for Harris chains gives the limits of $\frac1n\sum y_ty_{t+1}$ and $\frac1n\sum y_t^2$.
+\end{enumerate}
+The theorem now states $\iota>0$ explicitly; with $\iota=0$ the state 0 absorbs and the theorem is false. The reference (Meyn and Tweedie, 2nd edition, 2009) was checked against Crossref.
+
+\subsection{Gap 4: what the growth term measures}
+\paragraph{Why.} In Stage~4 I suggested that $\hat G$ failed because it is noisy. That was a guess, and it was wrong.
+
+\paragraph{What was done.} Under Poisson counts, $\mathrm{Var}(\log y)\approx1/\mu$ (delta method), and the slope of a regression on 28 equally spaced weeks has standard error
+\[
+\sqrt{\frac{12}{n(n^2-1)}}\cdot\frac{1}{\sqrt\mu}=\frac{0.0234}{\sqrt\mu}.
+\]
+At the median weekly counts (\MainMedCount{} main, \HOmedCount{} held-out) this is \GseMain{} and \GseHold{} per week. The between-season standard deviation of $\hat G$ is \GsdMain{} (main) and \GsdHold{} (held-out): ten or more times larger. Noise is not the reason.
+
+\paragraph{The real reason.} $\hat G$ was negative in \FallMain\,\% of main seasons (median \GmedMain{} per week), \FallHold\,\% of held-out seasons and \FallRS\,\% with the original windows. The assessment weeks lie mostly on the \emph{decline} after the previous season. There, by the new Corollary~2, $G_t=m_t-1+\iota/\mu_t$ is set by how fast the previous season dies out, not by the growth before the next onset that Proposition~4 links to the susceptible pool. So the pre-specified $\hat G$ measured the wrong part of the inter-season period. The test speaks against $\hat G$ as defined, not against the theory. In simulation, where the blocks are trough-and-rise, $\hat G$ ranks the susceptible pool with mean correlation \SGgLow, \SGgMid{} and \SGgHigh{} at about 5, 30 and 250 cases per week.
+
+\subsection{Gap 5: the citation screen}
+OpenAlex lists \CSn{} works citing Rypdal and Sugihara (record count 42). Each was coded from its title (\CStitle), abstract or full text into three categories. \CSapply{} use the proxy as a susceptibility measure (Nova et al.\ 2021, full text; Ni et al.\ 2023, abstract; a 2026 preprint, abstract), and \CStest{} test, extend or critique it. The coded list is \texttt{data/raw/openalex/rs2019\_citing\_2026-12-13.csv}, and the script recounts it. The Introduction now states these counts and points to ESM section~S11.
+
+\subsection{Gap 6: the simulation beyond the pilot settings}
+\SGn{} scenarios: seasonal amplitude $\{0.15, 0.30, 0.40\}\times$ reporting fraction $\{0.2, 0.5, 1\}\times$ count level $\{5, 30, 250\}\times$ import variability $c\in\{0, 0.5, 1\}$, each with 300 sites of 20 seasons.
+\begin{itemize}
+\item With varying imports, the proxy beat mean incidence in \SGvarWins{} of \SGvarN, and in all \SGvarHiN{} at about 30 or 250 cases per week (advantage \SGvarHiMin--\SGvarHiMax).
+\item At about 5 cases per week neither works (advantage \SGlowMin{} to \SGlowMax; proxy mean correlation \SGlamLow).
+\item With steady imports, mean incidence won in all \SGsteadyN.
+\end{itemize}
+The pilot's conclusion holds across amplitudes and reporting fractions, but only when counts are not very low. The paper now also states a limitation that I had not stated before: the simulated blocks are trough-and-rise, whereas the data's windows are mostly on the decline.
+
+\subsection{A new result found along the way: Corollary 2}
+While checking Theorem~2 on falling blocks, I found that it can be rewritten exactly in a form that says what the estimator measures. From $\mu_{t+1}=m_t\mu_t+\iota$,
+\[
+1+G_t=\frac{\mu_{t+1}}{\mu_t}=m_t+\frac{\iota}{\mu_t},
+\]
+so the numerator of Theorem~2 is $1+G_t+m_tQ_t=m_t(1+Q_t)+\iota/\mu_t$, and
+\[
+\lambda_t=A_t\,m_t+I_t,\qquad A_t=\frac{1+Q_t}{1+Q_t+1/(\rho\mu_t)}<1,\qquad I_t=\frac{\iota/\mu_t}{1+Q_t+1/(\rho\mu_t)}.
+\]
+In words, the estimator is the true weekly multiplier, scaled down by reporting noise, plus an import term. On simulated falling blocks the formula matched simulation to within \DecErr. In weeks with at least 300 expected reports, $\lambda_t$ was within \DecHiMax{} of $m_t$ and imports contributed at most \DecHiImp\,\%. Near the import level (at most 45 reports), $\lambda_t$ exceeded $m_t$ by \DecLoMin--\DecLoMax{} and imports contributed \DecLoImpMin--\DecLoImpMax\,\%. This is now Corollary~2 in both documents and anchors the abstract and Discussion.
+
+\section{The restructured manuscript}\label{sec:restructure}
+Section~2 (Theory) now states each result and shows its derivation in the main text:
+\begin{itemize}
+\item the SIR linearisation that turns the susceptible pool into a weekly multiplier;
+\item the least-squares derivation of $\hat\lambda$ and the identity $\hat\lambda\approx(\hat r_1\hat\kappa+1)/(\hat\kappa+1)$;
+\item the three stationary moments (tower rule, law of total variance, lag-one covariance);
+\item Theorem~1 with the four-step drift proof in outline;
+\item Proposition~1 with its proof; the closed form with its derivation; Proposition~2 with its derivative calculations; Corollary~1 with its proof;
+\item the exact recursions, the expected product and Theorem~2 with the derivation of its per-week form;
+\item Corollary~2 with proof and interpretation;
+\item Propositions~3 and~4 with proofs.
+\end{itemize}
+Section~3 (Methods) gives the reason for each choice (onset rule, windows, 52-week outcome, exclusions, the three usability rules) and the equation of every statistic: Fisher $z$, DerSimonian--Laird, HKSJ, the permutation test, partial correlation given year and given several covariates, and the power formula. The supplement keeps every step in full, adds the complete drift proof, the decline check, the simulation grid, the pooling and testing sections, the $\hat G$ precision section and the citation screen. A new script, \texttt{m\_check\_algebra.py}, checks every algebraic step with SymPy (24 steps, all reduce to zero). The checker \texttt{m\_check\_manuscript.py} now also confirms that each theorem, proposition and corollary carries the same number in the manuscript and the supplement (Q10).
+
+Length: the main text grew from about 3\,900 to about 6\,200 words; the abstract is 196 words. The manuscript is 19 pages and the supplement 17. \textbf{Word limit.} A copy of the journal's instructions (2022) gives 2\,500--8\,000 words for research articles, counting the cover page, references and acknowledgements, and says the count is strictly enforced. I could not open the journal's own page to confirm the current figure, so please check it before submission. The whole manuscript now has about 7\,700 words by the checker's count, which includes every table cell, so it fits, with little room. A new check (Q11) stops if it passes 8\,000. If the limit turns out to be lower, the proofs of Propositions~1--4 can move to the supplement (they are already there in full) without changing anything else.
+
+\section{Errata: statements in earlier reports that were wrong}
+\begin{enumerate}
+\item \textbf{``Rising arm.''} Stages~3a, 3b and~5 (and the Stage~6--7 manuscript and cover letter) said that the assessment windows lie on the rising arm of the season. In the data they mostly lie on the decline (\FallMain\,\% of main seasons have $\hat G<0$). The statement is true only of the simulated blocks. Corrected in the manuscript and cover letter; a dated correction note was added to the Stage~3a, 3b and 5 report bodies (their original text is kept, so the record shows what was said and when).
+\item \textbf{``$\hat G$ failed because it is noisy.''} My Stage~4 speculation. The computed standard error (\GseMain--\GseHold) is ten times smaller than the between-season spread. Corrected; the reason is where the windows lie (Gap~4).
+\item \textbf{``All rules for the data analyses were fixed in advance''} (Stage~7 cover letter). True of the main and confirmatory analyses, not of the trend and review-stage analyses. The cover letter now says which were fixed and that later ones are labelled.
+\item \textbf{The simulation table's ranges} first printed ``0.30$-$0.37'' with a minus sign in place of a dash; fixed, with a check (G4) that stops the script if it recurs.
+\end{enumerate}
+None of these changes a number in the paper's main results.
+
+\section{Checks run}\label{sec:checks}
+\begin{itemize}
+\item Each new script stops with a clear error if one of its checks fails (C1--C3, T1--T4, R1--R4, V1--V4, D1--D4, G1--G5, K1--K3, A1--A14). All pass.
+\item \texttt{m\_check\_manuscript.py}: Q1--Q11 pass. Its remaining warnings are the placeholders listed in section~\ref{sec:needed}.
+\item Fresh-copy test: every output was deleted except the PubMed snapshot (which cannot be regenerated), all scripts were run in the order of the README, and the outputs were compared with those delivered. All 31 scripts ran without error (about 2.5 minutes), and all 74 data and table files, and all 6 figures, were identical to those delivered. The manuscript, supplement and cover letter then built in the fresh copy with no errors or undefined references, and \texttt{m\_check\_manuscript.py} passed there too.
+\item I read both PDFs page by page as a referee would. Checked: every number cross-referenced to its macro; figure and table references; overfull lines (none); the theorem numbering.
+\end{itemize}
+
+\section{Decisions I took while you were away}
+\begin{itemize}
+\item The testing analysis uses the main protocol for the verdict, and reports the original-window result separately rather than letting it decide.
+\item The held-out $\hat G$ value of \TTAdjYGHold{} is reported as a chance finding, not as support for $\hat G$.
+\item Corollary~2 was added to the paper as a numbered result, because it makes the abstract's central sentence a theorem rather than a description.
+\item The proofs stay in the main text even though this adds about 2\,300 words, as you asked; the fallback is noted above.
+\item Earlier report bodies were annotated, not rewritten, so the history stays honest.
+\end{itemize}
+
+\section{Still needed from you}\label{sec:needed}
+These are unchanged from Stage~7; the placeholders stay until you decide.
+\begin{enumerate}
+\item Authors: sole author, or with Rashid Musah and Phyllis French (and the CRediT statement to match).
+\item The declaration of AI use (a draft placeholder is in the manuscript; edit it to match what you did).
+\item Licences: MIT for code and CC~BY-SA for the derived OpenDengue data are my suggestion.
+\item Making the repository public and archiving it on Zenodo for a DOI. Before it goes public, run \texttt{git log --all --oneline -- data/raw/flunet data/raw/noaa\_dengue\_challenge}; it must print nothing.
+\item The full text of Ni et al.\ 2023, which I have read as abstract only.
+\item The journal: J R Soc Interface is the default.
+\end{enumerate}
