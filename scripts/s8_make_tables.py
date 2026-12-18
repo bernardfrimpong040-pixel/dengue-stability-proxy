@@ -186,7 +186,7 @@ def drow(proto, pred, adj):
 L = [r"\begin{tabular}{@{}l l l l l l l@{}}", r"\toprule",
      r" & \multicolumn{3}{c}{Raw} & \multicolumn{3}{c}{Given pre-season tests $B$ and year}\\",
      r"\cmidrule(lr){2-4}\cmidrule(l){5-7}",
-     r"Predictor & Coupled & Null & Data & Coupled & Null & Data\\", r"\midrule"]
+     r"Predictor & Coupled & Uncoupled & Data & Coupled & Uncoupled & Data\\", r"\midrule"]
 for proto, title in [("main", "Main protocol"), ("RS", "Original influenza protocol")]:
     L.append(r"\multicolumn{7}{@{}l}{\emph{" + title + r"}}\\")
     for pred in ["lam_mean", "mean_I", "G_hat", "log_prev"]:
@@ -203,18 +203,35 @@ if f2(x0.r) not in "\n".join(L):
 # ---------------------------------------------------------------- ESM tables
 SCN = ["base", "steady", "lowcount", "testing", "strain", "endotest", "endotest_strong", "nocoupling",
        "nocoupling_endotest", "nocoupling_endotest_strong"]
-SCL = ["Base", "Steady", "Low", "Test.", "Strain", "Endo.", "Endo.+", "Null", "N+e.", "N+e.+"]
+SCL = ["Base", "Steady imp.", "Low count", "Rising rep.", "Strain", "Endog. test", "Strong test", "Uncoupled", "Uncoupl.+e.", "Uncoupl.+s."]
 L = [r"\begin{longtable}{@{}l l " + "r " * len(SCN) + r"@{}}",
-     r"\caption{Coupled and null simulations: mean over 200 sites of the per-site correlation (5th and 95th percentiles in \texttt{data/derived/s8\_sim\_fullseason.csv}). ``size$\mid$X'': correlation with next-season size given X; $S$: true susceptible fraction at onset. Scenarios as in the text; Endo.: endogenous, rising testing; Endo.+: testing 25 times more responsive to influenza; Null: pool redrawn each year independently of the previous epidemic; N+e.: Null with endogenous testing; I\_B: correlation of log mean incidence with $B$.}\label{tab:s-fullseason}\\",
+     r"\caption{Coupled and uncoupled simulations: mean over 200 sites of the per-site correlation (5th and 95th percentiles in \texttt{data/derived/s8\_sim\_fullseason.csv}). Rows: a predictor with the true susceptible fraction at onset $S$, or with next-season size raw or given the stated covariates; $\rho$: the true reporting fraction (model only). Columns: Base: reporting fraction 0.03, imports varying between years (coefficient of variation 0.5); Steady imp.: imports constant between years; Low count: reporting fraction 0.01; Rising rep.: reporting rising four-fold, no specimen data; Strain: transmission varies between years; Endog.\ test: reporting and specimens rising four-fold, specimens responding to incidence; Strong test: specimens responding 25 times more strongly; Uncoupled: pool drawn afresh each year; Uncoupl.+e.: with endogenous testing; Uncoupl.+s.: with the strong response. The bottom row gives the correlation of log mean incidence with $B$. Reports per simulated infection: 0.03 in the base scenario.}\label{tab:s-fullseason}\\",
      r"\toprule", "Quantity & Protocol & " + " & ".join(SCL) + r"\\", r"\midrule", r"\endfirsthead",
      r"\toprule", "Quantity & Protocol & " + " & ".join(SCL) + r"\\", r"\midrule", r"\endhead", r"\bottomrule", r"\endfoot"]
-for q in sorted(R.quantity.unique()):
+QPN = {"lam": r"$\langle\hat\lambda\rangle$", "I": r"$\langle I\rangle$", "G": r"$\hat G$", "prev": "Previous size",
+       "size": "Season size"}
+QAD = {"none": "raw", "year": "given year", "B": "given $B$", "B_year": "given $B$, year", "rho": r"given $\rho$"}
+
+
+def qlabel(q):
+    """Readable row label for a simulation quantity such as 'lam_size|B_year' (fourth review)."""
+    if q == "I_B":
+        return r"$\log\langle I\rangle$ with $B$"
+    left, adj = (q.split("|") + ["none"])[:2]
+    pred, target = left.split("_")
+    if target == "S":
+        return f"{QPN[pred]} with $S$"
+    return f"{QPN[pred]} with size, {QAD[adj]}"
+
+
+QORDER = sorted([q for q in R.quantity.unique() if q != "I_B"], key=lambda q: (q.split("_")[0] != "size", q)) + ["I_B"]
+for q in QORDER:
     for proto in ["main", "RS"]:
         cells = []
         for sc_ in SCN:
             x = R[(R.scenario == sc_) & (R.protocol == proto) & (R.quantity == q)]
             cells.append(f2(x["mean"].iloc[0]) if len(x) else "--")
-        L.append(q.replace("_", r"\_").replace("|", r"$\mid$") + f" & {'Main' if proto == 'main' else 'Original'} & " + " & ".join(cells) + r"\\")
+        L.append(qlabel(q) + f" & {'Main' if proto == 'main' else 'Original'} & " + " & ".join(cells) + r"\\")
 L.append(r"\end{longtable}")
 open(os.path.join(TAB, "s8_fullseason_table.tex"), "w").write("\n".join(L) + "\n")
 
@@ -274,7 +291,7 @@ mac11 = {}
 for _, x in MS.iterrows():
     b = f"YMs{SCN11[x.scenario]}{PR_[x.protocol]}{PD11[x.predictor]}{AD11[x.adjust]}"
     mac11[b], mac11[b + "Lo"], mac11[b + "Hi"] = f2(x.sim_mean), f2(x.sim_lo), f2(x.sim_hi)
-    mac11[b + "P"] = "$<$0.005" if x.p_low < 0.005 else f"{x.p_low:.2f}"
+    mac11[b + "P"] = "$<$0.005" if x.p_low < 0.005 else f"{x.p_low:.3f}"
     mac11[f"YMsData{PR_[x.protocol]}{PD11[x.predictor]}{AD11[x.adjust]}"] = f2(x.data)
 for _, x in MC.iterrows():
     b = f"YMsCal{PR_[x.protocol]}"
@@ -297,35 +314,34 @@ mac.update(mac11)
 def cellm(sc, proto, pred, adj, ci):
     x = MS[(MS.scenario == sc) & (MS.protocol == proto) & (MS.predictor == pred) & (MS.adjust == adj)].iloc[0]
     return f"{f2(x.sim_mean)} [{f2(x.sim_lo)}, {f2(x.sim_hi)}]" if ci else f2(x.sim_mean)
-L = [r"\begin{tabular}{@{}l l r r r r r r r r@{}}", r"\toprule",
-     r" & & \multicolumn{4}{c}{Raw} & \multicolumn{4}{c}{Given pre-season tests $B$ and year}\\",
-     r"\cmidrule(lr){3-6}\cmidrule(l){7-10}",
-     r"Protocol & Predictor & Data & Coupled & Uncoupled & Artefact & Data & Coupled & Uncoupled & Artefact\\", r"\midrule"]
-for proto in ["RS", "main"]:
-    for pred in ["lam_mean", "mean_I"]:
-        d0 = MS[(MS.scenario == "coupled") & (MS.protocol == proto) & (MS.predictor == pred)]
-        dr, dby = f2(d0[d0.adjust == "none"].data.iloc[0]), f2(d0[d0.adjust == "B_year"].data.iloc[0])
-        L.append(f"{'Original' if proto == 'RS' else 'Main'} & {LBL[pred]} & {dr} & " +
-                 " & ".join(cellm(sc, proto, pred, "none", False) for sc in SCN11) + f" & {dby} & " +
-                 " & ".join(cellm(sc, proto, pred, "B_year", False) for sc in SCN11) + r"\\")
-        L.append(r" & \quad 95\,\% range & & " + " & ".join(
-            f"[{f2(MS[(MS.scenario == sc) & (MS.protocol == proto) & (MS.predictor == pred) & (MS.adjust == 'none')].sim_lo.iloc[0])}, "
-            f"{f2(MS[(MS.scenario == sc) & (MS.protocol == proto) & (MS.predictor == pred) & (MS.adjust == 'none')].sim_hi.iloc[0])}]" for sc in SCN11)
-            + " & & " + " & ".join(
-            f"[{f2(MS[(MS.scenario == sc) & (MS.protocol == proto) & (MS.predictor == pred) & (MS.adjust == 'B_year')].sim_lo.iloc[0])}, "
-            f"{f2(MS[(MS.scenario == sc) & (MS.protocol == proto) & (MS.predictor == pred) & (MS.adjust == 'B_year')].sim_hi.iloc[0])}]" for sc in SCN11) + r"\\")
-L += [r"\bottomrule", r"\end{tabular}"]
-open(os.path.join(TAB, "s11_matched_table.tex"), "w").write("\n".join(L) + "\n")
-Lp = [l for l in L if "Mean incidence" not in l]          # main text: proxy rows only
-out_p, skip = [], False
-for l in L:
-    if "Mean incidence" in l:
-        skip = True
-        continue
-    if skip and "95" in l:
-        skip = False
-        continue
-    out_p.append(l)
-open(os.path.join(TAB, "s11_matched_table_proxy.tex"), "w").write("\n".join(out_p) + "\n")
+# fourth review: rows by adjustment (raw, given B = the primary test H3, given B and year),
+# columns data / coupled / uncoupled / artefact with the 2.5th-97.5th percentiles of the replicates
+ADJ_ROWS = [("none", "Raw"), ("B", "Given $B$"), ("B_year", "Given $B$ and year")]
+
+
+def matched_table(preds):
+    L = [r"\begin{tabular}{@{}l l l l l l l@{}}", r"\toprule",
+         r"Protocol & Predictor & Analysis & Data & Coupled & Uncoupled & Artefact\\", r"\midrule"]
+    for proto in ["RS", "main"]:
+        for pred in preds:
+            d0 = MS[(MS.scenario == "coupled") & (MS.protocol == proto) & (MS.predictor == pred)]
+            for i, (adj, an) in enumerate(ADJ_ROWS):
+                lead = f"{'Original' if proto == 'RS' else 'Main'} & {LBL[pred]}" if i == 0 else " & "
+                cells = []
+                for sc in SCN11:
+                    c_ = cellm(sc, proto, pred, adj, True)
+                    if adj != "none" and sc != "artefact":          # one-sided p for the adjusted rows (fourth review)
+                        pl = MS[(MS.scenario == sc) & (MS.protocol == proto) & (MS.predictor == pred) & (MS.adjust == adj)].p_low.iloc[0]
+                        c_ += "; " + ("$<$0.005" if pl < 0.005 else f"{pl:.3f}")
+                    cells.append(c_)
+                L.append(f"{lead} & {an} & {f2(d0[d0.adjust == adj].data.iloc[0])} & " + " & ".join(cells) + r"\\")
+            L.append(r"\addlinespace")
+    L[-1] = r"\bottomrule"
+    L.append(r"\end{tabular}")
+    return L
+
+
+open(os.path.join(TAB, "s11_matched_table.tex"), "w").write("\n".join(matched_table(["lam_mean", "mean_I"])) + "\n")
+open(os.path.join(TAB, "s11_matched_table_proxy.tex"), "w").write("\n".join(matched_table(["lam_mean"])) + "\n")
 print(f"{len(mac)} macros written")
 print("ALL CHECKS PASSED")

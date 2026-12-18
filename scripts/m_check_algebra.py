@@ -29,7 +29,8 @@ Checks (each must simplify to exactly zero, or be identically true)
       mu' = iota c', V' = iota d' when mu = iota c, V = iota d;
   A12 Proposition 4: mu*_{t+1}(1 + e_{t+1}) = m_t mu*_t (1 + e_t) + iota gives
       1 + e_{t+1} = (1 - m_{t+1})/(1 - m_t) (1 + m_t e_t);
-  A13 identity (2.3): (g1 + ybar^2)/(g0 + ybar^2) = (r1 kappa + 1)/(kappa + 1);
+  A13 identity (2.3), exact form (fourth review): (g1 + ybar^2 (1 + ghat))/(g0 + ybar^2)
+      = (1 + ghat + r1 kappa)/(1 + kappa); the sums themselves are checked in s12_checks.py (A1);
   A14 negative-binomial remark: Var(y) = rho^2 s^2 (1 + 1/k) + mu_y + mu_y^2/k.
 Run from the project root:  python scripts/m_check_algebra.py
 """
@@ -109,8 +110,8 @@ mus_t = io / (1 - m); mus_t1 = io / (1 - m1)
 lhs_e = (m * mus_t * (1 + e) + io) / mus_t1          # = 1 + e_{t+1}
 zero(lhs_e - (1 - m1) / (1 - m) * (1 + m * e), "A12")
 
-g0, g1, yb = sp.symbols("g0 g1 ybar", positive=True)
-zero((g1 + yb ** 2) / (g0 + yb ** 2) - ((g1 / g0) * (g0 / yb ** 2) + 1) / (g0 / yb ** 2 + 1), "A13")
+g0, g1, yb, gh = sp.symbols("g0 g1 ybar ghat", positive=True)
+zero((g1 + yb ** 2 * (1 + gh)) / (g0 + yb ** 2) - (1 + gh + (g1 / g0) * (g0 / yb ** 2)) / (1 + g0 / yb ** 2), "A13")
 
 nu = sp.symbols("nu")
 # E[Var(y|x)] + Var(E[y|x]) with Var(y|x) = nu + nu^2/k, nu = rho x + b, E nu = mu_y, Var nu = rho^2 s^2

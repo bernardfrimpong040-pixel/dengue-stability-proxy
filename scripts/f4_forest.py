@@ -44,10 +44,10 @@ rd = lambda f: pd.read_csv(os.path.join(DER, f))
 
 
 def short(n):
-    return (n.replace("United Kingdom, ", "UK, ").replace("Democratic Republic of the Congo", "DR Congo")
+    return (n.replace("United Kingdom, ", "").replace("Democratic Republic of the Congo", "DR Congo")
              .replace("Lao People's Democratic Republic", "Laos").replace("Iran (Islamic Republic of)", "Iran")
              .replace("Netherlands (Kingdom of the)", "Netherlands").replace("United States of America", "USA")
-             .replace("Russian Federation", "Russia").replace("Republic of Korea", "South Korea"))
+             .replace("Russian Federation", "Russia").replace("Republic of Korea", "Rep. of Korea"))
 
 
 # ---------------------------------------------------------------- per-country values

@@ -161,12 +161,17 @@ open(os.path.join(TAB, "s7_main_table.tex"), "w").write("\n".join(L) + "\n")
 
 # ---------------------------------------------------------------- ESM: by group
 L = [r"\begin{longtable}{@{}l l l l l l l@{}}",
-     r"\caption{Every pooled correlation of the post hoc analyses with next-season size, by protocol, country group and adjustment (DerSimonian--Laird $r$ [95\,\% interval]; $k$ countries; $p_{\rm shift}$: circular-shift permutation $p$). Raw: all seasons; Yr: given season year; TRaw: raw on seasons with specimen data; B: given pre-season tests; BY: given $B$ and year; BT: given $B$ and outcome tests (the Stage~8 adjustment). File \texttt{data/derived/s7\_pooled.csv}.}\label{tab:s-groups}\\",
+     r"\caption{Every pooled correlation of the post hoc analyses with next-season size, by protocol, country group and adjustment (DerSimonian--Laird $r$ [95\,\% interval]; $k$ countries; $p_{\rm shift}$: circular-shift permutation $p$). All seasons: every season; specimen sample: seasons with valid specimen counts (the testing sample); $B$: log specimens tested in the assessment period; $T$: in the outcome period; previous size: log size of the previous season (consecutive seasons only). File \texttt{data/derived/s7\_pooled.csv}.}\label{tab:s-groups}\\",
      r"\toprule", r"Protocol & Group & Analysis & Predictor & $k$ & $r$ [95\,\% interval] & $p_{\rm shift}$\\",
      r"\midrule", r"\endfirsthead", r"\toprule",
      r"Protocol & Group & Analysis & Predictor & $k$ & $r$ [95\,\% interval] & $p_{\rm shift}$\\",
      r"\midrule", r"\endhead", r"\bottomrule", r"\endfoot"]
 GN = {"main": "Main 15", "holdout": "Held-out 15", "all": "All 30"}
+# readable labels for the table (fourth review: no internal codes); ADJ keeps the macro codes
+ADJ_SHOW = {("full", "none"): "Raw, all seasons", ("full", "year"): "Given year", ("testing", "none"): "Raw, specimen sample",
+            ("testing", "B"): "Given $B$", ("testing", "B_year"): "Given $B$, year", ("testing", "B_T"): "Given $B$, $T$",
+            ("full", "prev"): "Given previous size", ("testing", "prev"): "Given previous size, specimen sample",
+            ("testing", "B_prev"): "Given $B$, previous size"}
 PN = {"main": "Main", "RS": "Original", "dyn": "Dynamic"}
 for proto in PROTO:
     for grp in ["main", "holdout", "all"]:
@@ -175,7 +180,7 @@ for proto in PROTO:
                 x = row(proto, grp, sample, adj, pred)
                 if x is None:
                     continue
-                L.append(f"{PN[proto]} & {GN[grp]} & {A} & {LBL[pred]} & {int(x.k)} & {cell(x.r, x.lo, x.hi)} & {fp(x.p_shift)}\\\\")
+                L.append(f"{PN[proto]} & {GN[grp]} & {ADJ_SHOW[(sample, adj)]} & {LBL[pred]} & {int(x.k)} & {cell(x.r, x.lo, x.hi)} & {fp(x.p_shift)}\\\\")
         L.append(r"\addlinespace")
 L.append(r"\end{longtable}")
 open(os.path.join(TAB, "s7_groups_table.tex"), "w").write("\n".join(L) + "\n")

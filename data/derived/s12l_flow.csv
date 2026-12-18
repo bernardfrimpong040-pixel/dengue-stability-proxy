@@ -1,0 +1,10 @@
+stage,countries_original,countries_main,seasons_original,seasons_main
+Countries and territories in the FluNet export,192,192,,
+With at least five years of reports (examined),155,155,,
+Meeting the seasonality and count rules,60,60,,
+Excluded: fewer than 7 complete seasons,30,30,,
+Main set ($\ge$10 complete seasons) + held-out set (7--9),15 + 15,15 + 15,,
+Seasons lost: an assessment window without positives,,,4,20
+Analysed: complete seasons with a defined proxy,30,30,311,307
+"Testing sample (valid specimen counts, $\ge$6 such seasons)",24,23,209,199
+Forecast panel (main protocol; from November 2016),,26,,84

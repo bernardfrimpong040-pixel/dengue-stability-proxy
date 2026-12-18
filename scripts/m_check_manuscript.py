@@ -42,7 +42,12 @@ def pdftext(name):
     """Text of a PDF: pdftotext if installed, else pypdfium2 or pypdf if importable."""
     pdf = os.path.join(PAP, name + ".pdf")
     if shutil.which("pdftotext"):
-        return subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout
+        # encoding="utf-8": pdftotext writes UTF-8; without this, Windows decodes with cp1252 and fails
+        out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-layout", pdf, "-"], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace")
+        if out.returncode != 0 or not out.stdout:
+            sys.exit(f"STOP: pdftotext could not read {name}.pdf: {out.stderr.strip()[:200]}")
+        return out.stdout
     try:
         import pypdfium2 as pdfium
         doc = pdfium.PdfDocument(pdf)
@@ -140,7 +145,7 @@ cl_pdf, cl_tex = os.path.join(PAP, "ms_cover_letter.pdf"), os.path.join(PAP, "ms
 if not os.path.isfile(cl_pdf) or os.path.getmtime(cl_pdf) < os.path.getmtime(cl_tex):
     sys.exit("STOP Q9: ms_cover_letter.pdf is missing or older than its .tex; build it first")
 _cl_log = os.path.join(PAP, "ms_cover_letter.log")
-if os.path.exists(_cl_log) and re.search(r"^! ", open(_cl_log, errors="ignore").read(), re.M):
+if os.path.exists(_cl_log) and re.search(r"^! ", open(_cl_log, encoding="utf-8", errors="ignore").read(), re.M):
     sys.exit("STOP Q9: the cover letter's last build reported a LaTeX error (see ms_cover_letter.log)")
 print(f"Q9 passed: media summary has {n_media} words (limit 100); cover letter built")
 
@@ -179,7 +184,7 @@ print(f"Q11 passed: whole manuscript about {all_words} words, table cells includ
 #     supplement, so that "Proposition 3" means the same result in both documents
 def numbered(aux):
     out = {}
-    for m in re.finditer(r"\\newlabel\{((?:thm|prop|cor):[^}]+)\}\{\{(\d+)\}", open(aux).read()):
+    for m in re.finditer(r"\\newlabel\{((?:thm|prop|cor):[^}]+)\}\{\{(\d+)\}", open(aux, encoding="utf-8", errors="replace").read()):
         out[m.group(1).replace(":s-", ":")] = m.group(2)
     return out
 NM = numbered(os.path.join(PAP, "ms_manuscript.aux"))

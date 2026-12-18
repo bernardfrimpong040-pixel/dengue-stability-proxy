@@ -24,8 +24,8 @@ Protocols (all with a 52-week outcome and the COVID-19 exclusion 2020-03 to 2022
          first week within 13 weeks either side of the country's typical onset week at
          which sm crosses from below 1 to 1 or above; consecutive onsets must be at
          least 52 weeks apart, so that 52-week outcome windows never overlap (a first
-         version used 40 weeks, which let outcome windows overlap by up to 12 weeks).  Rypdal & Sugihara define onset as the week a smoothed
-         local multiplier crosses 1 but do not give the smoothing; this rule is ours.
+         version used 40 weeks, which let outcome windows overlap by up to 12 weeks).  Rypdal & Sugihara define onset as the week a 10-week moving average of the
+         local multiplier crosses 1; this run used 5 weeks (see s12f_protocol_sensitivity.py).
 
 Covariates (as in s6_testing_adjustment.py)
   B = log(specimens processed in the assessment period), only if every week reports;

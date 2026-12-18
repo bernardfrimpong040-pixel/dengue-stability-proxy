@@ -1,11 +1,12 @@
 \documentclass[11pt]{article}
 \input{ms_preamble.tex}
+\usepackage{pdflscape}
 \externaldocument[M-]{ms_manuscript}
-\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesection}{\Alph{section}}% sections A, B, ...; tables and figures S1, S2, ... (no overlap)
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 
-\title{Electronic supplementary material for\\ ``Pre-outbreak stability of case counts does not reveal the susceptible pool in influenza surveillance: theory and a thirty-country test''}
+\title{Electronic supplementary material for\\ ``Inter-outbreak stability as a proxy for the susceptible pool: in WHO influenza surveillance its predictive skill could not be separated from growth in testing''}
 \author{Bernard Frimpong}
 \date{}
 
@@ -21,9 +22,9 @@
 \begin{equation}
 x_{t+1}\mid x_t\sim\mathrm{Poisson}(m_tx_t+\iota),\qquad y_t\mid x_t\sim\mathrm{Poisson}(\rho x_t+b),\label{eq:s-model}
 \end{equation}
-with weekly multiplier $m_t$, mean import rate $\iota\ge0$, reporting fraction $\rho\in(0,1]$ and mean background reports $b\ge0$; reports are independent across weeks given the infections. A Poisson total arises when each infection independently produces a Poisson number of next-week infections with mean $m_t$ and imports arrive as an independent Poisson stream.
+with weekly multiplier $m_t$, mean import rate $\iota\ge0$ (only Theorem~\ref{thm:s-one}, Corollary~\ref{cor:corrected} and Proposition~\ref{prop:G} need $\iota>0$), reporting fraction $\rho\in(0,1]$ and mean background reports $b\ge0$; reports are independent across weeks given the infections. A Poisson total arises when each infection independently produces a Poisson number of next-week infections with mean $m_t$ and imports arrive as an independent Poisson stream.
 
-\paragraph{Where the multiplier comes from.} In the SIR model $\dot S=-\beta SI$, $\dot I=\beta SI-\gamma I$, every state with $I=0$ is an equilibrium. Writing $I=\varepsilon$ small near an equilibrium with susceptible level $S^*$ gives $\dot\varepsilon=(\beta S^*-\gamma)\varepsilon+O(\varepsilon^2)$, so infections grow or decay at rate $\beta S^*-\gamma$ and, sampled weekly, by the factor $m=\exp(\beta S^*-\gamma)$ per week. This factor increases with $S^*$, which is the basis of the proxy of \cite{Rypdal2019}.
+\paragraph{Where the multiplier comes from.} In the SIR model $\dot S=-\beta SI/N$, $\dot I=\beta SI/N-\delta I$, with recovery rate $\delta$, every state with $I=0$ is an equilibrium. Writing $I=\varepsilon$ small near an equilibrium with susceptible level $S^*$ gives $\dot\varepsilon=(\beta S^*/N-\delta)\varepsilon+O(\varepsilon^2)$, so infections grow or decay at rate $\beta S^*/N-\delta$ and, sampled weekly, by the factor $m=\exp(\beta S^*/N-\delta)$ per week. This factor increases with $S^*$, which is the basis of the proxy of \cite{Rypdal2019}. Model \eqref{eq:s-model} is not a discretisation of these equations. It is a discrete-generation branching model, of the chain-binomial (Reed--Frost) kind, in which the infections of one week produce those of the next: $m_t$ is the mean number of next-week infections per infection, and in the simulations $m_t=\beta_tS_t/N$, with $\beta_t$ the mean number of next-week infections per infection in a fully susceptible population (a number per generation, not a rate). The two multipliers are different objects that share the property the proxy relies on, that they increase with the susceptible pool; neither is a reproduction number, because a week spans more than one influenza generation.
 
 \paragraph{Stationary moments.} Take $m_t=m<1$. By the tower rule, $\mathbb{E}[x_{t+1}]=m\mathbb{E}[x_t]+\iota$, so the stationary mean is
 \begin{equation}
@@ -32,29 +33,33 @@ with weekly multiplier $m_t$, mean import rate $\iota\ge0$, reporting fraction $
 By the law of total variance, with $\mathrm{Var}(x_{t+1}\mid x_t)=mx_t+\iota$,
 $\mathrm{Var}(x_{t+1})=\mathbb{E}[mx_t+\iota]+m^2\mathrm{Var}(x_t)=(m\mu+\iota)+m^2\mathrm{Var}(x_t)$. Since $\iota=\mu(1-m)$ by \eqref{eq:s-mu}, $m\mu+\iota=\mu$, and in the stationary state
 \begin{equation}
-s^2=\mathrm{Var}(x_t)=\frac{\mu}{1-m^2}.\label{eq:s-s2}
+V=\mathrm{Var}(x_t)=\frac{\mu}{1-m^2}.\label{eq:s-s2}
 \end{equation}
-For the lag-one covariance, $\mathrm{Cov}(x_t,x_{t+1})=\mathbb{E}[x_t(mx_t+\iota)]-\mu^2=m(s^2+\mu^2)+\iota\mu-\mu^2$; substituting $\iota\mu=\mu^2(1-m)$ leaves
+For the lag-one covariance, $\mathrm{Cov}(x_t,x_{t+1})=\mathbb{E}[x_t(mx_t+\iota)]-\mu^2=m(V+\mu^2)+\iota\mu-\mu^2$; substituting $\iota\mu=\mu^2(1-m)$ leaves
 \begin{equation}
-\mathrm{Cov}(x_t,x_{t+1})=ms^2.\label{eq:s-cov}
+\mathrm{Cov}(x_t,x_{t+1})=mV.\label{eq:s-cov}
 \end{equation}
 For the reports, with $\mu_y=\mathbb{E}[y_t]$,
 \begin{align}
 \mu_y&=\rho\mu+b,\label{eq:s-muy}\\
-\mathrm{Var}(y_t)&=\mathbb{E}[\rho x_t+b]+\mathrm{Var}(\rho x_t+b)=\mu_y+\rho^2s^2,\label{eq:s-vary}\\
-\mathrm{Cov}(y_t,y_{t+1})&=\mathrm{Cov}\bigl(\mathbb{E}[y_t\mid x_t],\mathbb{E}[y_{t+1}\mid x_{t+1}]\bigr)=\rho^2ms^2.\label{eq:s-covy}
+\mathrm{Var}(y_t)&=\mathbb{E}[\rho x_t+b]+\mathrm{Var}(\rho x_t+b)=\mu_y+\rho^2V,\label{eq:s-vary}\\
+\mathrm{Cov}(y_t,y_{t+1})&=\mathrm{Cov}\bigl(\mathbb{E}[y_t\mid x_t],\mathbb{E}[y_{t+1}\mid x_{t+1}]\bigr)=\rho^2mV.\label{eq:s-covy}
 \end{align}
 In \eqref{eq:s-covy} the reporting noise drops out because it is independent across weeks.
 
-\paragraph{The estimator and a model-free identity.} For weeks $y_1,\dots,y_n$, minimising $\sum_{t=1}^{n-1}(y_{t+1}-\lambda y_t)^2$ over $\lambda$ (the derivative $-2\sum y_t(y_{t+1}-\lambda y_t)$ vanishes) gives
+\paragraph{The estimator and a model-free identity.} A window of $n$ week-pairs uses weeks $1,\dots,n+1$. Minimising $\sum_{t=1}^{n}(y_{t+1}-\lambda y_t)^2$ over $\lambda$ (the derivative $-2\sum y_t(y_{t+1}-\lambda y_t)$ vanishes) gives
 \begin{equation}
-\lamhat=\frac{\sum_{t=1}^{n-1}y_ty_{t+1}}{\sum_{t=1}^{n-1}y_t^2}.\label{eq:s-lamhat}
+\lamhat=\frac{\sum_{t=1}^{n}y_ty_{t+1}}{\sum_{t=1}^{n}y_t^2}.\label{eq:s-lamhat}
 \end{equation}
-Dividing both sums by $n-1$ and writing them around the window mean $\bar y$, up to end effects of order $1/n$, $\frac{1}{n-1}\sum y_ty_{t+1}\approx\hat\gamma_1+\bar y^{\,2}$ and $\frac{1}{n-1}\sum y_t^2\approx\hat\gamma_0+\bar y^{\,2}$, where $\hat\gamma_0$ and $\hat\gamma_1$ are the sample variance and lag-one autocovariance. Hence
+Let $\bar y=\frac1n\sum_{t=1}^ny_t$, $\hat\gamma_0=\frac1n\sum_{t=1}^n(y_t-\bar y)^2$, $\hat\gamma_1=\frac1n\sum_{t=1}^n(y_t-\bar y)(y_{t+1}-\bar y)$ and $\hat g=(y_{n+1}-y_1)/(n\bar y)$. Then $\frac1n\sum y_t^2=\hat\gamma_0+\bar y^{\,2}$ exactly, and, since $\sum_{t=1}^ny_{t+1}=n\bar y+y_{n+1}-y_1$,
+\[
+\frac1n\sum_{t=1}^ny_ty_{t+1}=\hat\gamma_1+\bar y\,\frac1n\sum_{t=1}^n y_{t+1}+\bar y\,\frac1n\sum_{t=1}^n y_t-\bar y^{\,2}=\hat\gamma_1+\bar y^{\,2}+\bar y\,\frac{y_{n+1}-y_1}{n}=\hat\gamma_1+\bar y^{\,2}(1+\hat g).
+\]
+Hence, exactly, for any window with $\bar y>0$ and $\hat\gamma_0>0$ (for an all-zero window $\lamhat$ is undefined; for a constant positive window the first form below still holds although $\hat r_1$ is undefined),
 \begin{equation}
-\lamhat\approx\frac{\hat\gamma_1+\bar y^{\,2}}{\hat\gamma_0+\bar y^{\,2}}=\frac{\hat r_1\hat\kappa+1}{\hat\kappa+1},\qquad \hat r_1=\frac{\hat\gamma_1}{\hat\gamma_0},\quad\hat\kappa=\frac{\hat\gamma_0}{\bar y^{\,2}}.\label{eq:s-decomp}
+\lamhat=\frac{\hat\gamma_1+\bar y^{\,2}(1+\hat g)}{\hat\gamma_0+\bar y^{\,2}}=\frac{1+\hat g+\hat r_1\hat\kappa}{1+\hat\kappa},\qquad \hat r_1=\frac{\hat\gamma_1}{\hat\gamma_0},\quad\hat\kappa=\frac{\hat\gamma_0}{\bar y^{\,2}}.\label{eq:s-decomp}
 \end{equation}
-The identity needs no model: the estimator is a function of the lag-one autocorrelation and the squared coefficient of variation of the counts in the window.
+The estimator is a function of three window statistics: the lag-one autocorrelation, the squared coefficient of variation and the window's mean relative change per week. When $\hat\kappa$ is small it is close to $1+\hat g$. The pull towards $1+\hat g$ is not a small-sample effect of order $1/n$, because $\hat g$ is the window's trend. For a noiseless window of 12 pairs falling by 15\,\% a week, \eqref{eq:s-decomp} gives the exact value \RvIdExact, whereas the formula without $\hat g$ gives \RvIdOld{}; the identity was also checked symbolically and on 1\,000 random windows. The per-week form of Theorem~\ref{thm:s-two}, $\lambda_t=(1+G_t+m_tQ_t)/(1+Q_t+1/(\rho\mu_t))$, is its expected-value counterpart.
 
 \FloatBarrier
 \section{Constant transmission: Theorem 1 and its consequences}\label{sec:s-thm1}
@@ -62,37 +67,41 @@ The identity needs no model: the estimator is a function of the lag-one autocorr
 \begin{theorem}\label{thm:s-one}
 Under \eqref{eq:s-model} with $m_t=m\in[0,1)$ and $\iota>0$, as $n\to\infty$,
 \begin{equation}
-\lamhat\to\lambda_\infty=\frac{\rho^2ms^2+\mu_y^2}{\rho^2s^2+\mu_y+\mu_y^2}=\frac{mq+1}{q+1+1/\mu_y},\qquad q=\frac{\rho^2s^2}{\mu_y^2}\quad\text{almost surely.}\label{eq:s-thm1}
+\lamhat\to\lambda_\infty=\frac{\rho^2mV+\mu_y^2}{\rho^2V+\mu_y+\mu_y^2}=\frac{mq+1}{q+1+1/\mu_y},\qquad q=\frac{\rho^2V}{\mu_y^2}\quad\text{almost surely.}\label{eq:s-thm1}
 \end{equation}
 \end{theorem}
 \begin{proof}
-The proof has four steps: the infection chain is irreducible and aperiodic; it satisfies a geometric drift condition, so it is positive Harris recurrent and geometrically ergodic; the same holds for the chain of consecutive report pairs; and the law of large numbers for such chains gives the limits of the two sums in \eqref{eq:s-lamhat}. We use the results of \cite{MeynTweedie2009} (chapters 15 and 17) for chains on a countable state space.
+The proof has four steps (here the window length $n$ grows): the infection chain is irreducible and aperiodic; it satisfies a geometric drift condition, so it is positive Harris recurrent and geometrically ergodic; the same holds for the chain of infections and reports, with a drift function that controls both, and for its consecutive pairs; and the law of large numbers for such chains gives the limits of the two sums in \eqref{eq:s-lamhat}. We use the results of \cite{MeynTweedie2009} (chapters 15 and 17) for chains on a countable state space.
 
 \emph{Step 1: irreducibility and aperiodicity.} The chain $x_t$ lives on $\{0,1,2,\dots\}$. From any state $x$, $P(x_{t+1}=0\mid x_t=x)=\mathrm{e}^{-(mx+\iota)}>0$, and from state 0, $P(x_{t+1}=j\mid x_t=0)=\mathrm{e}^{-\iota}\iota^j/j!>0$ for every $j$, because $\iota>0$. So every state can be reached from every other in at most two steps, and the chain is irreducible. Since $P(0\to0)=\mathrm{e}^{-\iota}>0$, state 0 has period one, and so does the whole chain. (If $\iota=0$, state 0 absorbs and the theorem fails; this is why it assumes $\iota>0$.)
 
-\emph{Step 2: a drift condition.} Let $V(x)=1+x$. Then
+\emph{Step 2: a drift condition.} Let $W(x)=1+x$. Then
 \[
-\mathbb{E}[V(x_{t+1})\mid x_t=x]=1+mx+\iota.
+\mathbb{E}[W(x_{t+1})\mid x_t=x]=1+mx+\iota.
 \]
-We want this to be at most $\frac{1+m}{2}V(x)=\frac{1+m}{2}(1+x)$ outside a finite set. The difference is
+We want this to be at most $\frac{1+m}{2}W(x)=\frac{1+m}{2}(1+x)$ outside a finite set. The difference is
 \[
 \tfrac{1+m}{2}(1+x)-(1+mx+\iota)=\tfrac{1-m}{2}\,x-\tfrac{1-m}{2}-\iota=\tfrac{1-m}{2}\Bigl(x-1-\tfrac{2\iota}{1-m}\Bigr),
 \]
-which is non-negative whenever $x\ge C=1+2\iota/(1-m)$. On the finite set $\{x<C\}$, $\mathbb{E}[V(x_{t+1})\mid x_t=x]\le1+mC+\iota<\infty$. Hence $\mathbb{E}[V(x_{t+1})\mid x_t=x]\le\frac{1+m}{2}V(x)+b_0\mathbf 1\{x<C\}$ with $b_0=1+mC+\iota$, and $\frac{1+m}{2}<1$. A finite set is petite for an irreducible chain on a countable space, so this is the geometric drift condition, and the chain is positive Harris recurrent and $V$-geometrically ergodic, with a unique stationary law $\pi$ satisfying $\pi(V)<\infty$ \cite{MeynTweedie2009}.
+which is non-negative whenever $x\ge C=1+2\iota/(1-m)$. On the finite set $\{x<C\}$, $\mathbb{E}[W(x_{t+1})\mid x_t=x]\le1+mC+\iota<\infty$. Hence $\mathbb{E}[W(x_{t+1})\mid x_t=x]\le\frac{1+m}{2}W(x)+K_0\mathbf 1\{x<C\}$ with $K_0=1+mC+\iota$, and $\frac{1+m}{2}<1$. A finite set is petite for an irreducible chain on a countable space, so this is the geometric drift condition, and the chain is positive Harris recurrent and $W$-geometrically ergodic, with a unique stationary law $\pi$ satisfying $\pi(W)<\infty$ \cite{MeynTweedie2009}.
 
-\emph{Second moments.} The limits below involve squares, so we need $\pi(x^2)<\infty$. Let $V_2(x)=1+x^2$. Since $\mathbb{E}[x_{t+1}^2\mid x]=\mathrm{Var}+\text{mean}^2=(mx+\iota)+(mx+\iota)^2=m^2x^2+(m+2m\iota)x+\iota+\iota^2$,
+\emph{Second moments.} The limits below involve squares, so we need $\pi(x^2)<\infty$. Let $W_2(x)=1+x^2$. Since $\mathbb{E}[x_{t+1}^2\mid x]=\mathrm{Var}+\text{mean}^2=(mx+\iota)+(mx+\iota)^2=m^2x^2+(m+2m\iota)x+\iota+\iota^2$,
 \[
-\tfrac{1+m^2}{2}V_2(x)-\mathbb{E}[V_2(x_{t+1})\mid x]=\tfrac{1-m^2}{2}x^2-(m+2m\iota)x-\bigl(\iota+\iota^2+\tfrac{1-m^2}{2}\bigr),
+\tfrac{1+m^2}{2}W_2(x)-\mathbb{E}[W_2(x_{t+1})\mid x]=\tfrac{1-m^2}{2}x^2-(m+2m\iota)x-\bigl(\iota+\iota^2+\tfrac{1-m^2}{2}\bigr),
 \]
-a quadratic in $x$ with positive leading coefficient, which is non-negative for all $x$ above its larger root. The same argument as for $V$ then gives $\pi(V_2)<\infty$; the moment calculations of section~\ref{sec:s-model} are therefore those of $\pi$. Bounds of this kind for every power show that $\pi$ has finite moments of all orders.
+a quadratic in $x$ with positive leading coefficient, which is non-negative for all $x$ above its larger root. The same argument as for $W$ then gives $\pi(W_2)<\infty$; the moment calculations of section~\ref{sec:s-model} are therefore those of $\pi$. Bounds of this kind for every power show that $\pi$ has finite moments of all orders.
 
-\emph{Step 3: the pair chain.} Given $x_t$, the report $y_t$ is drawn independently of everything else. The process $Z_t=(x_t,y_t,x_{t+1},y_{t+1})$ is therefore a Markov chain driven by $x_t$, and it inherits irreducibility (on its reachable states), aperiodicity and the drift condition (use $V(x_t)+V(x_{t+1})$; the reports add only bounded conditional moments). Its stationary law is that of $(x_t,y_t,x_{t+1},y_{t+1})$ when $x_t\sim\pi$.
-
-\emph{Step 4: the limits.} For a positive Harris recurrent chain and any function $f$ with $\pi(|f|)<\infty$, $\frac1n\sum_{t=1}^nf(Z_t)\to\pi(f)$ almost surely from any starting state \cite{MeynTweedie2009}. Take $f(Z)=y_ty_{t+1}$ and $f(Z)=y_t^2$; both are integrable because $\pi$ has finite second moments and $\mathbb{E}[y^2\mid x]=\rho x+b+(\rho x+b)^2$. Then
+\emph{Step 3: the chain of infections and reports.} A drift function in $x$ alone does not control the unbounded report coordinates, so we work with $U_t=(x_t,y_t)$. It is a Markov chain whose transition from $(x,y)$ depends on $x$ only: $x'\sim\mathrm{Poisson}(mx+\iota)$, then $y'\mid x'\sim\mathrm{Poisson}(\rho x'+b)$. Every state $(j,k)$ with $\rho j+b>0$ or $k=0$ can be reached in one step from any state, so $U_t$ is irreducible on that set, and $P\bigl((0,0)\to(0,0)\bigr)=\mathrm{e}^{-\iota}\mathrm{e}^{-b}>0$ makes it aperiodic. For $0<c<(1-m)/(m\rho)$ (any $c>0$ if $m=0$) let $V(x,y)=1+x+cy$ and $\lambda=m(1+c\rho)<1$. Then
 \[
-\frac{1}{n-1}\sum y_ty_{t+1}\to\mathbb{E}_\pi[y_ty_{t+1}]=\mathrm{Cov}(y_t,y_{t+1})+\mu_y^2=\rho^2ms^2+\mu_y^2
+\mathbb{E}[V(U_{t+1})\mid U_t=(x,y)]=1+(mx+\iota)+c\{\rho(mx+\iota)+b\}=\lambda x+K',\qquad K'=1+\iota+c(\rho\iota+b).
 \]
-by \eqref{eq:s-covy}, and $\frac{1}{n-1}\sum y_t^2\to\mathrm{Var}(y_t)+\mu_y^2=\rho^2s^2+\mu_y+\mu_y^2$ by \eqref{eq:s-vary}. The second limit is positive, so the ratio converges to the ratio of the limits. Dividing numerator and denominator by $\mu_y^2$ gives the second form.
+With $\lambda'=(1+\lambda)/2$, $\lambda'V(x,y)-(\lambda x+K')\ge(\lambda'-\lambda)(x+cy)+\lambda'-K'$, which is non-negative outside the finite set $\{x+cy<K'/(\lambda'-\lambda)\}$. This is the geometric drift condition for $U_t$, coercive in both coordinates. On a countable state space every finite set of an irreducible aperiodic chain is small, so the condition holds with a small set \cite{MeynTweedie2009}, and $U_t$ is positive Harris recurrent and $V$-geometrically ergodic with stationary law $\pi_U$. A state outside the reachable set (possible only as a starting state when $b=0$: some $(0,k)$ with $k>0$) leaves it at the first step and never returns, so the limits do not depend on where the chain starts. The boundary case $\rho=1$, $b=0$ needs nothing more: the reachable set is then $\{(j,k): j\ge1\}\cup\{(j,0)\}$, and the constants above hold as stated. For second moments take $V_2(x,y)=1+x^2+cy^2$: by Step 2, $\mathbb{E}[x'^2\mid x]=m^2x^2+O(1+x)$, and $\mathbb{E}[y'^2\mid x]=\rho^2\mathbb{E}[x'^2\mid x]+O(1+x)$, uniformly over $x\ge0$, so the coefficient of $x^2$ in $\mathbb{E}[V_2(U_{t+1})\mid U_t]$ is $m^2(1+c\rho^2)$, below one for $0<c<(1-m^2)/(m^2\rho^2)$ (any $c>0$ if $m=0$); the argument of Step 2 gives $\pi_U(V_2)<\infty$. The pair chain $Z_t=(U_t,U_{t+1})$ is then also positive Harris recurrent, with stationary law $\pi_U(\mathrm{d}u)P(u,\mathrm{d}u')$ \cite{MeynTweedie2009}.
+
+\emph{Step 4: the limits.} For a positive Harris recurrent chain and any function $f$ with $\pi(|f|)<\infty$, $\frac1n\sum_{t=1}^nf(Z_t)\to\pi(f)$ almost surely from any starting state \cite{MeynTweedie2009}. Take $f(Z)=y_ty_{t+1}$ and $f(Z)=y_t^2$; both are integrable, because $|y_ty_{t+1}|\le(y_t^2+y_{t+1}^2)/2$ and $\pi_U(V_2)<\infty$. Then
+\[
+\frac{1}{n}\sum y_ty_{t+1}\to\mathbb{E}_\pi[y_ty_{t+1}]=\mathrm{Cov}(y_t,y_{t+1})+\mu_y^2=\rho^2mV+\mu_y^2
+\]
+by \eqref{eq:s-covy}, and $\frac{1}{n}\sum y_t^2\to\mathrm{Var}(y_t)+\mu_y^2=\rho^2V+\mu_y+\mu_y^2$ by \eqref{eq:s-vary}. The second limit is positive, so the ratio converges to the ratio of the limits. Dividing numerator and denominator by $\mu_y^2$ gives the second form.
 \end{proof}
 
 \begin{proposition}\label{prop:s-below}
@@ -102,7 +111,7 @@ $\lambda_\infty<1$ for $m\in[0,1)$, and $\lambda_\infty=m$ if and only if $\mu_y
 In the second form of \eqref{eq:s-thm1}, numerator minus denominator is $mq+1-q-1-1/\mu_y=-(1-m)q-1/\mu_y<0$. Setting $\lambda_\infty=m$ and clearing the denominator gives $mq+1=mq+m+m/\mu_y$, that is $\mu_y=m/(1-m)$.
 \end{proof}
 
-\paragraph{Closed form.} With $\rho=1$ and $b=0$, $\mu_y=\mu$ and $q=s^2/\mu^2=1/(\mu(1-m^2))$. Multiplying numerator and denominator of the first form of \eqref{eq:s-thm1} by $(1-m^2)/\mu$,
+\paragraph{Closed form.} With $\rho=1$ and $b=0$ (reports have the infections' mean but still carry Poisson noise, so this is not exact observation), $\mu_y=\mu$ and $q=V/\mu^2=1/(\mu(1-m^2))$. Multiplying numerator and denominator of the first form of \eqref{eq:s-thm1} by $(1-m^2)/\mu$,
 \[
 \lambda_\infty=\frac{m+\mu(1-m^2)}{1+(1+\mu)(1-m^2)}=\frac{m+\mu(1-m^2)}{2-m^2+\mu(1-m^2)},
 \]
@@ -129,11 +138,17 @@ so $N'D-ND'=2+m^2+\iota(3+2m+m^2)>0$.
 $m=\mathrm{Cov}(y_t,y_{t+1})/(\mathrm{Var}(y_t)-\mathbb{E}[y_t])$, and $\hat m_c=\hat\gamma_1/(\hat\gamma_0-\bar y)\to m$; the import rate, reporting fraction and background cancel.
 \end{corollary}
 \begin{proof}
-By \eqref{eq:s-vary} and \eqref{eq:s-covy}, $\rho^2ms^2/(\mu_y+\rho^2s^2-\mu_y)=m$. The sample mean, variance and lag-one autocovariance converge by Step 4 of the proof of Theorem~\ref{thm:s-one}, and the limit of the denominator, $\rho^2s^2$, is positive.
+By \eqref{eq:s-vary} and \eqref{eq:s-covy}, $\rho^2mV/(\mu_y+\rho^2V-\mu_y)=m$. The sample mean, variance and lag-one autocovariance converge by Step 4 of the proof of Theorem~\ref{thm:s-one}, and the limit of the denominator, $\rho^2V$, is positive.
 \end{proof}
+\noindent The result is asymptotic and assumes Poisson reporting. In a short window at low counts the denominator $\hat\gamma_0-\bar y$ can be close to zero or negative, so $\hat m_c$ is unstable or undefined there; with overdispersed reporting it is not consistent (Remark~\ref{rem:nb}). We use it on the data only as a descriptive check (section~\ref{sec:s-checks2}).
 
 \begin{remark}[Overdispersed reporting]\label{rem:nb}
-If reports are negative binomial with mean $\nu=\rho x_t+b$ and size $k$, then $\mathrm{Var}(y_t\mid x_t)=\nu+\nu^2/k$, and the same steps give $\mathrm{Var}(y_t)=\rho^2s^2(1+1/k)+\mu_y+\mu_y^2/k$ while $\mathrm{Cov}(y_t,y_{t+1})=\rho^2ms^2$ is unchanged. Theorem~\ref{thm:s-one} keeps its form with these moments; $\lambda_\infty$ is still below one and still depends on the count level.
+Let reports be negative binomial with mean $\nu=\rho x_t+b$ and size $\theta$, so $\mathrm{Var}(y_t\mid x_t)=\nu+\nu^2/\theta$. The covariance $\mathrm{Cov}(y_t,y_{t+1})=\rho^2mV$ is unchanged, but $\mathrm{Var}(y_t)=(\rho^2V+\mu_y^2)(1+1/\theta)-\mu_y^2+\mu_y$, and
+\[
+\lambda_\infty=\frac{\rho^2mV+\mu_y^2}{(\rho^2V+\mu_y^2)(1+1/\theta)+\mu_y}\;\to\;\frac{\theta}{\theta+1}\quad(\iota\to\infty),\qquad
+\hat m_c\to\frac{\rho^2mV}{\rho^2V(1+1/\theta)+\mu_y^2/\theta}\;\to\;0\quad(\iota\to\infty).
+\]
+Per week ($b=0$), $\lambda_t=(1+G_t+m_tQ_t)/\{(1+Q_t)(1+1/\theta)+1/(\rho\mu_t)\}$, which far above the import level and with many reports tends to $m_t\theta/(\theta+1)$, not $m_t$. So overdispersion does more than change constants. At the import-sustained state it caps $\lambda_\infty$ below $\theta/(\theta+1)$; per week $\lambda_t$ can exceed that value when $G_t>0$, on a rising season. It also makes $\hat m_c$ inconsistent, shrinking it towards zero as the infection level $\mu=\iota/(1-m)$ rises (for $b=0$ the limit does not depend on $\rho$). With $\theta$ known, $m=\mathrm{Cov}(y_t,y_{t+1})(1+1/\theta)/\{\mathrm{Var}(y_t)-\mu_y-\mu_y^2/\theta\}$ is consistent. At $\theta=5$, $m=0.7$, $\iota=10$, $\rho=1$, $b=0$, a simulation of 400\,000 weeks gave $\lamhat=\RvNbLamSim$ (formula \RvNbLamPred; \RvNbLamPois{} under Poisson reporting) and $\hat m_c=\RvNbMcSim$ (formula \RvNbMcPred). The algebra and the limits were checked symbolically.
 \end{remark}
 
 \FloatBarrier
@@ -155,21 +170,21 @@ and, from $\mathrm{Var}(y_t)=\rho\mu_t+b+\rho^2V_t$,
 \end{equation}
 
 \begin{theorem}\label{thm:s-two}
-Let $W$ be the set of first weeks of the pairs in a window. Pool $R$ independent seasons with the same parameters by adding the numerators $\sum_{t\in W}y_ty_{t+1}$ and, separately, the denominators $\sum_{t\in W}y_t^2$. As $R\to\infty$ the pooled ratio converges to
+Let $W$ be the set of first weeks of the pairs in a window. Pool $R$ independent seasons with the same parameters and the same initial distribution of $x_0$, with finite second moment, by adding the numerators $\sum_{t\in W}y_ty_{t+1}$ and, separately, the denominators $\sum_{t\in W}y_t^2$, and suppose $\mathbb{E}[y_t^2]>0$ for some $t\in W$ (so that the pooled denominator has positive mean) and, for the per-week form below, $\mu_t>0$ for every $t\in W$, as holds when $\iota>0$ and $W$ starts at or after the first transition. As $R\to\infty$ the pooled ratio converges to
 \begin{equation}
 \Lambda_W=\frac{\sum_{t\in W}\mathbb{E}[y_ty_{t+1}]}{\sum_{t\in W}\mathbb{E}[y_t^2]}.\label{eq:s-LambdaW}
 \end{equation}
 \end{theorem}
 \begin{proof}
-Divided by $R$, the pooled numerator and denominator are averages of $R$ independent, identically distributed terms with finite means (a Poisson branching process over a finite block has finite moments of every order). By the strong law of large numbers they converge to the two expected sums, the second of which is positive.
+Divided by $R$, the pooled numerator and denominator are averages of $R$ independent, identically distributed terms with finite means; finite second moments of the counts, which a Poisson branching process over a finite block has, suffice. By the strong law of large numbers they converge to the two expected sums, the second of which is positive.
 \end{proof}
 
 \paragraph{Per-week form.} Take $b=0$ (the code keeps $b$ general) and define $G_t=\mu_{t+1}/\mu_t-1$ and $Q_t=V_t/\mu_t^2$. From \eqref{eq:s-rec}, $\iota\mu_t=(1+G_t)\mu_t^2-m_t\mu_t^2$, so \eqref{eq:s-Eyy} becomes
 $\mathbb{E}[y_ty_{t+1}]=\rho^2m_tV_t+\rho^2m_t\mu_t^2+\rho^2[(1+G_t)\mu_t^2-m_t\mu_t^2]=\rho^2m_tV_t+\rho^2(1+G_t)\mu_t^2$. Dividing this and \eqref{eq:s-Ey2} by $\rho^2\mu_t^2$,
 \begin{equation}
-\lambda_t=\frac{\mathbb{E}[y_ty_{t+1}]}{\mathbb{E}[y_t^2]}=\frac{1+G_t+m_tQ_t}{1+Q_t+1/(\rho\mu_t)},\qquad \Lambda_W=\sum_{t\in W}w_t\lambda_t,\quad w_t=\frac{\mathbb{E}[y_t^2]}{\sum_{s\in W}\mathbb{E}[y_s^2]}.\label{eq:s-perweek}
+\lambda_t=\frac{\mathbb{E}[y_ty_{t+1}]}{\mathbb{E}[y_t^2]}=\frac{1+G_t+m_tQ_t}{1+Q_t+1/(\rho\mu_t)},\qquad \Lambda_W=\sum_{t\in W}w_t\lambda_t,\quad w_t=\frac{\mathbb{E}[y_t^2]}{\sum_{u\in W}\mathbb{E}[y_u^2]}.\label{eq:s-perweek}
 \end{equation}
-With $G_t=0$ this is the second form of Theorem~\ref{thm:s-one} ($q=Q$, $\mu_y=\rho\mu$).
+At the import-sustained state with constant $m$ ($G_t=0$) this is the second form of Theorem~\ref{thm:s-one} with $b=0$ ($q=Q$, $\mu_y=\rho\mu$). The pooled limit $\Lambda_W$ concerns one window over seasons that start from the same distribution. The proxy $\lavg$ averages 16 window ratios (5 under the original protocol); the theorem gives the pooled limit of each ratio, not a limit for $\lavg$ itself.
 
 \begin{corollary}\label{cor:s-decomp}
 For $b=0$, and for every week of any block,
@@ -193,28 +208,29 @@ Dividing by the denominator $1+Q_t+1/(\rho\mu_t)$ gives \eqref{eq:s-decomp2}. Si
 \end{itemize}
 Corollary~\ref{cor:s-decomp} is algebraically the same statement as \eqref{eq:s-perweek}; it is stated separately because it names the two parts of the estimator.
 
-\paragraph{Falling counts.} In the influenza data most assessment windows lie on the decline after a season (section~\ref{sec:s-gprec}), not in the trough. To check that Theorem~2 and Corollary~\ref{cor:s-decomp} hold there too, the script \texttt{s6\_theory\_decline.py} simulated 27-week blocks that start at the peak of transmission, with transmission falling, $\beta_k=2\{1+0.3\cos(2\pi k/52)\}$ for $k=0,\dots,26$, a fixed susceptible fraction $s\in\{0.25,0.30,0.38\}$ (no depletion, as the theory holds $S$ fixed), imports set so that the import-sustained level is about 30 reported cases per week, and a starting count $F\in\{10,50\}$ times that level (\DecScen{} scenarios, 3\,000 seasons each, reporting fraction 0.5). The pooled simulated estimate matched $\Lambda_W$ from the exact recursions to within \DecErr{} in every scenario. In weeks with at least 300 expected reports, $|\lambda_t-m_t|\le\DecHiMax$ and the import term contributed at most \DecHiImp\,\% of $\lambda_t$; in weeks with at most 45 expected reports, $\lambda_t-m_t$ ranged from \DecLoMin{} to \DecLoMax{} and the import term contributed \DecLoImpMin--\DecLoImpMax\,\% (files \texttt{data/derived/s6\_theory\_decline.csv} and \texttt{s6\_theory\_decline\_weeks.csv}).
+\paragraph{Falling counts.} In the influenza data most assessment windows lie on the decline after a season (section~\ref{sec:s-gprec}), not in the trough. To check that Theorem~2 and Corollary~\ref{cor:s-decomp} hold there too, we simulated 27-week blocks that start at the peak of transmission, with transmission falling, $\beta_w=2\{1+0.3\cos(2\pi w/52)\}$ for weeks $w=0,\dots,26$ of the block, a fixed susceptible fraction $s\in\{0.25,0.30,0.38\}$ (no depletion, as the theory holds $S$ fixed), imports set so that the import-sustained level is about 30 reported cases per week, and a starting count $F\in\{10,50\}$ times that level (\DecScen{} scenarios, 3\,000 seasons each, reporting fraction 0.5). The pooled simulated estimate matched $\Lambda_W$ from the exact recursions to within \DecErr{} in every scenario. In weeks with at least 300 expected reports, $|\lambda_t-m_t|\le\DecHiMax$ and the import term contributed at most \DecHiImp\,\% of $\lambda_t$; in weeks with at most 45 expected reports, $\lambda_t-m_t$ ranged from \DecLoMin{} to \DecLoMax{} and the import term contributed \DecLoImpMin--\DecLoImpMax\,\% (files \texttt{data/derived/s6\_theory\_decline.csv} and \texttt{s6\_theory\_decline\_weeks.csv}).
 
 \begin{proposition}\label{prop:imports}
-Suppose the block starts with mean and variance proportional to $\iota$, as from the quasi-stationary state. Then for every week of the block: (i) $\mu_t=\iota c_t$ and $V_t=\iota d_t$ with $c_t,d_t$ independent of $\iota$; (ii) $G_t$ does not depend on $\iota$; (iii) $Q_t$ and $1/(\rho\mu_t)$ shrink like $1/\iota$; (iv) $\lambda_t\to1+G_t$ as $\iota\to\infty$, while the mean count grows in proportion to $\iota$.
+Suppose the block starts with mean and variance proportional to $\iota$, as from the import-sustained state. Then for every week of the block: (i) $\mu_t=\iota\tilde\mu_t$ and $V_t=\iota\tilde V_t$ with $\tilde\mu_t,\tilde V_t$ independent of $\iota$; (ii) $G_t$ does not depend on $\iota$; (iii) $Q_t$ and $1/(\rho\mu_t)$ shrink like $1/\iota$; (iv) $\lambda_t\to1+G_t$ as $\iota\to\infty$, while the mean count grows in proportion to $\iota$.
 \end{proposition}
 \begin{proof}
-(i) By induction: if $\mu_t=\iota c_t$ and $V_t=\iota d_t$, \eqref{eq:s-rec} gives $c_{t+1}=m_tc_t+1$ and $d_{t+1}=m_tc_t+1+m_t^2d_t$, free of $\iota$. (ii) $G_t=c_{t+1}/c_t-1$. (iii) $Q_t=d_t/(\iota c_t^2)$ and $1/(\rho\mu_t)=1/(\rho\iota c_t)$. (iv) Let $Q_t,1/(\rho\mu_t)\to0$ in \eqref{eq:s-perweek}.
+(i) By induction: if $\mu_t=\iota\tilde\mu_t$ and $V_t=\iota\tilde V_t$, \eqref{eq:s-rec} gives $\tilde\mu_{t+1}=m_t\tilde\mu_t+1$ and $\tilde V_{t+1}=m_t\tilde\mu_t+1+m_t^2\tilde V_t$, free of $\iota$. (ii) $G_t=\tilde\mu_{t+1}/\tilde\mu_t-1$. (iii) $Q_t=\tilde V_t/(\iota\tilde\mu_t^2)$ and $1/(\rho\mu_t)=1/(\rho\iota\tilde\mu_t)$. (iv) Let $Q_t,1/(\rho\mu_t)\to0$ in \eqref{eq:s-perweek}.
 \end{proof}
 
 \begin{proposition}\label{prop:G}
-Let $\mu^*_t=\iota/(1-m_t)$ be the level the mean would settle at if $m_t$ were frozen, and $e_t=\mu_t/\mu^*_t-1$. Then exactly
+Let $m_t<1$ and $m_{t+1}<1$ (subcritical in both weeks), $\iota>0$ and $\mu_t>0$, let $\mu^*_t=\iota/(1-m_t)$ be the level the mean would settle at if $m_t$ were frozen, and $e_t=\mu_t/\mu^*_t-1$. Then exactly
 \begin{equation}
-1+e_{t+1}=\frac{1-m_{t+1}}{1-m_t}(1+m_te_t),\label{eq:s-lag}
+1+e_{t+1}=\frac{1-m_{t+1}}{1-m_t}(1+m_te_t),\qquad G_t=-\frac{(1-m_t)\,e_t}{1+e_t},\label{eq:s-lag}
 \end{equation}
-and when the lag is small ($|e_t|\ll1$, which requires $m_{t+1}-m_t\ll(1-m_t)^2$), $G_t\approx(m_{t+1}-m_t)/(1-m_{t+1})$.
+and when $e_t$ is small and changes slowly ($e_{t+1}\approx e_t$), $G_t\approx(m_{t+1}-m_t)/(1-m_{t+1})$.
 \end{proposition}
 \begin{proof}
-From \eqref{eq:s-rec}, $\mu^*_{t+1}(1+e_{t+1})=m_t\mu^*_t(1+e_t)+\iota$, and $\iota=\mu^*_t(1-m_t)$, so the right side is $\mu^*_t(1+m_te_t)$. Dividing by $\mu^*_{t+1}$ and using $\mu^*_t/\mu^*_{t+1}=(1-m_{t+1})/(1-m_t)$ gives \eqref{eq:s-lag}. If $e_t,e_{t+1}\approx0$, then $1+G_t=\mu_{t+1}/\mu_t\approx\mu^*_{t+1}/\mu^*_t=(1-m_t)/(1-m_{t+1})$. Linearising \eqref{eq:s-lag} shows the lag settles near $-(m_{t+1}-m_t)/(1-m_t)^2$, small only under the stated condition.
+From \eqref{eq:s-rec}, $\mu^*_{t+1}(1+e_{t+1})=m_t\mu^*_t(1+e_t)+\iota$, and $\iota=\mu^*_t(1-m_t)$, so the right side is $\mu^*_t(1+m_te_t)$. Dividing by $\mu^*_{t+1}$ and using $\mu^*_t/\mu^*_{t+1}=(1-m_{t+1})/(1-m_t)$ gives the first identity. For the second, $\iota/\mu_t=(1-m_t)/(1+e_t)$, so by Corollary~\ref{cor:s-decomp} $G_t=m_t-1+(1-m_t)/(1+e_t)=-(1-m_t)e_t/(1+e_t)$. If $e_t$ and $e_{t+1}$ are both close to the same small value, $1+G_t=\mu_{t+1}/\mu_t\approx\mu^*_{t+1}/\mu^*_t=(1-m_t)/(1-m_{t+1})$, which is the approximation.
 \end{proof}
+The approximation needs the lag to change slowly, not just to be small. On a ramp of $m$ from 0.8 to 0.98 over 20 weeks, starting at the plateau, the exact $G_t$ in the last week is \RvGExact{} against \RvGApprox{} from the approximation. On a rising multiplier the mean lags below $\mu^*_t$ ($e_t<0$), so $G_t>0$.
 Since $m_t=\beta_tS_t/N$ is larger, and rises faster with $\beta_t$, when more people are susceptible, the growth term is the route by which the proxy carries information about the susceptible pool. Near $m_t\approx1$ the small-lag condition fails, so all computations use the exact recursion \eqref{eq:s-rec}.
 
-\paragraph{Symbolic check of the algebra.} Every algebraic step in sections~\ref{sec:s-model}--\ref{sec:s-thm2} (moments, both forms of Theorem~\ref{thm:s-one}, Propositions~\ref{prop:s-below} and~\ref{prop:s-channels}, the closed form, Corollary~\ref{cor:corrected}, the drift inequality, the expected products, the per-week form, Corollary~\ref{cor:s-decomp}, Propositions~\ref{prop:imports} and~\ref{prop:G} and Remark~\ref{rem:nb}) is checked with SymPy by the script \texttt{m\_check\_algebra.py}, which stops with an error if any step does not reduce to zero.
+\paragraph{Symbolic check of the algebra.} Every algebraic step in sections~\ref{sec:s-model}--\ref{sec:s-thm2} (moments, both forms of Theorem~\ref{thm:s-one}, Propositions~\ref{prop:s-below} and~\ref{prop:s-channels}, the closed form, Corollary~\ref{cor:corrected}, the drift inequality, the expected products, the per-week form, Corollary~\ref{cor:s-decomp}, Propositions~\ref{prop:imports} and~\ref{prop:G} and Remark~\ref{rem:nb}) is checked with SymPy; the check stops with an error if any step does not reduce to zero.
 
 \FloatBarrier
 \section{Simulation designs and checks of the theory}\label{sec:s-sim}
@@ -228,9 +244,9 @@ Since $m_t=\beta_tS_t/N$ is larger, and rises faster with $\beta_t$, when more p
 \input{tables/s2_theorem_table.tex}
 \end{table}
 
-\paragraph{Seasonal model.} Each season is a 27-week quiet block. Transmission is $\beta_k=\bar\beta(1+a\cos(2\pi(k-k_{\rm peak})/52))$ for $k=0,\dots,26$, with $\bar\beta=2$, $a=0.3$ and $k_{\rm peak}=32$, so that the block covers the trough and the early rise of the transmission season and $m_k=\beta_kS_k/N<1$ throughout (checked in every block). The susceptible fraction at the start of the block, $s=S_0/N$, is drawn uniformly on $[0.25,0.38]$ for each season. Infections follow $x_{k+1}\sim\mathrm{Poisson}(\beta_kS_kx_k/N+\iota)$ with $S_{k+1}=S_k-x_{k+1}$ and $N=10^6$; reports are $y_k\sim\mathrm{Poisson}(0.5\,x_k)$. The import rate of a season is $\bar\iota$ times a log-normal variable with mean one and coefficient of variation $c\in\{0,0.5,1\}$; $\bar\iota$ is set so that the median reported count in the block is about 5, 30 or 250. Each scenario has 300 sites of 20 seasons. The estimators are computed with the same code as for the data: $\lavg$ over the last 16 window ends of 12-pair windows, $\hat m_c$ over the whole block, and $\Iavg$, the mean reported count in the block. Built-in checks confirm that infections are conserved exactly and that, with no seasonality, fixed $S$ and a long block, the estimator agrees with Theorem~1 to within the check's tolerance of 0.01.
+\paragraph{Seasonal model.} Each season is a 27-week quiet block. Transmission is $\beta_w=\bar\beta(1+a\cos(2\pi(w-w_{\rm peak})/52))$ for weeks $w=0,\dots,26$ of the block, with $\bar\beta=2$, $a=0.3$ and $w_{\rm peak}=32$, so that the block covers the trough and the early rise of the transmission season and $m_w=\beta_wS_w/N<1$ throughout (checked in every block). The susceptible fraction at the start of the block, $s=S_0/N$, is drawn uniformly on $[0.25,0.38]$ for each season. Infections follow $x_{w+1}\sim\mathrm{Poisson}(\beta_wS_wx_w/N+\iota)$ with $S_{w+1}=S_w-x_{w+1}$ and $N=10^6$; reports are $y_w\sim\mathrm{Poisson}(0.5\,x_w)$. Because $S$ is depleted, $m_w$ is random in the simulation; Theorem~\ref{thm:s-two} is evaluated along the deterministic sequence $m_w=\beta_wS_w/N$ in which $S$ falls by the expected number of new infections each week (depletion is under 5\,\% of $S$ over a block), so the theory curve is an approximation for the depleting model and exact for fixed $S$. The import rate of a season is $\bar\iota$ times a log-normal variable with mean one and coefficient of variation $c\in\{0,0.5,1\}$; $\bar\iota$ is set so that the median reported count in the block is about 5, 30 or 250. Each scenario has 300 sites of 20 seasons. The estimators are computed with the same code as for the data: $\lavg$ over the last 16 window ends of 12-pair windows, $\hat m_c$ over the whole block, and $\Iavg$, the mean reported count in the block. Built-in checks confirm that infections are conserved exactly and that, with no seasonality, fixed $S$ and a long block, the estimator agrees with Theorem~1 to within the check's tolerance of 0.01.
 
-\paragraph{Robustness grid.} The pilot fixed the seasonal amplitude at $a=0.3$ and the reporting fraction at 0.5. The script \texttt{s6\_sim\_robustness.py} repeated the ranking for every combination of $a\in\{0.15,0.30,0.40\}$, $\rho\in\{0.2,0.5,1\}$, the three count levels and $c\in\{0,0.5,1\}$ (\SGn{} scenarios, 300 sites of 20 seasons each, seed 11). The estimators were computed with vectorised code, checked against the reference code of the pilot on a sample of seasons, and the pilot's results were reproduced to within 0.05. Table~\ref{tab:s-simgrid} and figure~\ref{fig:s-grid} summarise the results. With imports varying between seasons ($c>0$), $\lavg$ ranked the susceptible fraction better than $\Iavg$ in \SGvarWins{} of \SGvarN{} scenarios, and in all \SGvarHiN{} at count levels of about 30 and 250 per week, with advantages from \SGvarHiMin{} to \SGvarHiMax. At about 5 cases per week the advantage lay between \SGlowMin{} and \SGlowMax, and the mean rank correlation of $\lavg$ was only \SGlamLow: there neither estimator is useful. With steady imports ($c=0$), $\Iavg$ was better in all \SGsteadyN{} scenarios.
+\paragraph{Robustness grid.} The pilot fixed the seasonal amplitude at $a=0.3$ and the reporting fraction at 0.5. We repeated the ranking for every combination of $a\in\{0.15,0.30,0.40\}$, $\rho\in\{0.2,0.5,1\}$, the three count levels and $c\in\{0,0.5,1\}$ (\SGn{} scenarios, 300 sites of 20 seasons each, seed 11). The estimators were computed with vectorised code, checked against the reference code of the pilot on a sample of seasons, and the pilot's results were reproduced to within 0.05. Table~\ref{tab:s-simgrid} and figure~\ref{fig:s-grid} summarise the results. With imports varying between seasons ($c>0$), $\lavg$ ranked the susceptible fraction better than $\Iavg$ in \SGvarWins{} of \SGvarN{} scenarios, and in all \SGvarHiN{} at count levels of about 30 and 250 per week, with advantages from \SGvarHiMin{} to \SGvarHiMax. At about 5 cases per week the advantage lay between \SGlowMin{} and \SGlowMax, and the mean rank correlation of $\lavg$ was only \SGlamLow: there neither estimator is useful. With steady imports ($c=0$), $\Iavg$ was better in all \SGsteadyN{} scenarios.
 
 \begin{table}[!htbp]
 \centering\small
@@ -245,6 +261,32 @@ Since $m_t=\beta_tS_t/N$ is larger, and rises faster with $\beta_t$, when more p
 \caption{Robustness grid: rank correlation of each estimator with the true susceptible fraction, by count level (panels) and season-to-season variability of imports $c$. Markers: mean over the nine combinations of seasonal amplitude (0.15, 0.30, 0.40) and reporting fraction (0.2, 0.5, 1); vertical lines: range over those nine. 300 sites of 20 seasons per setting (file \texttt{data/derived/s6\_sim\_grid.csv}).}
 \label{fig:s-grid}
 \end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig3_ranking.png}
+\caption{Ranking of the true susceptible fraction in simulated rising blocks (seasonal amplitude 0.3, reporting fraction 0.5); 300 sites of 20 seasons per scenario. Boxes: 25th--75th percentiles of the per-site Spearman correlation; whiskers: 5th--95th; line: median; white marker: mean; crosses: Theorem~2's prediction of the mean, computed only for the scenarios with varying imports (table~\ref{tab:s-rank}). (a)~About 30 and (b)~about 250 reported cases per week; $c$ is the coefficient of variation of imports between seasons.}
+\label{fig:s-rising}
+\end{figure}
+
+\paragraph{The simulation designs side by side.} The paper uses five simulators, each built for one question; table~\ref{tab:s-simdesigns} lists how they differ. The single-block and falling-block designs test the theory, which holds the susceptible pool fixed or nearly fixed within a block; only the multi-year and matched models let one epidemic deplete the pool for the next, which is why their parameters differ (a lower mean transmission with a yearly partial return of immunity gives annual epidemics).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The simulation designs. $w$: week of a block; $d_t$: day of the year. All use Poisson infections with imports and Poisson reports.}
+\label{tab:s-simdesigns}
+\begin{tabular}{@{}p{0.17\textwidth}p{0.25\textwidth}p{0.22\textwidth}p{0.27\textwidth}@{}}
+\toprule
+Design (section) & Transmission & Susceptibles & Purpose\\
+\midrule
+Rising blocks (\ref{sec:s-sim}) & $2\{1+a\cos(2\pi(w-32)/52)\}$, $a\in\{0.15,0.3,0.4\}$, 27 weeks & depleted within the block; $s\sim U[0.25,0.38]$ per season & theory check; ranking where the rationale applies\\
+Falling blocks (\ref{sec:s-thm2}, \ref{sec:s-stage9}) & $2\{1+0.3\cos(2\pi w/52)\}$ from the peak, 27--28 weeks & fixed within the block & theory on declines; ranking (superseded)\\
+Multi-year (\ref{sec:s-coupled}) & $1.6\{1+0.35\cos(2\pi d_t/365.25)\}$, 25 years & depleted; partial return at week 30 & how information about the pool passes between seasons\\
+Matched (\ref{sec:s-matched}) & as multi-year, with a yearly phase shift & as multi-year, or redrawn, or fixed & the data's design, pooled as the data\\
+Small counts (\ref{sec:s-checks2}) & constant $m$ & none & bias of the proxy at low counts\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Theorem 2 against simulation.} For two count levels and four susceptible fractions (3\,000 seasons each), the mean simulated $\lavg$ was compared with Theorem~2 evaluated from the exact recursions; the largest difference was \PfiveAerr{} (table~\ref{tab:s-grid}), and pooling numerators and denominators over the simulated seasons reproduced $\Lambda_W$ to within \KtwoMax. For the ranking, Theorem~2 gave the expected $\lavg$ and $\Iavg$ of every simulated season from its susceptible fraction and import rate; sampling noise of the size measured in table~\ref{tab:s-grid} was added and the rank correlations recomputed. The predicted advantage of $\lavg$ over $\Iavg$ differed from the simulated one by at most \PfiveBdiff, with the same sign in every scenario (table~\ref{tab:s-rank}).
 
@@ -264,11 +306,20 @@ Since $m_t=\beta_tS_t/N$ is larger, and rises faster with $\beta_t$, when more p
 
 \FloatBarrier
 \section{Influenza data and usable countries}\label{sec:s-data}
-FluNet rows give, for each country, ISO week and surveillance-site type, the number of specimens processed and the number positive for influenza. After \NFLUdup{} exact duplicate rows were removed, no country--week--site combination appeared twice; site types were then summed. Weeks were placed on a regular weekly grid, and absent weeks were left missing. The rules for a usable country are given in the main text (section~\ref{M-sec:methods}). Of \NFluExamined{} countries with at least five years of reports, \NFluFailSeas{} had fewer than 10 complete seasons, \NFluFailRtwo{} had a seasonality $R^2$ below 0.20 and \NFluFailMed{} had a median below one positive per week (a country can fail more than one rule). Table~\ref{tab:s-flu} lists the \NFluUsable{} usable countries. The held-out set comprised the 15 countries that met the last two rules with 7--9 complete seasons: Bangladesh, Cameroon, the Democratic Republic of the Congo, France, Iceland, Jordan, Lao People's Democratic Republic, Nepal, Slovenia, South Africa, Spain, Togo, and England, Northern Ireland and Scotland (reported separately in FluNet).
+\paragraph{Onset week and complete seasons.} For each country the mean of $\log(1+y_t)$ is taken by ISO week of year, with week 53 merged into week 52; weeks with no data are filled by linear interpolation (circularly at the ends), and the 52-week profile is smoothed by a centred 5-week circular moving average. The typical onset week is the first week after the profile's trough at which it reaches half-way from trough to peak (searching forward from the trough; the first such week is taken). In each year the season's onset is the first reported week on or after the Sunday that ends the week before that ISO week. An outcome season is complete when at least 48 of its 52 weeks report positives; its size is the reported total scaled to 52 weeks. For seasons with 48--51 reported weeks this assumes the missing weeks are typical of the season; if they fall at the peak, the scaled size is biased (down if the peak was missed, up if quiet weeks were). Specimen counts follow the rule of the main text (every assessment week valid for $B$; at least 48 valid outcome weeks for $T$).
+
+FluNet rows give, for each country, ISO week and surveillance-site type, the number of specimens processed and the number positive for influenza. After \NFLUdup{} exact duplicate rows were removed, no country--week--site combination appeared twice; site types were then summed. Weeks were placed on a regular weekly grid, and absent weeks were left missing. The rules for a usable country are given in the main text (section~\ref{M-sec:methods}). Of \NFluExamined{} countries with at least five years of reports, \NFluFailSeas{} had fewer than 10 complete seasons, \NFluFailRtwo{} had a seasonality $R^2$ below 0.20 and \NFluFailMed{} had a median below one positive per week (a country can fail more than one rule). Table~\ref{tab:s-flow} gives the selection of countries and seasons at each stage, and table~\ref{tab:s-flu} lists the \NFluUsable{} usable countries. The held-out set comprised the 15 countries that met the last two rules with 7--9 complete seasons: Bangladesh, Cameroon, the Democratic Republic of the Congo, France, Iceland, Jordan, Lao People's Democratic Republic, Nepal, Slovenia, South Africa, Spain, Togo, and England, Northern Ireland and Scotland (reported separately in FluNet).
 
 \begin{table}[!htbp]
 \centering\small
-\caption{The 15 usable influenza countries (main set). Median positives: median weekly count in the assessment weeks (file \texttt{data/derived/s3\_flu\_usability.csv}).}
+\caption{Selection of countries and seasons, from the FluNet export to the analysed panels, under the original and the main protocol (file \texttt{data/derived/s12l\_flow.csv}, written by \texttt{s12l\_flow.py}, which checks every count against the analysis files). Seasons touching March 2020 to December 2022, or with a missing assessment week, are not complete and are not counted. Countries are selected once, on their complete seasons under the main protocol, and the same 30 countries are used under the original protocol, where they have \YSeasMinRS--\YSeasMaxRS{} seasons (some held-out countries 6).}
+\label{tab:s-flow}
+\input{tables/s12l_flow_table.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The 15 usable influenza countries (main set). Hemisphere: NH northern, SH southern. Median positives: median weekly count in the assessment weeks (file \texttt{data/derived/s3\_flu\_usability.csv}).}
 \label{tab:s-flu}
 \input{tables/s3_flu_table.tex}
 \end{table}
@@ -280,16 +331,17 @@ Table~\ref{tab:s4sites} gives the per-country Pearson correlations of the main a
 {\footnotesize
 \input{tables/s4_sites_table.tex}}
 
-\begin{table}[!htbp]
+\clearpage
+\begin{table}[!t]
 \centering\small
-\caption{Held-out countries: partial correlation given season year and raw Pearson correlation with next-season size (file \texttt{data/derived/s5\_holdout\_sites.csv}).}
+\caption{Held-out countries: partial correlation given season year and raw Pearson correlation with next-season size; for $\langle I\rangle$ only the partial correlation is shown (pooled raw values: table~\ref{tab:s-groups}). Hem.: hemisphere (NH northern, SH southern). File \texttt{data/derived/s5\_holdout\_sites.csv}.}
 \label{tab:s-hold}
 \input{tables/s5_sites_table.tex}
 \end{table}
 
 \FloatBarrier
 \section{Robustness and secondary analyses}\label{sec:s-robust}
-Table~\ref{tab:s-compare} gives the pre-specified main analysis and the confirmatory test as they appeared in Table~1 of an earlier draft: main protocol, raw and given season year, for the 15 main countries, the 15 held-out countries and all 30.
+Table~\ref{tab:s-compare} gives the main protocol's correlations, raw and given season year, for the 15 main countries, the 15 held-out countries and all 30. Pre-specified were the raw values in the 15 main countries and the held-out test of $\hat G$ given year; the values given year in the main countries are exploratory, and the other held-out and 30-country values were computed afterwards.
 
 \begin{table}[!htbp]
 \centering\small
@@ -318,9 +370,9 @@ Table~\ref{tab:s-pooled} gives every pooled result of the main analysis: the inf
 \[
 q=\frac{\sum_iw_i^*(z_i-\bar z)^2}{k-1},\qquad \mathrm{se}_{\rm HK}=\sqrt{\frac{\max(1,q)}{\sum_iw_i^*}},\qquad \bar z\pm t_{k-1,0.975}\,\mathrm{se}_{\rm HK}.
 \]
-The factor $\max(1,q)$ prevents the interval from being narrower than DerSimonian--Laird's when the countries agree more closely than expected. The permutation test does not use the normal approximation at all: within each country the outcomes are shuffled across seasons, which keeps every country's own outcomes and predictors but breaks their pairing; the pooled $\bar z$ is recomputed for each of 5\,000 shuffles, and the two-sided $p$-value is the share of shuffles with $|\bar z|$ at least as large as observed (counting the observed value once).
+The factor $\max(1,q)$ prevents the interval from being narrower than DerSimonian--Laird's when the countries agree more closely than expected. The permutation test does not use the normal approximation at all: within each country the outcomes (for a partial correlation, the outcome's residuals) are shuffled across seasons, which keeps every country's own outcomes and predictors but breaks their pairing; the pooled $\bar z$ is recomputed for each of 5\,000 shuffles, and the two-sided $p$-value is the share of shuffles with $|\bar z|$ at least as large as observed (counting the observed value once).
 
-Table~\ref{tab:s-pool} gives every pooled correlation of the paper by all three methods. The script \texttt{s6\_pooling\_\allowbreak robustness.py} checks that it reproduces the DerSimonian--Laird values of the earlier scripts, that the HKSJ interval is never narrower than the DerSimonian--Laird interval, and that the permutation null is centred on zero. Of \PRrows{} rows, \PRchanged{} changed whether its interval excluded zero (the growth term with the original influenza windows), and \PRgenChanged{} changed its ``generalises'' reading.
+Table~\ref{tab:s-pool} gives, by all three methods, the pooled correlations of the main, original-window, positivity, held-out and 30-country analyses (raw and given season year) and of the first testing adjustment; later post hoc analyses give HKSJ intervals where stated. The computation checks that it reproduces the DerSimonian--Laird values of the earlier scripts, that the HKSJ interval is never narrower than the DerSimonian--Laird interval, and that the permutation null is centred on zero. Of \PRrows{} rows, \PRchanged{} changed whether its interval excluded zero (the growth term with the original influenza windows), and \PRgenChanged{} changed its ``generalises'' reading.
 
 {\footnotesize
 \input{tables/s6_pooling_table.tex}}
@@ -335,9 +387,9 @@ r_{xy\cdot t}=\frac{\sum_je^x_je^y_j}{\sqrt{\sum_j(e^x_j)^2\sum_j(e^y_j)^2}}=\fr
 \]
 By the Frisch--Waugh--Lovell theorem, the slope of $e^y$ on $e^x$ equals the coefficient of $x$ in the regression of $y$ on $x$ and $t$. If $x$ and $y$ are related only through $t$, then $r_{xy}=r_{xt}r_{yt}$ and $r_{xy\cdot t}=0$.
 
-\paragraph{Pooling.} With effective sample size $n_i'=n_i-1$, $z_i=\operatorname{artanh}r_i$ has approximate variance $v_i=1/(n_i'-3)$. The DerSimonian--Laird estimate \cite{DerSimonian1986} uses $w_i=1/v_i$, $\bar z_F=\sum w_iz_i/\sum w_i$, $Q=\sum w_i(z_i-\bar z_F)^2$, $\hat\tau^2=\max\{0,(Q-(k-1))/(\sum w_i-\sum w_i^2/\sum w_i)\}$, $w_i^*=1/(v_i+\hat\tau^2)$ and $\bar z=\sum w_i^*z_i/\sum w_i^*$, with standard error $(\sum w_i^*)^{-1/2}$; the pooled correlation and its interval are $\tanh(\bar z)$ and $\tanh(\bar z\pm1.96\,\mathrm{se})$.
+\paragraph{Pooling.} With $n_i'=n_i-1$ (one covariate), $z_i=\operatorname{artanh}r_i$ has approximate variance $v_i=1/(n_i'-3)$; we call $n_i-p-3$ the Fisher-$z$ information weight. The DerSimonian--Laird estimate \cite{DerSimonian1986} uses $w_i=1/v_i$, $\bar z_F=\sum w_iz_i/\sum w_i$, $Q=\sum w_i(z_i-\bar z_F)^2$, $\hat\tau^2=\max\{0,(Q-(k-1))/(\sum w_i-\sum w_i^2/\sum w_i)\}$, $w_i^*=1/(v_i+\hat\tau^2)$ and $\bar z=\sum w_i^*z_i/\sum w_i^*$, with standard error $(\sum w_i^*)^{-1/2}$; the pooled correlation and its interval are $\tanh(\bar z)$ and $\tanh(\bar z\pm1.96\,\mathrm{se})$.
 
-\paragraph{Power.} If all countries share a true partial correlation $r^\star$ ($\tau^2=0$), $\bar z$ is approximately normal with mean $\operatorname{artanh}r^\star$ and standard error $(\sum_i(n_i'-3))^{-1/2}=\HOsumN^{-1/2}=\HOse$ for the held-out set. The test confirms when $\bar z-1.96\,\mathrm{se}>0$, with probability $\Phi(\operatorname{artanh}r^\star/\mathrm{se}-1.96)$: \HOpowFull{} at $r^\star=\TrFluG$ (the main-set estimate) and \HOpowHalf{} at half that value. These values were computed together with the result and did not affect the verdict.
+\paragraph{Power.} If all countries share a true partial correlation $r^\star$ ($\tau^2=0$), $\bar z$ is approximately normal with mean $\operatorname{artanh}r^\star$ and standard error $(\sum_i(n_i'-3))^{-1/2}=\HOsumN^{-1/2}=\HOse$ for the held-out set. The test confirms when $\bar z-1.96\,\mathrm{se}>0$, with probability $\Phi(\operatorname{artanh}r^\star/\mathrm{se}-1.96)$: \HOpowFull{} at $r^\star=\TrFluG$ (the main-set estimate) and \HOpowHalf{} at half that value. With the between-country heterogeneity that the held-out analysis then showed (standard error \ZHOseTau, read off its DerSimonian--Laird interval), the power is \ZHOpowFullTau{} and \ZHOpowHalfTau. These values were computed together with or after the result and did not affect the verdict.
 
 \paragraph{Result.} The pooled partial correlation of $\hat G$ was \HOG{} (95\,\% interval \HOGLo{} to \HOGHi, $\hat\tau^2=\HOGTau$, \HOseasons{} seasons in total): not confirmed. Leaving out one country at a time gave pooled values from \HOlooMin{} to \HOlooMax, none with an interval excluding zero.
 
@@ -346,9 +398,22 @@ By the Frisch--Waugh--Lovell theorem, the slope of $e^y$ on $e^x$ equals the coe
 \FloatBarrier
 \section{Adjustment for testing volume}\label{sec:s-testing}
 
-\paragraph{Variables and seasons.} For each season, $B$ is the logarithm of the number of specimens processed in the 28 assessment weeks and $T$ the logarithm of the number processed in the 52 outcome weeks. A season was kept if specimens were reported in every assessment week and in at least 48 of the 52 outcome weeks; a country was kept if at least six such seasons remained. These rules, the covariates and the reading rule were written into the header of \texttt{s6\_testing\_adjustment.py} before it was run. Of the 15 main countries, Japan and Sweden report no specimen numbers and Niger had only 3 usable seasons (5 with the original influenza windows); of the 15 held-out countries, England reports none, and Cameroon and Togo had 4 and 5 usable seasons. This left \TTnMain{} main and \TTnHold{} held-out countries.
+\paragraph{Variables and seasons.} For each season, $B$ is the logarithm of the number of specimens processed in the assessment weeks (28 under the main protocol, 35 under the original) and $T$ the logarithm of the number processed in the 52 outcome weeks. A season was kept if specimens were reported in every assessment week and in at least 48 of the 52 outcome weeks; a country was kept if at least six such seasons remained. These rules, the covariates and the reading rule were written into the analysis script before it was run. Of the 15 main countries, Japan and Sweden report no specimen numbers, and Germany and Niger had fewer than six usable seasons after the specimen audit (section~\ref{sec:s-checks2}): \RvSeasGerMain{} and \RvSeasNigMain{} under the main protocol, \RvSeasGerRS{} and \RvSeasNigRS{} under the original protocol. Of the 15 held-out countries, England reports none. The different assessment period of the original protocol changes which other held-out countries reach six seasons: under the main protocol Cameroon (\RvSeasCamMain) and Togo (\RvSeasTogMain) fall short and France (\RvSeasFraMain) does not; under the original protocol France (\RvSeasFraRS) falls short and Cameroon (\RvSeasCamRS) and Togo (\RvSeasTogRS) do not. This left \RvTestMainMain{} main and \RvTestMainHold{} held-out countries under the main protocol and \RvTestRSMain{} and \RvTestRSHold{} under the original protocol (23 and 24 in all), with \RvTestMinMain--\RvTestMaxMain{} seasons each.
 
-\paragraph{Partial correlation given several covariates.} Let $C$ be the matrix whose columns are a constant and the covariates ($B$ and $T$, or $B$, $T$ and season year) for the seasons of one country. The residuals $e^x=x-C(C^\top C)^{-1}C^\top x$ and $e^y$ likewise are uncorrelated with every covariate, and the partial correlation is the correlation of $e^x$ and $e^y$, as in section~\ref{sec:s-holdout}. With $p$ covariates the effective sample size is $n_i-p$, so $v_i=1/(n_i-p-3)$. The script checks that this equals the value from the inverse of the correlation matrix, $-P_{xy}/\sqrt{P_{xx}P_{yy}}$ with $P$ the inverse of the correlation matrix of $(x,y,\text{covariates})$, to within $10^{-8}$.
+\paragraph{Growth of testing.} The fold changes in the main text use countries with at least six complete years of specimen data (48 or more weeks), the first of them in 2012 or earlier and at least two in 2017--2019: \FFoldN{} countries. Each country's mean over 2017--2019, and over 2023--2025 where available, is divided by its mean over its first three complete years; the text gives the medians (file \texttt{data/derived/f5\_fold\_change.csv}). Figure~\ref{M-fig:five}a shows all \RvSpecK{} countries with complete years.
+
+\paragraph{Why $B$ and not $T$.} Figure~\ref{fig:s-dag} sets out the assumption behind the primary adjustment.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figS2_causal.png}
+\caption{Assumed causal structure of the testing adjustment (acyclic). Unobserved: the surveillance trend $U$, the susceptible pool $S$ and true pre-season and in-season infections; observed: pre-season tests $B$, the pre-season counts from which the proxy and mean incidence are computed, the observed season size and outcome-period tests $T$. $U$ raises both the pre-season counts and the observed season size, so it can create a correlation without the pool. $B$ is a measured descendant of $U$: adjusting for it can weaken that confounding path but does not block it, and cannot identify $U$, or testing, as its cause. Dashed: testing also responds to influenza already circulating, so adjusting for $B$ can remove some real signal of the pool (the matched simulations, section~\ref{sec:s-matched}, measure how much), and $T$ responds to the epidemic being predicted, so adjusting for $T$ would remove part of the outcome. Other surveillance changes (new sites, laboratory methods, case definitions) act through $U$ and are only partly reflected in $B$.}
+\label{fig:s-dag}
+\end{figure}
+
+\paragraph{Country groups after adjustment.} The adjusted values by country group are in table~\ref{tab:s-groups}. Under the original protocol the proxy given $B$ was \RvGrpRSMnB{} [\RvGrpRSMnBLo, \RvGrpRSMnBHi] in the \RvGrpRSMnBK{} main countries and \RvGrpRSHoB{} [\RvGrpRSHoBLo, \RvGrpRSHoBHi] in the \RvGrpRSHoBK{} held-out countries; under the main protocol, \RvGrpMainMnB{} and \RvGrpMainHoB. The difference between the two groups was tested on Fisher's scale: $z=(\bar z_{\rm main}-\bar z_{\rm held\text{-}out})/\sqrt{\mathrm{se}_{\rm main}^2+\mathrm{se}_{\rm held\text{-}out}^2}$, with each standard error read off its DerSimonian--Laird 95\,\% interval as (upper $-$ lower)$/(2\times1.96)$ on Fisher's scale, and a two-sided normal $p$: \RvGrpRSBDiffP{} under the original protocol and \RvGrpMainBDiffP{} under the main protocol. Recomputing from intervals rounded to two decimals gives a slightly different value. This is one of several possible subgroup comparisons and is descriptive. Given $B$ and year the main countries' value falls to \RvGrpRSMnBY.
+
+\paragraph{Partial correlation given several covariates.} Let $C$ be the matrix whose columns are a constant and the covariates ($B$ and $T$, or $B$, $T$ and season year) for the seasons of one country. The residuals $e^x=x-C(C^\top C)^{-1}C^\top x$ and $e^y$ likewise are uncorrelated with every covariate, and the partial correlation is the correlation of $e^x$ and $e^y$, as in section~\ref{sec:s-holdout}. With $p$ covariates the Fisher-$z$ variance is $v_i=1/(n_i-p-3)$. The script checks that this equals the value from the inverse of the correlation matrix, $-P_{xy}/\sqrt{P_{xx}P_{yy}}$ with $P$ the inverse of the correlation matrix of $(x,y,\text{covariates})$, to within $10^{-8}$.
 
 \paragraph{Reading rule.} Fixed before the run: the testing explanation is \emph{supported} if the pooled correlations of $\log$ size with $T$ and of $\log\Iavg$ with $B$ are positive with intervals excluding zero, and neither $\lavg$ nor $\Iavg$ keeps a pooled partial correlation of at least 0.30 with an interval excluding zero given $B$ and $T$; \emph{not supported} if either keeps one; otherwise \emph{unclear}. The verdict was: \TTverdict.
 
@@ -361,26 +426,26 @@ By the Frisch--Waugh--Lovell theorem, the slope of $e^y$ on $e^x$ equals the coe
 \resizebox{\textwidth}{!}{\input{tables/s6_testing_table.tex}}
 \end{table}
 
- Within these countries the number of specimens tested followed season year closely (median within-country correlation \TTyrB{} in the assessment weeks and \TTyrT{} in the outcome weeks, original influenza windows), so adjusting for testing alone and for year alone remove overlapping but not identical trends. This explains why the proxy with the original influenza windows kept a correlation near 0.3 under either adjustment alone (\TrRSLam{} given year; \TTAdjLamRS{} given testing, interval \TTAdjLamRSLoExact{} to \TTAdjLamRSHi, HKSJ \PRTestRSLamHkLo{} to \PRTestRSLamHkHi, permutation $p$ \PRTestRSLamPerm) and only \TTAdjYLamRS{} under both.
+ Within these countries the number of specimens tested followed season year closely (median within-country correlation \TTyrB{} in the assessment weeks and \TTyrT{} in the outcome weeks, original influenza windows), so adjusting for testing alone and for year alone remove overlapping but not identical trends. This explains why the proxy with the original influenza windows kept a correlation near 0.3 under either adjustment alone (\TrRSLam{} given year; \TTAdjLamRS{} given testing, interval \TTAdjLamRSLo{} to \TTAdjLamRSHi, HKSJ \PRTestRSLamHkLo{} to \PRTestRSLamHkHi, permutation $p={}$\PRTestRSLamPerm) and only \TTAdjYLamRS{} under both.
 
-\paragraph{A nominal result we do not interpret.} The partial correlation of $\hat G$ given testing and season year in the held-out countries was \TTAdjYGHold{} (\TTAdjYGHoldLo{} to \TTAdjYGHoldHi), from \TTAdjYGHoldK{} countries; with three covariates and 7--9 seasons per country each country contributes 3--5 effective degrees of freedom. It is one of 48 secondary pooled values in table~\ref{tab:s-testing8}, was not specified in advance, and in the same countries the pre-specified test of $\hat G$ given year alone gave \HOG. We regard it as a chance finding.
+\paragraph{A nominal result we do not interpret.} The partial correlation of $\hat G$ given testing and season year in the held-out countries was \TTAdjYGHold{} (\TTAdjYGHoldLo{} to \TTAdjYGHoldHi), from \TTAdjYGHoldK{} countries; with three covariates and 7--9 seasons per country each country has a Fisher-$z$ information weight $n-p-3$ of only 1--3. It is one of 48 secondary pooled values in table~\ref{tab:s-testing8}, comes from fewer countries than the \TTnHold{} held-out countries of the testing sample because with three covariates a country needs at least seven seasons ($n-p-3>0$), was not specified in advance, and in the same countries the pre-specified test of $\hat G$ given year alone gave \HOG. We regard it as a chance finding.
 
 \FloatBarrier
 \section{Precision of the growth term and placement of the assessment windows}\label{sec:s-gprec}
 
-\paragraph{Precision.} $\hat G=\mathrm{e}^{\hat b}-1$, where $\hat b$ is the least-squares slope of $\log(y_t+0.5)$ on week over the $n=\NWblock$ assessment weeks. If $y_t$ is Poisson with mean $\mu$, the delta method gives $\mathrm{Var}(\log y_t)\approx\mu\cdot(1/\mu)^2=1/\mu$. The slope of a regression on equally spaced times has variance $\sigma^2/\sum_t(t-\bar t)^2$, and $\sum_{t=1}^n(t-\bar t)^2=n(n^2-1)/12$, so
+\paragraph{Precision.} $\hat G=\mathrm{e}^{\hat b}-1$, where $\hat b$ is the least-squares slope of $\log(y_t+0.5)$ on week over the $n=\NWblock$ assessment weeks. If $y_t$ is Poisson with mean $\mu$, the delta method gives $\mathrm{Var}(\log(y_t+0.5))\approx\mu/(\mu+0.5)^2\approx1/\mu$; the approximation is rough below a few cases a week, where the offset and the discreteness of the counts matter, and it ignores autocorrelation, so the values below are a guide to the order of magnitude and cannot rule out noise as a contributor. The slope of a regression on equally spaced times has variance $\sigma^2/\sum_t(t-\bar t)^2$, and $\sum_{t=1}^n(t-\bar t)^2=n(n^2-1)/12$, so
 \[
 \mathrm{se}(\hat b)\approx\sqrt{\frac{12}{n(n^2-1)}}\,\frac{1}{\sqrt\mu}=\frac{0.0234}{\sqrt\mu}\qquad(n=28).
 \]
-For small $\hat b$, $\mathrm{se}(\hat G)\approx\mathrm{se}(\hat b)$. At the median weekly counts of the main and held-out countries (\MainMedCount{} and \HOmedCount), this is \GseMain{} and \GseHold{} per week. Between seasons $\hat G$ had standard deviation \GsdMain{} (main) and \GsdHold{} (held-out), ten or more times larger. Sampling noise is therefore not why $\hat G$ failed the held-out test.
+For small $\hat b$, $\mathrm{se}(\hat G)\approx\mathrm{se}(\hat b)$. At the median weekly counts of the main and held-out countries (\MainMedCount{} and \HOmedCount), this is \GseMain{} and \GseHold{} per week. Between seasons $\hat G$ had standard deviation \GsdMain{} (main) and \GsdHold{} (held-out), ten or more times larger. Within-season sampling noise alone is therefore unlikely to explain why $\hat G$ failed the held-out test, though this calculation ignores autocorrelation within windows and does not rule out other estimation problems.
 
-\paragraph{Where the windows lie.} $\hat G$ was negative, meaning that counts fell over the 28 assessment weeks, in \FallMain\,\% of main-protocol seasons (median \GmedMain{} per week; interquartile range \GiqrMainLo{} to \GiqrMainHi), \FallHold\,\% of held-out seasons (median \GmedHold), \FallRS\,\% of seasons with the original influenza windows (median \GmedRS) and \FallDen\,\% of dengue seasons (median \GmedDen). The median $\lamhat$ in main-protocol windows was \LamMedMain. With an onset placed half-way up the seasonal rise and a lead of 16 weeks, the 28 weeks before the lead begin, in most countries, during the decline from the previous season's peak. Here $G_t=m_t-1+\iota/\mu_t$ (Corollary~\ref{cor:s-decomp}) is set mainly by how fast the previous season dies out, whereas Proposition~\ref{prop:G} relates the growth near the next season's onset to the susceptible pool. The pre-specified $\hat G$ therefore measured the wrong part of the inter-season period for the purpose for which the theory proposed it. The hypothesis for $\hat G$ was formed when we believed, wrongly, that these windows lie on the rising arm.
+\paragraph{Where the windows lie.} $\hat G$ was negative, meaning that counts fell over the 28 assessment weeks, in \FallMain\,\% of main-protocol seasons (median \GmedMain{} per week; interquartile range \GiqrMainLo{} to \GiqrMainHi), \FallHold\,\% of held-out seasons (median \GmedHold), \FallRS\,\% of seasons with the original influenza windows (median \GmedRS) and \FallDen\,\% of dengue seasons (median \GmedDen). These shares are for the main set; over all 30 countries they are \YFallRS\,\% (original protocol) and \YFallMain\,\% (main protocol), the values quoted in the main text. The median $\lamhat$ in main-protocol windows was \LamMedMain. With an onset placed half-way up the seasonal rise and a lead of 16 weeks, the 28 weeks before the lead begin, in most countries, during the decline from the previous season's peak. Here $G_t=m_t-1+\iota/\mu_t$ (Corollary~\ref{cor:s-decomp}) is set mainly by how fast the previous season dies out, whereas Proposition~\ref{prop:G} relates the growth near the next season's onset to the susceptible pool. The pre-specified $\hat G$ therefore measured the wrong part of the inter-season period for the purpose for which the theory proposed it. The hypothesis for $\hat G$ assumed, without checking, that these windows lie on the rising arm.
 
 \paragraph{Growth term in simulation.} In the simulated trough-and-rise blocks, where the theory's argument applies, $\hat G$ ranked the susceptible fraction with mean Spearman correlation \SGgLow, \SGgMid{} and \SGgHigh{} at about 5, 30 and 250 cases per week (table~\ref{tab:s-simgrid}).
 
 \FloatBarrier
 \section{Works citing the original paper}\label{sec:s-citing}
-On 13 December 2026 we retrieved from OpenAlex the list of works citing \cite{Rypdal2019} (OpenAlex work W2947585147; the list returned \CSn{} works, while the record's citation count was 42). Each work was placed in one of three categories: it cites the paper only (for example in a list of approaches to early warning); it uses the proxy as a measure of the susceptible pool in its own analysis; or it tests, extends or critiques the estimator. A work was coded from its title where the title made the category clear (\CStitle{} works, including 25 on COVID-19 forecasting or early warning), otherwise from its abstract, and from its full text where the abstract was not enough. Table~\ref{tab:s-cite} gives the counts; the coded list is \texttt{data/raw/openalex/rs2019\_citing\_2026-12-13.csv}, and \texttt{s6\_citation\_screen.py} recounts it. The three works that use the proxy are \cite{Nova2021} (full text), \cite{Ni2023} (abstract) and a 2026 preprint (abstract). OpenAlex coverage is incomplete, so these counts describe the indexed literature only.
+On 13 December 2026 we retrieved from OpenAlex the list of works citing \cite{Rypdal2019} (OpenAlex work W2947585147; the list returned \CSn{} works, while the record's citation count was 42). Each work was placed in one of three categories: it cites the paper only (for example in a list of approaches to early warning); it uses the proxy as a measure of the susceptible pool in its own analysis; or it tests, extends or critiques the estimator. A work was coded from its title where the title made the category clear (\CStitle{} works, including 25 on COVID-19 forecasting or early warning), otherwise from its abstract, and from its full text where the abstract was not enough. Table~\ref{tab:s-cite} gives the counts; the coded list is \texttt{data/raw/openalex/rs2019\_citing\_2026-12-13.csv}, and a script recounts it. The three works that use the proxy are \cite{Nova2021} (full text), \cite{Ni2023} (abstract) and a 2026 preprint (abstract). OpenAlex coverage is incomplete, so these counts describe the indexed literature only.
 
 \begin{table}[!htbp]
 \centering\small
@@ -392,19 +457,26 @@ On 13 December 2026 we retrieved from OpenAlex the list of works citing \cite{Ry
 \FloatBarrier
 \section{Post hoc analyses: protocols, pre-season testing, persistence, forward-in-time test and falling counts}\label{sec:s-stage9}
 
-\paragraph{Why these analyses.} A self-review of an earlier draft, and then an independent review, found weaknesses that a referee could raise. (i)~Adjusting for $T$, the specimens tested in the outcome weeks, may over-adjust, because a larger epidemic causes more testing; $T$ is then partly a consequence of the outcome, and conditioning on it can remove real signal. (ii)~The main protocol transfers the dengue protocol of \cite{Rypdal2019} to influenza, whereas their own influenza protocol was only a sensitivity analysis, and their onsets were dynamic. (iii)~Our influenza data overlap theirs, which also came from the WHO database \cite{Deyle2016}. (iv)~The ranking simulation used rising blocks, whereas the data's windows mostly fall. The script \texttt{s7\_robustness.py} has its reading rules in its header, written before it was first run.
+\paragraph{Why these analyses.} After the main results, four weaknesses were identified. (i)~Adjusting for $T$, the specimens tested in the outcome weeks, may over-adjust, because a larger epidemic causes more testing; $T$ is then partly a consequence of the outcome, and conditioning on it can remove real signal. (ii)~The main protocol transfers the dengue protocol of \cite{Rypdal2019} to influenza, whereas their own influenza protocol was only a sensitivity analysis, and their onsets were dynamic. (iii)~Our influenza data overlap theirs, which also came from the WHO database \cite{Deyle2016}. (iv)~The ranking simulation used rising blocks, whereas the data's windows mostly fall. The reading rules of these analyses were written into the script before it was first run.
 
-\paragraph{Protocols.} \texttt{s7\_protocols.py} builds the seasons of all 30 countries under three protocols and checks that the main and original-influenza seasons reproduce the earlier season tables exactly. In the dynamic-onset protocol, $\lamhat_t$ is computed from 30-pair windows; its trailing five-week mean $\tilde\lambda_t$ uses no future data; and the onset of a season is the first week within 13 weeks of the typical onset at which $\tilde\lambda$ crosses from below 1 to 1 or above, with onsets at least 52 weeks apart so that outcome windows never overlap (a first version used 40 weeks). Rypdal and Sugihara define onset dynamically from a smoothed local multiplier but do not give the smoothing, so this rule is ours. It yields usable seasons in \ZDynAllRawLamK{} countries.
+\paragraph{Protocols.} We built the seasons of all 30 countries under three protocols and checked that the main and original-influenza seasons reproduce the earlier season tables exactly. In the dynamic-onset protocol, $\lamhat_t$ is computed from 30-pair windows; its trailing five-week mean $\tilde\lambda_t$ uses no future data; and the onset of a season is the first week within 13 weeks of the typical onset at which $\tilde\lambda$ crosses from below 1 to 1 or above, with onsets at least 52 weeks apart so that outcome windows never overlap (a first version used 40 weeks). Rypdal and Sugihara smooth the multiplier with a 10-week moving average without saying whether it is trailing or centred; the run above used a 5-week trailing mean and yields usable seasons in \ZDynAllRawLamK{} countries. Their influenza Methods describe ``an assessment interval of 5 weeks (includes incidence values beginning 35 weeks prior to an outbreak)'' and say the proxy ``is made 5 weeks prior''. Our reading (5 window ends, the last one week before onset) matches the 35 weeks; a 5-week lead would need data from 39 weeks before onset, but the second phrase supports it. Table~\ref{tab:s-protvar} therefore gives the published 10-week smoothing, trailing and centred, the 5-week lead with our onset and with the dynamic onset, and the two runs above (file \texttt{data/derived/s12f\_protocol\_sensitivity.csv}). The dynamic rule keeps only \PvDynKMin--\PvDynKMax{} countries with enough seasons, and the proxy's raw association moves from \PvDynRawMin{} to \PvDynRawMax{} between versions; mean incidence (\PvDynIMin--\PvDynIMax{} in the dynamic versions, \PvAllIMin--\PvAllIMax{} in all six) predicts better in all six versions, with the 95\,\% interval of the difference in correlations excluding zero in \PvNDiffBelow{} (nominal; no multiplicity adjustment), and no version keeps a positive association given $B$ whose interval excludes zero. ``Six versions'' means all rows of the table, including the two runs above, whose intervals are the stored ones of the main text. Onset is taken at the first week with $\tilde\lambda_{t-1}<1\le\tilde\lambda_t$, our adaptation of the published crossing above 1; no smoothed value equals 1 exactly in any version or country, so a strict rule gives the same onsets (file \texttt{data/derived/s12h\_onset\_equality.csv}). Centred smoothing uses weeks after the crossing, so it is retrospective and could not be used in real time. The dynamic versions keep different countries and seasons, so their correlations are not computed on one common sample.
 
-\paragraph{Pre-season testing as the primary adjustment.} If testing responds partly to the epidemic, the causal picture is: trend in testing $\to B$, $T$; $B\to$ pre-season counts $\to$ predictors; epidemic size $\to T$. Conditioning on $B$ blocks the path through pre-season testing without conditioning on a consequence of the outcome. $B$ itself may respond to influenza circulating before the season, so adjusting for it is conservative in the other direction. We therefore report $B$ alone as primary and $B$ with year, and $B$ with $T$, as sensitivity analyses.
+\begin{table}[!htbp]
+\centering\small
+\caption{The proxy and mean incidence under the readings of the published influenza protocol that we tested (centred smoothing with a 5-week lead was not tested): pooled $r$ [95\,\% interval] (countries) with next-season size, all countries. Difference: $r(\langle\hat\lambda\rangle)-r(\langle I\rangle)$ with a bootstrap interval over countries. Given $B$: testing sample.}
+\label{tab:s-protvar}
+\resizebox{\textwidth}{!}{\input{tables/s12g_protocol_table.tex}}
+\end{table}
+
+\paragraph{Pre-season testing as the primary adjustment.} In the causal picture of figure~\ref{fig:s-dag}, an unmeasured surveillance trend raises $B$, $T$, the pre-season counts and the observed season size, and $T$ also responds to the epidemic being predicted. Adjusting for $B$, a measured descendant of the trend that comes before the outcome, can weaken the confounding path but not block it, and does not condition on a consequence of the outcome as adjusting for $T$ would. $B$ itself may respond to influenza circulating before the season, so adjusting for it can also remove real signal. We therefore report $B$ alone as primary and $B$ with year, and $B$ with $T$, as sensitivity analyses (figure~\ref{fig:s-dag}). In the 11 main countries, where the first analysis ($B$ and $T$) had been run, the change of adjustment made no difference to the original-protocol proxy (\RvGrpRSMnBT{} given $B$ and $T$, \RvGrpRSMnB{} given $B$); its pooled value near zero arises when the held-out countries are added (\RvGrpRSHoB{} given $B$; table~\ref{tab:s-groups}).
 
 \paragraph{Comparison with mean incidence.} For each protocol, the per-country raw correlations of $\lavg$ and $\Iavg$ with size were pooled separately, and the difference of the pooled values was computed in \ZNboot{} bootstrap samples of countries; the 2.5th and 97.5th percentiles give the interval.
 
-\paragraph{Permutation nulls.} The within-country shuffle assumes that seasons are exchangeable. The circular shift rotates each country's outcomes by a random offset, which keeps their order, trends and autocorrelation. Because season sizes are skewed and trending, neither null need be centred exactly on zero, so both $p$-values are two-sided from each null's own distribution (\ZNperm{} draws). The machinery is checked on synthetic countries with independent normal data, where the shuffle null is centred to within 0.02.
+\paragraph{Permutation nulls.} The within-country shuffle assumes that seasons are exchangeable. The circular shift rotates each country's outcomes by a random offset, which keeps their cyclic order, and so their autocorrelation up to the wrap-around from last to first season, but breaks their alignment with a trend in season year. In each draw the raw outcomes are shuffled or rotated and then residualised on the covariates, against fixed predictor residuals (section~\ref{sec:s-status}); with covariates this is not an exact conditional test, so both are descriptive checks. Because season sizes are skewed and trending, neither null need be centred exactly on zero, so both $p$-values are two-sided from each null's own distribution (\ZNperm{} draws). The machinery is checked on synthetic countries with independent normal data, where the shuffle null is centred to within 0.02.
 
-\paragraph{Persistence.} The assessment period of a season lies inside the outcome window of the previous season, so both predictors may simply track the previous season's size. \texttt{s7\_protocols.py} records the log size of the previous season, where the previous season year is in the table, and \texttt{s7\_robustness.py} uses it as a baseline predictor and as a covariate. Requiring consecutive seasons removes seasons after gaps, including the COVID-19 years, so fewer countries contribute.
+\paragraph{Persistence.} The assessment period of a season lies inside the outcome window of the previous season, so both predictors may simply track the previous season's size. We recorded the log size of the previous season, where the previous season year is in the table, and used it as a baseline predictor and as a covariate. Requiring consecutive seasons removes seasons after gaps, including the COVID-19 years, so fewer countries contribute.
 
-\paragraph{Forward-in-time test.} Deyle et al.\ \cite{Deyle2016} were published online on 31 October 2016, so seasons whose assessment period starts on or after 1 November 2016 cannot have been in the influenza data of \cite{Rypdal2019}. A country contributes 3--6 such seasons. Within each country, the mean (and, where stated, the slope on year or on $B$) is removed from predictor and outcome; the residuals are scaled to unit standard deviation; and the stacked residuals are correlated. The Fisher interval uses $N-k(1+p)-2$ degrees of freedom for $N$ seasons, $k$ countries and $p$ covariates, and a within-country shuffle gives a $p$-value. A first version did not scale the residuals; in it, a few countries with large counts dominated, and the proxy's raw correlation was \ZFMainRawLamUn{} (main) and \ZFRSRawLamUn{} (original influenza protocol), against \ZFMainRawLam{} and \ZFRSRawLam{} scaled. We changed the method after seeing that result, and report both (table~\ref{tab:s-forward}). In both versions the proxy has no association given $B$.
+\paragraph{Forward-in-time test.} Deyle et al.\ \cite{Deyle2016} were published online on 31 October 2016, so seasons whose assessment period starts on or after 1 November 2016 cannot have been in the influenza data of \cite{Rypdal2019}. A country contributes 3--6 such seasons. Within each country, the mean (and, where stated, the slope on year or on $B$) is removed from predictor and outcome; the residuals are scaled to unit standard deviation; and the stacked residuals are correlated. The Fisher interval uses $N-k(1+p)-2$ degrees of freedom for $N$ seasons, $k$ countries and $p$ covariates, and shuffling the outcome residuals within each country gives a $p$-value. A first version did not scale the residuals; in it, a few countries with large counts dominated, and the proxy's raw correlation was \ZFMainRawLamUn{} (main) and \ZFRSRawLamUn{} (original influenza protocol), against \ZFMainRawLam{} and \ZFRSRawLam{} scaled. We changed the method after seeing that result, and report both (table~\ref{tab:s-forward}). In the unscaled version the Fisher intervals of mean incidence exclude zero while its permutation $p$ does not: the Fisher interval treats the stacked seasons as independent, whereas the permutation keeps each country's values together, and a few large countries dominate the unscaled correlation. We report both. In both versions the proxy has no association given $B$.
 
 \begin{table}[!htbp]
 \centering\small
@@ -413,7 +485,7 @@ On 13 December 2026 we retrieved from OpenAlex the list of works citing \cite{Ry
 \resizebox{\textwidth}{!}{\input{tables/s7_forward_table.tex}}
 \end{table}
 
-\paragraph{Falling counts.} \texttt{s7\_sim\_decline.py} repeats the ranking on 28-week blocks that start at the peak of transmission ($\beta_k=2\{1+0.3\cos(2\pi k/52)\}$), with the susceptible fraction $s\sim U[0.25,0.38]$ fixed within the block. The starting count is $F$ times the import-sustained level, with $F$ log-uniform on $[10,50]$ and independent of $s$. The simulator is checked against Theorem~2 (largest difference 0.0004). Table~\ref{tab:s-decline} gives the results. A first version of that check expected the proxy to rank $s$ well at very large counts. It ranked $s$ backwards, for the reason given at the end of section~\ref{M-sec:thm2} of the main text: with a smaller multiplier the counts reach the import plateau sooner. That version was replaced by the direct check against Theorem~2.
+\paragraph{Falling counts.} We repeated the ranking on 28-week blocks that start at the peak of transmission ($\beta_w=2\{1+0.3\cos(2\pi w/52)\}$), with the susceptible fraction $s\sim U[0.25,0.38]$ fixed within the block. The starting count is $F$ times the import-sustained level, with $F$ log-uniform on $[10,50]$ and independent of $s$. The simulator is checked against Theorem~2 (largest difference 0.0004). Table~\ref{tab:s-decline} gives the results. A first version of that check expected the proxy to rank $s$ well at very large counts. It ranked $s$ backwards, for the reason given at the end of section~\ref{M-sec:thm2} of the main text: with a smaller multiplier the counts reach the import plateau sooner. That version was replaced by the direct check against Theorem~2.
 
 \begin{table}[!htbp]
 \centering\small
@@ -422,8 +494,23 @@ On 13 December 2026 we retrieved from OpenAlex the list of works citing \cite{Ry
 \input{tables/s7_decline_table.tex}
 \end{table}
 
-\paragraph{All post hoc pooled values.} Table~\ref{tab:s-groups} lists every value by protocol, country group and adjustment.
+\paragraph{All post hoc pooled values.} Table~\ref{tab:s-groups} lists every value by protocol, country group and adjustment. Figure~\ref{fig:s-forest} shows the per-country correlations under the main protocol. Table~\ref{tab:s-logsize} repeats the proxy's main values with log season size as the outcome, and table~\ref{tab:s-het} gives the heterogeneity of the main pooled correlations. The proxy's adjusted values are most heterogeneous under the original protocol given $B$ ($I^2=\RvHetRSLamBIsq$), the case in which the main and held-out countries differ (main text, section~\ref{M-sec:res-testing}).
 
+\begin{table}[!htbp]
+\centering\small
+\caption{The proxy with log season size as the outcome: pooled $r$ [95\,\% interval] (countries). File \texttt{data/derived/s7\_pooled.csv}.}
+\label{tab:s-logsize}
+\input{tables/s12_logsize_table.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Heterogeneity between countries of the main pooled correlations: Cochran's $Q$ with its $p$-value, $I^2$ and the DerSimonian--Laird $\hat\tau^2$ on Fisher's scale, all 30 countries (raw, given year) or the testing sample (given $B$; given $B$ and year). File \texttt{data/derived/s12\_heterogeneity.csv}.}
+\label{tab:s-het}
+\input{tables/s12_het_table.tex}
+\end{table}
+
+\FloatBarrier
 {\footnotesize
 \input{tables/s7_groups_table.tex}}
 
@@ -436,11 +523,15 @@ On 13 December 2026 we retrieved from OpenAlex the list of works citing \cite{Ry
 
 \FloatBarrier
 \section{Coupled multi-year simulation}\label{sec:s-coupled}
-\paragraph{Why.} The single-block simulations cannot represent the coupling between seasons: a large epidemic raises the counts on its decline, from which the next season's proxy is computed, and also depletes the susceptible pool. A falling-block simulation that drew the starting level independently of the pool (table~\ref{tab:s-decline}) therefore favoured mean incidence by construction, as an independent reviewer pointed out. It is superseded by the model below.
+\paragraph{Why.} The single-block simulations cannot represent the coupling between seasons: a large epidemic raises the counts on its decline, from which the next season's proxy is computed, and also depletes the susceptible pool. A falling-block simulation that drew the starting level independently of the pool (table~\ref{tab:s-decline}) therefore favoured mean incidence by construction. It is superseded by the model below.
 
-\paragraph{Model.} \texttt{s8\_sim\_fullseason.py}: weekly infections with $\beta_w=1.6\{1+0.35\cos(2\pi w/52)\}$, $x_{t+1}\sim\mathrm{Poisson}(\beta_wS_tx_t/N+\iota_y)$ capped at $S_t$, $S_{t+1}=S_t-x_{t+1}$, $N=10^6$. At week 30 of each year a fraction $d_y\sim U[0.15,0.35]$ of the non-susceptible population returns to $S$ (partial reset, as by antigenic drift). Imports are $\iota_y=200L_y$, with $L_y$ log-normal with mean one and coefficient of variation $c$, and reports are $y_t\sim\mathrm{Poisson}(\rho_yx_t)$. There are 30 burn-in years and 25 recorded years at 200 sites per scenario. The parameters were chosen only so that seasons look like influenza (annual epidemics peaking near week 5; season-size coefficient of variation about 0.35); they were not fitted to the data. Seasons and estimators are built by \texttt{ds\_seasons.seasons\_for}, exactly as for FluNet. Built-in checks verify that the susceptible balance closes, that the proxy equals a direct recomputation, and that the base scenario is influenza-like. Table~\ref{tab:s-fullseason} gives every value.
+\paragraph{Model.} Weekly infections with transmission periodic in calendar time,
+\[
+\beta_t=1.6\{1+0.35\cos(2\pi d_t/365.25)\},\qquad x_{t+1}\sim\mathrm{Poisson}(\beta_tS_tx_t/N+\iota_y),
+\]
+with $d_t$ the day of the year and $x_{t+1}$ capped at $S_t$, $S_{t+1}=S_t-x_{t+1}$, $N=10^6$. At week 30 of each year a fraction $f_y\sim U[0.15,0.35]$ of the non-susceptible population returns to $S$ (partial reset, as by antigenic drift). Imports are $\iota_y=200L_y$, with $L_y$ log-normal with mean one and coefficient of variation $c$, and reports are $y_t\sim\mathrm{Poisson}(\rho_yx_t)$, with $\rho_y=0.03$ in the base scenario (0.01 in the low-count scenario; rising from 0.015 to 0.06 where reporting rises). There are 30 burn-in years and 25 recorded years at 200 sites per scenario. The parameters were chosen only so that seasons look like influenza (annual epidemics peaking near week 5; season-size coefficient of variation about 0.35); they were not fitted to the data. Seasons and estimators are built with the same code as for FluNet. Built-in checks verify that the susceptible balance closes, that the proxy equals a direct recomputation, and that the base scenario is influenza-like. Table~\ref{tab:s-fullseason} gives every value.
 
-\paragraph{Scenarios added after the second review.} \emph{Strain}: the transmission rate is multiplied each year by a log-normal factor with coefficient of variation 0.15. \emph{Endogenous testing}: the reporting fraction rises four-fold over the 25 years, and the specimens tested each week are Poisson with mean $(300+4y_t)$ times the same trend, so that testing grows and responds to incidence; $B$ and $T$ are computed from these specimens exactly as in the data. \emph{Strong testing response}: as endogenous testing, with mean $(30+20y_t)$ times the trend, so that testing responds 25 times more strongly to influenza. The correlation of log mean incidence with $B$ within sites (quantity I\_B) is \YEndoMainIB{} and \YEndoStrMainIB{} under the main protocol in these two scenarios, against a pooled \TTIB{} in the data; the model's testing follows counts at least as closely as the data's. \emph{No coupling}: at each onset the susceptible fraction is drawn afresh from $U[0.45,0.65]$, independently of earlier seasons, as in the schematic of \cite{Rypdal2019}; with and without endogenous testing. Every scenario was analysed with the adjustments used for the data (none, year, $B$, $B$ and year) and, in the model only, the true reporting fraction.
+\paragraph{Further scenarios.} \emph{Strain}: the transmission rate is multiplied each year by a log-normal factor with coefficient of variation 0.15. \emph{Endogenous testing}: the reporting fraction rises four-fold over the 25 years, and the specimens tested each week are Poisson with mean $(300+4y_t)$ times the same trend, so that testing grows and responds to incidence; $B$ and $T$ are computed from these specimens exactly as in the data. \emph{Strong testing response}: as endogenous testing, with mean $(30+20y_t)$ times the trend, so that testing responds 25 times more strongly to influenza. The correlation of log mean incidence with $B$ within sites is \YEndoMainIB{} and \YEndoStrMainIB{} under the main protocol in these two scenarios, against a pooled \TTIB{} in the data; the model's testing follows counts at least as closely as the data's. \emph{No coupling}: at each onset the susceptible fraction is drawn afresh from $U[0.45,0.65]$, independently of earlier seasons, as in the schematic of \cite{Rypdal2019}; with and without endogenous testing. Every scenario was analysed with the adjustments used for the data (none, year, $B$, $B$ and year) and, in the model only, the true reporting fraction.
 
 \paragraph{Reading.} Under the original influenza protocol, whose last windows reach into the rise, the proxy tracks the pool and predicts next-season size with or without coupling; the association is the early-growth mechanism of \cite{Rypdal2019}. Under the main protocol, which ends 16 weeks before onset, the proxy carries information about the pool only through coupling. Adjustment for $B$ alone, with endogenous testing, makes mean incidence and the previous season's size negative predictors even without coupling (\YNullEndoMainISizeB{} and \YNullEndoMainPrevSizeB), so negative values of these in the data are not evidence of depletion. Under the main protocol $B$ acts as a suppressor in the coupled model: the proxy's correlation is \YEndoMainLamSize{} raw and \YEndoMainLamSizeB{} given $B$, because $B$ removes the part of the pre-season level that follows testing. After adjustment for $B$ and year, the proxy keeps \YEndoRSLamSizeBY{} (coupled) and \YNullEndoRSLamSizeBY{} (no coupling) under the original protocol, and \YEndoStrRSLamSizeBY{} with the strong testing response (5th--95th percentile over sites \YEndoStrRSLamSizeBYLo{} to \YEndoStrRSLamSizeBYHi).
 
@@ -451,43 +542,111 @@ On 13 December 2026 we retrieved from OpenAlex the list of works citing \cite{Ry
 \input{tables/s8_fingerprint_table.tex}
 \end{table}
 
-{\footnotesize
+\begin{landscape}
+{\footnotesize\setlength{\tabcolsep}{4pt}
 \input{tables/s8_fullseason_table.tex}}
+\end{landscape}
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{fig3_ranking.png}
-\caption{Ranking of the true susceptible fraction in simulated rising blocks (seasonal amplitude 0.3, reporting fraction 0.5); 300 sites of 20 seasons per scenario. Boxes: 25th--75th percentiles of the per-site Spearman correlation; whiskers: 5th--95th; line: median; white marker: mean; crosses: Theorem~2's prediction of the mean, computed only for the scenarios with varying imports (table~\ref{tab:s-rank}). (a)~About 30 and (b)~about 250 reported cases per week; $c$ is the coefficient of variation of imports between seasons.}
-\label{fig:s-rising}
-\end{figure}
 
 \FloatBarrier
 \section{Simulation matched to the data}\label{sec:s-matched}
-\paragraph{Why.} The coupled model of section~\ref{sec:s-coupled} averages per-site correlations over 200 identical sites with about 23 seasons and 20--45 reports a week, whereas the data pool 23--24 different countries with a median of about 8 seasons and \YMsCalRSCount{} positives a week (original protocol). An independent reviewer pointed out that the comparison was therefore not on the same design.
+\paragraph{Why.} The coupled model of section~\ref{sec:s-coupled} averages per-site correlations over 200 identical sites with about 23 seasons and 20--45 reports a week, whereas the data pool 23--24 different countries with a median of about 8 seasons and \YMsCalRSCount{} positives a week (original protocol). The comparison was therefore not on the same design.
 
-\paragraph{Design.} \texttt{s11\_matched\_sim.py}. For each protocol, the countries and seasons of the testing analysis (seasons with valid specimen counts; countries with at least six) define the panel. Each country is simulated with
+\paragraph{Design.} For each protocol, the countries and seasons of the testing analysis (seasons with valid specimen counts; countries with at least six) define the panel. Each country is simulated with
 \begin{itemize}
 \item its own season years, so that missing seasons and the 2020--22 gap are reproduced;
 \item a reporting fraction $\rho_c$ chosen in a pilot so that the median assessment-period count matches the country's (median ratio of simulated to observed count \YMsCalRSRatio{} and \YMsCalMainRatio);
-\item reporting and weekly specimens that follow the country's testing trajectory, $\rho_t=\rho_c\mathrm{e}^{L_c(\text{year})}$ and specimens $\sim\mathrm{Poisson}(\mathrm{e}^{L_c}(300+4y_t))$, where $L_c$ is the country's centred $B$ smoothed by a running median of three seasons, so that steps in testing are kept;
+\item reporting and weekly specimens that follow the country's testing trajectory, $\rho_t=\rho_c\mathrm{e}^{L_c(\text{year})}$ and specimens $\sim\mathrm{Poisson}(\mathrm{e}^{L_c}(300+4y_t))$, where $L_c$ is the country's centred $B$ smoothed by a running median of three seasons, so that steps in testing are kept. In a population of $10^6$, $\rho_t$ is a scale factor (reports per simulated infection), not a probability, and no cap is applied: it exceeds 1 in \RvRhoOverRS{} countries (original protocol) and \RvRhoOverMain{} (main), up to \RvRhoMaxRS, all with at least \RvRhoOverCountRS{} positives a week, where reporting noise is negligible;
 \item transmission periodic in calendar time with a year-specific phase shift $\phi_y\sim\mathcal N(0,\sigma^2)$ weeks; $\sigma$ was chosen from $\{0,2,4,6\}$ so that the within-country standard deviation of the peak week matches the data's (\YMsCalRSPeakSd{} weeks; $\sigma=\YMsCalRSSdPhi$).
 \end{itemize}
 Three scenarios: coupled (depletion and partial reset), uncoupled (susceptible fraction drawn from $U[0.45,0.65]$ at each reset) and artefact (susceptible fraction reset to 0.55 every year, so that season size varies only with imports, timing and chance and the counts carry no information about the pool). For each of 200 replicate panels the per-country (partial) correlations are pooled by DerSimonian--Laird with $v=1/(n-p-3)$, exactly as for the data. Built-in checks reproduce the data's pooled values from \texttt{s7\_pooled.csv}, verify the count calibration and the susceptible balance, and repeat two replicates exactly.
 
-\paragraph{Results.} Table~\ref{M-tab:matched} of the main text gives the comparison. Raw, all three scenarios cover the data's proxy correlation. Given $B$ and year, the coupled and uncoupled models give clearly positive values and the data fall below their 2.5th percentiles under the original protocol (one-sided $p$ \YMsCplRSLamBYP{} and \YMsUncRSLamBYP) and under the coupled main-protocol model ($p$ \YMsCplMainLamBYP); the uncoupled main-protocol model gives $p=\YMsUncMainLamBYP$. Given year alone the coupled model gives \YMsCplRSLamYr{} [\YMsCplRSLamYrLo, \YMsCplRSLamYrHi] against \YMsDataRSLamYr{} in the data's testing sample. The artefact model reproduces the adjusted values of the proxy but overstates the raw association of mean incidence (\YMsArtRSI{} and \YMsArtMainI{} against \ZRSAllTRawI{} and \ZMainAllTRawI). File \texttt{data/derived/s11\_matched\_summary.csv}.
+\paragraph{Results.} Table~\ref{M-tab:matched} of the main text gives the comparison. Raw, all three scenarios cover the data's proxy correlation. Given $B$ and year, the coupled and uncoupled models give clearly positive values and the data fall below their 2.5th percentiles under the original protocol (one-sided $p$ \YMsCplRSLamBYP{} and \YMsUncRSLamBYP) and under the coupled main-protocol model ($p={}$\YMsCplMainLamBYP); the uncoupled main-protocol model gives $p=\YMsUncMainLamBYP$ given $B$ and year and \YMsUncMainLamBP{} given $B$ alone (table~\ref{tab:s-matched} gives every one-sided $p$). Given year alone the coupled model gives \YMsCplRSLamYr{} [\YMsCplRSLamYrLo, \YMsCplRSLamYrHi] against \YMsDataRSLamYr{} in the data's testing sample. The artefact model reproduces the adjusted values of the proxy but overstates the raw association of mean incidence (\YMsArtRSI{} and \YMsArtMainI{} against \ZRSAllTRawI{} and \ZMainAllTRawI). File \texttt{data/derived/s11\_matched\_summary.csv}.
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Matched simulation and data, proxy and mean incidence (the main-text table shows the proxy). Means over 200 replicate panels with 2.5th--97.5th percentiles.}
+\caption{Matched simulation and data, proxy and mean incidence (the main-text table shows the proxy). Means over 200 replicate panels with 2.5th--97.5th percentiles and, after the semicolon, the one-sided $p$ (share of replicates at or below the data).}
 \label{tab:s-matched}
 \resizebox{\textwidth}{!}{\input{tables/s11_matched_table.tex}}
 \end{table}
 
-\paragraph{Sensitivity analyses of the data.} \texttt{s11\_data\_sensitivity.py}. (1)~Countries with a median of at least 10 positives a week in the assessment period: given $B$ and year the proxy was \YSeHcRSLamBY{} [\YSeHcRSLamBYLo, \YSeHcRSLamBYHi] (\YSeHcRSLamBYK{} countries) and \YSeHcMainLamBY{} [\YSeHcMainLamBYLo, \YSeHcMainLamBYHi] (\YSeHcMainLamBYK); raw \YSeHcRSLam{} and \YSeHcMainLam. (2)~First differences of log size between consecutive seasons: \YSeFdRSLam{} and \YSeFdMainLam{} raw, \YSeFdRSLamB{} and \YSeFdMainLamB{} given the change in $B$; mean incidence \YSeFdRSI{} and \YSeFdMainI. (3)~Test positivity in all countries (predictors and outcome on weekly percentage positive): proxy \YSePosRSLam{} and \YSePosMainLam{} raw, \YSePosRSLamYr{} and \YSePosMainLamYr{} given year; mean incidence \YSePosRSI{} and \YSePosMainI. File \texttt{data/derived/s11\_data\_sensitivity.csv}.
+\paragraph{A looser link between testing and counts.} The artefact model overstates the raw association of mean incidence with size, so its counts follow testing more closely than the data's, and that link sets how much real signal an adjustment for testing removes. Two variants loosen it, each applied to all three scenarios, with the count calibration ($\rho_c$) redone for each and everything else as above. (1)~Reporting follows only part of the testing trend, $\rho_t=\rho_c\mathrm{e}^{\alpha L_c}$, while specimens still follow $\mathrm{e}^{L_c}$; in a pilot of \RvMsRPilot{} replicate panels for each $\alpha\in\{1,0.75,0.5,0.25,0\}$ we chose the $\alpha$ whose artefact model, and separately whose coupled model, best reproduces the data's raw correlation of mean incidence. (2)~Testing responds four times less to incidence (specimens $\mathrm{Poisson}(\mathrm{e}^{L_c}(300+y_t))$). Each was run with \RvMsRFinal{} replicate panels. The reading rule, fixed before the run, was that the conclusion survives if the data lie at or below the 5th percentile of the coupled model given $B$ and given $B$ and year in every variant. It \RvMsVerdict{} (largest one-sided $p={}$\RvMsMaxP; table~\ref{tab:s-msens}). Under the main protocol the coupled model already reproduces the data's raw association at $\alpha=1$, so that variant repeats the original design. Loosening the link leaves the coupled model further above the data, not closer. Without coupling, the main-protocol model is again borderline (one-sided $p={}$\RvMsUncMainPMin--\RvMsUncMainPMax), as in table~\ref{tab:s-matched}. With $\alpha=\RvMsTaRSAlpha$ the artefact model reproduces the data's raw association of mean incidence and also its adjusted proxy (table~\ref{tab:s-msens}).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Matched simulation with a looser link between testing and counts: the proxy given $B$ and given $B$ and year, mean over replicate panels [2.5th, 97.5th percentiles] and one-sided $p$ (share of replicates at or below the data). $\alpha$: share of the testing trend passed to reporting. File \texttt{data/derived/s12\_matched\_sensitivity.csv}.}
+\label{tab:s-msens}
+\resizebox{\textwidth}{!}{\input{tables/s12_matched_sens_table.tex}}
+\end{table}
+
+\paragraph{Noisier reporting.} The main text names two features that the models leave out and that could blur the link between the pool and the pre-season counts. Two further variants add them, with the count calibration redone for each and everything else as above: (1)~negative-binomial reports with size $\theta=5$, the value of Remark~\ref{rem:nb} (variance $\mu+\mu^2/5$); (2)~Poisson reports whose mean is multiplied by $\mathrm{e}^{\eta_w}$, with $\eta_w$ a weekly autoregressive process (autocorrelation 0.9, standard deviation 0.3), so that ascertainment drifts by about 30\,\% over a few weeks. The reading rule was the one above. With drifting ascertainment it holds (largest one-sided $p={}$\RvMrDrPMax). With overdispersed reports it does not hold in every case: a real effect of the pool keeps only \RvMrOdMeanMin--\RvMrOdMeanMax{} after adjustment, and the data lie at the lower edge of that range (one-sided $p={}$\RvMrOdPMin--\RvMrOdPMax; above 0.05 for the original protocol given $B$). This is the case in which the simulation argument is weakest (table~\ref{tab:s-mrep}); the next paragraph measures how overdispersed the counts are.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Matched simulation with noisier reporting: the proxy given $B$ and given $B$ and year, mean over 200 replicate panels [2.5th, 97.5th percentiles] and one-sided $p$ (share of replicates at or below the data; data values in brackets after the protocol). File \texttt{data/derived/s12b\_matched\_reporting.csv}.}
+\label{tab:s-mrep}
+\resizebox{\textwidth}{!}{\input{tables/s12_mrep_table.tex}}
+\end{table}
+
+\paragraph{How overdispersed are the counts?}\label{par:s-od} In every assessment block of the testing sample (the 35 weeks under the original protocol, 28 under the main protocol) we fitted a smooth curve to the weekly positives, a Poisson regression on a quadratic in week, and estimated the extra-Poisson variation around it by the moment estimator
+\[
+\hat\phi=\frac{\sum_{\text{blocks}}\sum_t\bigl\{(y_t-\hat\mu_t)^2\,n/(n-3)-\hat\mu_t\bigr\}}{\sum_{\text{blocks}}\sum_t\hat\mu_t^2},
+\]
+pooled over each country's blocks ($n$ weeks per block, three fitted parameters). Under negative-binomial counts of size $\theta$ around the curve, $\hat\phi$ estimates $1/\theta$; on synthetic data it returns $1/\hat\phi=5.1$ for $\theta=5$ and $\hat\phi=0.000$ for Poisson counts. In real data $\hat\phi$ also contains the randomness of transmission and any misfit of the quadratic, so it cannot be compared with $1/5$ directly. We therefore applied the same estimator, block by block, to the coupled matched model (\OdReps{} replicate panels each) with Poisson reports and with negative-binomial reports of sizes 40, 20, 10 and 5, each with its own count calibration. The median of $\hat\phi$ over countries was \OdRSData{} (original protocol, \OdRSK{} countries; interquartile range \OdRSQLo--\OdRSQHi) and \OdMainData{} (main protocol, \OdMainK{} countries; \OdMainQLo--\OdMainQHi). Both lie above the range of the model with Poisson reports and below that of size 5 (table~\ref{tab:s-od}); the simulated median rises steadily as the size falls, and interpolation gives the size that matches the data, about \OdRSTheta{} and \OdMainTheta. The size-5 variant above is therefore noisier than the FluNet counts, more so under the main protocol. The rule written before the run classified the data as within the Poisson range, within the size-5 range, or outside both; it gave ``outside both'', which the grid of sizes then located. File \texttt{data/derived/s12c\_overdispersion\_summary.csv}; per country, \texttt{s12c\_overdispersion\_countries.csv}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Extra-Poisson variation $\hat\phi$ of weekly positives around a smooth curve in the assessment weeks: data (median over countries, number of countries) and the coupled matched model with Poisson or negative-binomial reports of the stated size (median over \OdReps{} replicate panels of the median over countries [2.5th, 97.5th percentiles]). Last row: size at which the simulated median equals the data's, by linear interpolation in $1/\theta$.}
+\label{tab:s-od}
+\input{tables/s12c_od_table.tex}
+\end{table}
+
+\paragraph{Matched model at the measured overdispersion.} The matched simulation was repeated with negative-binomial reports of the size that matches the data (about \ThRSMeas{} under the original protocol and \ThMainMeas{} under the main protocol), in all three scenarios, and over a range of sizes (10, 20, 40) for the coupled model; the count calibration was redone for each size, 200 replicate panels each (table~\ref{tab:s-theta}; file \texttt{data/derived/s12d\_matched\_theta.csv}). The rule fixed before the run: the simulation argument holds if, at the measured size and under both protocols, the data's proxy given $B$ and given $B$ and year lies at or below the 5th percentile of the coupled model. At the measured sizes the coupled model keeps \ThCplRSB{} and \ThCplMainB{} given $B$ (one-sided $p={}$\ThCplRSBP{} and \ThCplMainBP; given $B$ and year \ThCplRSBYP{} and \ThCplMainBYP). Over sizes 10 to 40 its mean given $B$ ranges from \ThRangeRSMeanMin{} to \ThRangeRSMeanMax{} (original protocol) and \ThRangeMainMeanMin{} to \ThRangeMainMeanMax{} (main), and the largest one-sided $p$ is \ThRangeRSPMax{} and \ThRangeMainPMax. The rule is met under the main protocol and, given $B$ and year, under the original protocol; under the original protocol given $B$ the one-sided $p$ is \ThCplRSBP, just above the threshold (its Monte Carlo standard error with 200 panels is about 0.016), so there the separation is borderline.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Matched simulation with negative-binomial reports of size $\theta$: the measured size in all three scenarios and a range of sizes for the coupled model. Proxy $\langle\hat\lambda\rangle$; testing sample; 200 replicate panels each.}
+\label{tab:s-theta}
+\resizebox{\textwidth}{!}{\input{tables/s12d_theta_table.tex}}
+\end{table}
+
+\paragraph{Dependence between countries in the same year.}\label{par:s-yeardep} Countries share influenza years: the same subtypes circulate, and testing changed in many countries at once. In the testing sample, calendar-year effects common to all countries explain \YdShareRSSize\,\% and \YdShareMainSize\,\% of the within-country residual variance of log season size after removing $B$ (permutation $p={}$\YdSharePRSSize{} and \YdSharePMainSize), \YdShareRSI\,\% and \YdShareMainI\,\% of that of mean incidence, and \YdShareRSLam\,\% and \YdShareMainLam\,\% of that of the proxy ($p={}$\YdSharePRSLam{} and \YdSharePMainLam), with \YdYears{} distinct years. The pooled Fisher $z$ was therefore given standard errors from delete-one-group jackknives by country, by calendar year and by season, combined by two-way clustering, $V=V_{\text{country}}+V_{\text{year}}-V_{\text{season}}$ (taken at least as large as either one-way variance). Resampling whole years with replacement was tried first and abandoned before the final run: with \YdYears{} years it duplicates seasons inside each country's short series, and the adjusted correlations then swing to $\pm1$. Two-way clustering raises the variance of the pooled proxy by a factor of \YdVrLamMin--\YdVrLamMax{} and that of mean incidence by \YdVrIMin--\YdVrIMax{} (table~\ref{tab:s-yeardep}). The proxy given $B$ stays near zero (two-way 95\,\% intervals \YdRSBLo{} to \YdRSBHi{} and \YdMainBLo{} to \YdMainBHi). To carry this into the comparison with the matched model, whose countries are independent, the extra variance was added to the spread of the coupled model on Fisher's scale; the one-sided $p$ given $B$ becomes \YdPRSB{} and \YdPMainB, and given $B$ and year \YdPRSBY{} and \YdPMainBY. The rule fixed before the run (the adjusted proxy's two-way interval contains zero; every widened $p\le0.05$) is met for the first part and for the primary adjustment, not for the main protocol given $B$ and year. Files \texttt{data/derived/s12d\_year\_dependence.csv} and \texttt{s12d\_year\_anova.csv}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Pooled correlations in the testing sample with intervals clustered by country (as in the paper) and two-way by country and calendar year (delete-one-group jackknives). Variance ratio: two-way over country-clustered variance of the pooled Fisher $z$. Last column: one-sided $p$ of the data against the coupled matched model by a normal approximation, with independent countries and with the two-way extra variance added.}
+\label{tab:s-yeardep}
+\resizebox{\textwidth}{!}{\input{tables/s12d_yeardep_table.tex}}
+\end{table}
+
+\paragraph{Overdispersion and shared years together.} The two weaknesses above were first examined one at a time. To combine them without a new simulation, the two-way extra variance of the data's pooled Fisher $z$ was added to the spread of the coupled model with negative-binomial reports at the measured size, with the same normal approximation as above (script \texttt{s12l\_joint\_stress.py}, which first reproduces the dependence-widened $p$-values of table~\ref{tab:s-yeardep} exactly). Table~\ref{tab:s-joint} gives the result, and table~\ref{tab:s-joint-in} the exact inputs, from which each $p$ can be recomputed. Together they leave the data below the model's 5th percentile in \JsNBelow{} of the 4 comparisons ($p={}$\JsPMin--\JsPMax): the data lie at the lower end of the coupled range, not clearly below it. File \texttt{data/derived/s12l\_joint\_stress.csv}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The proxy given $B$ (and year) against the coupled matched model with negative-binomial reports at the measured size: one-sided $p$ with overdispersion only (Monte Carlo, table~\ref{tab:s-theta}), with shared-year dependence only (Poisson reports, table~\ref{tab:s-yeardep}) and with both (normal approximation on Fisher's scale).}
+\label{tab:s-joint}
+\input{tables/s12l_joint_table.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Inputs that reproduce the combined $p$ of table~\ref{tab:s-joint}: $p=\Phi\{(z_{\rm data}-z_{\rm sim})/(s_{\rm sim}^2+V_{\rm extra})^{1/2}\}$, with $z=\operatorname{artanh} r$, $z_{\rm sim}$ the artanh of the model mean, $s_{\rm sim}$ the width of its 2.5th--97.5th percentile range on Fisher's scale divided by 3.92, and $V_{\rm extra}=V_{\rm two\text{-}way}-V_{\rm country}$ from table~\ref{tab:s-yeardep}. The approximation assumes the two sources of spread add, with no interaction; it is a diagnostic, not a joint simulation of correlated countries.}
+\label{tab:s-joint-in}
+\input{tables/s12l_joint_inputs.tex}
+\end{table}
+
+\paragraph{Sensitivity analyses of the data.} (1)~Countries with a median of at least 10 positives a week in the assessment period: given $B$ and year the proxy was \YSeHcRSLamBY{} [\YSeHcRSLamBYLo, \YSeHcRSLamBYHi] (\YSeHcRSLamBYK{} countries) and \YSeHcMainLamBY{} [\YSeHcMainLamBYLo, \YSeHcMainLamBYHi] (\YSeHcMainLamBYK); raw \YSeHcRSLam{} and \YSeHcMainLam. (2)~First differences of log size between consecutive seasons: \YSeFdRSLam{} and \YSeFdMainLam{} raw, \YSeFdRSLamB{} and \YSeFdMainLamB{} given the change in $B$; mean incidence \YSeFdRSI{} and \YSeFdMainI. (3)~Test positivity in all countries (predictors and outcome on weekly percentage positive): proxy \YSePosRSLam{} and \YSePosMainLam{} raw, \YSePosRSLamYr{} and \YSePosMainLamYr{} given year; mean incidence \YSePosRSI{} and \YSePosMainI. Table~\ref{tab:s-sens} gives these values with their 95\,\% intervals. File \texttt{data/derived/s11\_data\_sensitivity.csv}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Sensitivity analyses of the data: pooled $r$ [95\,\% interval] (countries) with next-season size (first differences: with the change in log size; positivity: predictors and outcome on weekly test positivity). File \texttt{data/derived/s11\_data\_sensitivity.csv}.}
+\label{tab:s-sens}
+\resizebox{\textwidth}{!}{\input{tables/s12_sens_table.tex}}
+\end{table}
 
 \FloatBarrier
 \section{Small counts, subtype, the corrected multiplier and excluded seasons}\label{sec:s-checks2}
-\paragraph{Small counts.} Theorems~1--2 give the limit of the estimator pooled over seasons, a ratio of expected moments. The proxy averages 16 ratios of 12 pairs each, so at low counts it is biased, and windows without cases make it undefined. \texttt{s8\_small\_counts.py} quantifies this (table~\ref{tab:s-small}). At a mean count of 1--2 per week the proxy lies \YSmallBiasMin{} to \YSmallBiasMax{} below the theory, and up to \YSmallDropMax\,\% of blocks are dropped. At 5 per week the bias is at most \YSmallBiasFiveMax; at 10, at most \YSmallBiasTen. The data lost \YZeroMain{} main-protocol and \YZeroRS{} original-protocol seasons to all-zero windows.
+\paragraph{Small counts.} Theorems~1--2 give the limit of the estimator pooled over seasons, a ratio of expected moments. The proxy averages 16 ratios of 12 pairs each, so at low counts it is biased, and windows without cases make it undefined. Simulation quantifies this (table~\ref{tab:s-small}). At a mean count of 1--2 per week the proxy lies \YSmallBiasMin{} to \YSmallBiasMax{} below the theory, and up to \YSmallDropMax\,\% of blocks are dropped. At 5 per week the bias is at most \YSmallBiasFiveMax; at 10, at most \YSmallBiasTen. The data lost \YZeroMain{} main-protocol and \YZeroRS{} original-protocol seasons to all-zero windows.
 
 \begin{table}[!htbp]
 \centering\small
@@ -496,7 +655,7 @@ Three scenarios: coupled (depletion and partial reset), uncoupled (susceptible f
 \input{tables/s8_small_table.tex}
 \end{table}
 
-\paragraph{Subtype and the corrected multiplier.} \texttt{s8\_data\_checks.py} splits each outcome into influenza A and B positives, and computes the season's share of B and the share of A(H3N2) among subtyped A. By the reading rule fixed beforehand (a change of more than 0.15), the original-protocol proxy predicts B seasons differently from total size (table~\ref{tab:s-checks}). The corrected multiplier $\hat m_c$ of Corollary~1 has no association with season size in the data (\YMcAll{} [\YMcAllLo, \YMcAllHi]); its median is \YMcAllMed.
+\paragraph{Subtype and the corrected multiplier.} We split each outcome into influenza A and B positives, and compute the season's share of B and the share of A(H3N2) among subtyped A. By the reading rule fixed beforehand (a change of more than 0.15), the original-protocol proxy predicts B seasons differently from total size (table~\ref{tab:s-checks}). The corrected multiplier $\hat m_c$ of Corollary~1 has no association with season size in the data (\YMcAll{} [\YMcAllLo, \YMcAllHi]); its median is \YMcAllMed. This is descriptive only: if reporting is overdispersed, $\hat m_c$ is biased towards zero at high infection levels (Remark~\ref{rem:nb}).
 
 \begin{table}[!htbp]
 \centering\small
@@ -505,17 +664,17 @@ Three scenarios: coupled (depletion and partial reset), uncoupled (susceptible f
 \resizebox{\textwidth}{!}{\input{tables/s8_checks_table.tex}}
 \end{table}
 
-\paragraph{Specimen counts.} \texttt{s10\_specimen\_audit.py}: in the 30 analysed countries \YAuditImp{} of \YAuditPos{} country-weeks with positives had, summed naively over FluNet's surveillance sources, fewer specimens processed than positives, in \YAuditK{} countries (most in the Netherlands, England and Sweden). The cause is sources that report positives with specimens missing or zero. \texttt{flunet\_io.py} sets the week's specimen count to missing in that case (\YAuditMiss{} country-weeks), and every analysis that uses specimens was rerun.
+\paragraph{Specimen counts.} In the 30 analysed countries \YAuditImp{} of \YAuditPos{} country-weeks with positives had, summed naively over FluNet's surveillance sources, fewer specimens processed than positives, in \YAuditK{} countries (most in the Netherlands, England and Sweden). The cause is sources that report positives with specimens missing or zero. The data-loading code sets the week's specimen count to missing in that case (\YAuditMiss{} country-weeks; more than the \YAuditImp{} because the rule is applied to each source, so a week can look consistent in total while one source reports positives without specimens), and every analysis that uses specimens was rerun.
 
-\paragraph{Lag bias of the previous season's size.} For $n$ seasons, the correlation of a detrended series with its own lag has expectation about $-1/n$ or lower even without dependence. \texttt{s8\_data\_checks.py} estimates this bias by shuffling sizes within each country, recomputing the previous-season sizes from the shuffled sequence, and recomputing the same pooled partial correlation (2000 draws). Observed, null mean and corrected values: given year \YLagRSYrObs, \YLagRSYrNull, \YLagRSYrCorr{} (original protocol; \YLagRSYrK{} countries) and \YLagMainYrObs, \YLagMainYrNull, \YLagMainYrCorr{} (main; \YLagMainYrK); given $B$ and year \YLagRSBYObs, \YLagRSBYNull, \YLagRSBYCorr{} and \YLagMainBYObs, \YLagMainBYNull, \YLagMainBYCorr{} (\YLagRSBYK{} and \YLagMainBYK{} countries with at least seven consecutive seasons). None differs from its null (two-sided $p\ge\YLagRSYrP$).
+\paragraph{Lag bias of the previous season's size.} For $n$ seasons, the correlation of a detrended series with its own lag has expectation about $-1/n$ or lower even without dependence. We estimated this bias by shuffling sizes within each country, recomputing the previous-season sizes from the shuffled sequence, and recomputing the same pooled partial correlation (2000 draws). Observed, null mean and corrected values: given year \YLagRSYrObs, \YLagRSYrNull, \YLagRSYrCorr{} (original protocol; \YLagRSYrK{} countries) and \YLagMainYrObs, \YLagMainYrNull, \YLagMainYrCorr{} (main; \YLagMainYrK); given $B$ and year \YLagRSBYObs, \YLagRSBYNull, \YLagRSBYCorr{} and \YLagMainBYObs, \YLagMainBYNull, \YLagMainBYCorr{} (\YLagRSBYK{} and \YLagMainBYK{} countries with at least seven consecutive seasons). None differs from its null (two-sided $p\ge\YLagRSYrP$).
 
 \paragraph{Precision of the growth term.} The standard error of $\hat b$ from each season's own regression residuals (which allow for overdispersion but not autocorrelation) had median \YGseMed{} and 90th percentile \YGseQ{} per week, against a between-season standard deviation of $\hat G$ of \YGsd.
 
-\paragraph{Mixed model.} \texttt{s10\_primary.py}: log season size on the predictor, centred within each country and scaled by the standard deviation of the centred values, with a centred season year and optionally centred $B$, a random intercept and a random slope by country (REML; table~\ref{tab:s-mixed}).
+\paragraph{Mixed model.} Log season size on the predictor, centred within each country and scaled by the standard deviation of the centred values, with a centred season year and optionally centred $B$, a random intercept and a random slope by country (restricted maximum likelihood, REML; table~\ref{tab:s-mixed}).
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Mixed model: fixed slope of log season size per within-country standard deviation of the predictor [95\,\% Wald interval]. $^\dagger$Did not converge. File \texttt{data/derived/s10\_mixed.csv}.}
+\caption{Mixed model: fixed slope of log season size per within-country standard deviation of the predictor [95\,\% Wald interval]. Every model converged. File \texttt{data/derived/s10\_mixed.csv}.}
 \label{tab:s-mixed}
 \input{tables/s10_mixed_table.tex}
 \end{table}
@@ -524,7 +683,7 @@ Three scenarios: coupled (depletion and partial reset), uncoupled (susceptible f
 
 \FloatBarrier
 \section{Out-of-sample forecasts and the prospective test}\label{sec:s-prosp}
-\paragraph{Backtest.} \texttt{s9\_prospective.py backtest} forecasts every main-protocol season whose assessment period began after 1 November 2016, at the end of its assessment period, from seasons whose outcome windows had ended by then. The baseline is log size regressed on a country intercept, $B$ and $P$, the log of the positives from the previous season's onset to the end of the assessment period, with slopes shared across countries. Mean incidence enters as $\log(\Iavg+0.5)$. Two versions were replaced before anything was frozen. The first used the complete previous-season size and trained on seasons ending before onset; both look ahead by up to 16 weeks, and with them the growth term appeared to improve forecasts. The second used raw $\Iavg$, whose scale differs across countries by three orders of magnitude. Table~\ref{tab:s-backtest} gives the change in mean squared error of log size when each predictor is added (negative = better). A first version fitted every coefficient within each country; with 6--13 seasons per country it overfitted, so that any added predictor worsened forecasts (last column). It was replaced before anything was frozen.
+\paragraph{Backtest.} \texttt{s9\_prospective.py backtest} forecasts every main-protocol season whose assessment period began on or after 1 November 2016, at the end of its assessment period, from seasons whose outcome windows had ended by then. The baseline is log size regressed on a country intercept, $B$ and $P$, the log of the positives from the previous season's onset to the end of the assessment period, with slopes shared across countries. Mean incidence enters as $\log(\Iavg+0.5)$. Two versions were replaced before anything was frozen. The first used the complete previous-season size and trained on seasons ending before onset; both look ahead by up to 16 weeks, and with them the growth term appeared to improve forecasts. The second used raw $\Iavg$, whose scale differs across countries by three orders of magnitude. The backtest needs only $B$ and the known part of the previous season, not $T$ or six seasons with valid specimen counts, so it includes \RvBtK{} countries: the \YMsCalMainK{} of the main-protocol testing sample and \RvBtExtra, which have too few seasons with valid specimen counts for the testing analyses; each contributes \RvBtMinSeas--\RvBtMaxSeas{} forecast seasons. Table~\ref{tab:s-backtest} gives the change in mean squared error of log size when each predictor is added (negative = better). A first version fitted every coefficient within each country; with 6--13 seasons per country it overfitted, so that any added predictor worsened forecasts (last column). It was replaced before anything was frozen.
 
 \begin{table}[!htbp]
 \centering\small
@@ -533,11 +692,45 @@ Three scenarios: coupled (depletion and partial reset), uncoupled (susceptible f
 \resizebox{\textwidth}{!}{\input{tables/s8_backtest_table.tex}}
 \end{table}
 
-\paragraph{Frozen prospective forecasts.} \texttt{s9\_prospective.py freeze} computes the predictors and the four models' forecasts for each country whose next assessment period is complete in the current data and whose onset lies after the last week of the data, so that no week of the outcome has been seen. Each run writes a new dated file containing only countries not frozen before for that season, never changes an existing file (check X5), and appends the file's and the script's SHA-256 to \texttt{s9\_frozen\_hash\_log.csv}. With data to \FLUlast{} this held for \YFrozenN{} country (\YFrozenCountries; onset 21 December 2026); most 2026--27 onsets had already passed. The first file, \texttt{\YFrozenFile}, has SHA-256 \texttt{\YFrozenHash}; the script has \texttt{\YScriptHash}. The freeze is repeated with the same script over the 2026--27 to 2028--29 seasons. The protocol (\texttt{ds\_prospective\_protocol.pdf}), the first frozen file, the hash log and the script were registered on OSF Registries on 14 December 2026, seven days before the first frozen onset (\url{https://osf.io/aetyj}, doi:10.17605/OSF.IO/AETYJ); each later file is added to that registration before the onsets it covers.
+\paragraph{Frozen prospective forecasts.} \texttt{s9\_prospective.py freeze} computes the predictors and the four models' forecasts for each country whose next assessment period is complete in the current data and whose onset lies after the last week of the data, so that no week of the outcome has been seen. Each run writes a new dated file containing only countries not frozen before for that season, never changes an existing file, and appends the file's and the script's SHA-256 to \texttt{s9\_frozen\_hash\_log.csv}. With data to \FLUlast{} this held for \YFrozenN{} country (\YFrozenCountries; onset 21 December 2026); most 2026--27 onsets had already passed. The first file, \texttt{\YFrozenFile}, has SHA-256 \texttt{\YFrozenHash}; the script has \texttt{\YScriptHash}. The freeze is repeated with the same script over the 2026--27 to 2028--29 seasons. The protocol (\texttt{ds\_prospective\_protocol.pdf}), the first frozen file, the hash log and the script were registered on Open Science Framework (OSF) Registries on 14 December 2026, seven days before the first frozen onset (\url{https://osf.io/aetyj}, doi:10.17605/OSF.IO/AETYJ); each later file is added to that registration before the onsets it covers.
 
-\paragraph{Power.} An earlier version divided the standard deviation of single-season differences by $\sqrt{Ks}$, treating all seasons as independent; an independent reviewer showed that this overstated power about twofold. Power is now estimated by a two-stage bootstrap of the backtest (countries, then seasons within countries), which reproduces the country-level averaging of the primary statistic: with three seasons per country the standard error is \YPowSeThirtyThree{} for 30 countries. A predictor with partial correlation $r$ with log size given the baseline lowers the mean squared error by about $r^2\,\mathrm{MSE}(\mathrm{M0})$. Against the improvement implied by the original-protocol model value ($r=0.45$; \YPowEffRRS) power is \YPowFifteenSThreeRRS{} with 15 countries and \YPowThirtySThreeRRS{} with 30; against the main-protocol value ($r=0.22$; \YPowEffRMain) it is \YPowFifteenSThreeRMain{} and \YPowThirtySThreeRMain, and against 0.04 it is \YPowFifteenSThreeFour{} and \YPowThirtySThreeFour. File \texttt{s9\_power.csv}.
+\paragraph{Power.} Dividing the standard deviation of single-season differences by $\sqrt{Ks}$ would treat all seasons as independent and overstate power about twofold, so power is estimated by a two-stage bootstrap of the backtest (countries, then seasons within countries), which reproduces the country-level averaging of the primary statistic: with three seasons per country the standard error is \YPowSeThirtyThree{} for 30 countries. A predictor with partial correlation $r$ with log size given the baseline lowers the mean squared error by about $r^2\,\mathrm{MSE}(\mathrm{M0})$. The registered calculation used $r=\RvPowRMainBY$ (the matched coupled model given $B$ and year, main protocol) and $r=\ZRSAllRawLam$. The second is the raw correlation under the original protocol, not a value after adjustment, and the forecasts use the main protocol; it overstated the detectable effect. Table~\ref{tab:s-power} adds the adjusted matched-model values: at $r=\RvPowRRSBY$ (original protocol, given $B$ and year) power is \RvPowFifteenRRSBY--\RvPowThirtyRRSBY{} with 15--30 countries over three seasons, as low as at $r=\RvPowRMainBY$ (\RvPowFifteenSThreeRMain--\RvPowThirtySThreeRMain). Power 0.80 needs $r\approx\RvRminThirty$ with 30 countries and \RvRminFifteen{} with 15. The prospective test can therefore detect only an effect larger than the matched models predict; its value is as a registered commitment. The registered script was not changed: its power function is imported unchanged, checked to reproduce \texttt{s9\_power.csv} exactly, and evaluates the new effects (file \texttt{s12\_power.csv}).
 
-\paragraph{Look-ahead check.} For every tenth backtest forecast, every outcome that ends after the forecast date is set to missing and the forecast recomputed; it must not change (check X2). This verifies that no outcome observed after the forecast date enters it. The specification itself (onset weeks, usability rules, protocol, shared slopes, $\log\Iavg$, $P$) was fixed with the full data, and the FluNet export is a revised, not a real-time, vintage, so the backtest is pseudo-out-of-sample.
+\begin{table}[!htbp]
+\centering\small
+\caption{Power of the prospective test over three seasons, by number of countries; fixed effects in units of mean squared error of log size, model effects $r^2\,\mathrm{MSE}(\mathrm{M0})$. File \texttt{data/derived/s12\_power.csv}.}
+\label{tab:s-power}
+\input{tables/s12_power_table.tex}
+\end{table}
+
+\paragraph{Look-ahead check.} For every tenth backtest forecast, every outcome that ends after the forecast date is set to missing and the forecast recomputed; it must not change. This verifies that no outcome observed after the forecast date enters it. The specification itself (onset weeks, usability rules, protocol, shared slopes, $\log\Iavg$, $P$) was fixed with the full data, and the FluNet export is a revised, not a real-time, vintage, so the backtest is pseudo-out-of-sample.
+
+\FloatBarrier
+\section{Dengue}\label{sec:s-dengue}
+The study was first designed for dengue. On the NOAA San~Juan series, the published fixed-date protocol was rebuilt from its description and gave a correlation of \PtwoRho{} between $\lavg$ and next-season size over \PtwoN{} seasons (table~\ref{tab:s-sj}); the published value is 0.76 over 19 seasons \cite{Rypdal2019}. Of \NSeries{} long weekly series (54 from OpenDengue \cite{Clarke2024,OpenDengueV14} and the two NOAA series \cite{Johansson2019,Johnson2018}), only \NUsable{} met the usability rules (table~\ref{tab:s-den}); most failed the seasonality rule. On these four series no predictor generalised: the pooled correlation of $\lavg$ was \DenLam{} (95\,\% interval \PoolLamLo{} to \PoolLamHi), that of $\Iavg$ \DenI{} and that of $\hat G$ \DenG; given season year they were \TrDenLam, \TrDenI{} and \TrDenG. With four series these estimates are too imprecise to support a conclusion either way.
+
+\paragraph{San Juan under the two protocols.} Table~\ref{tab:s-sj2} sets the two San Juan analyses side by side. The first rebuilds the published dengue protocol, with the assessment period at a fixed calendar date (table~\ref{tab:s-sj}); the second is our main protocol, with the same windows anchored on the series' typical onset week instead (table~\ref{tab:s4sites}). The two differ in which weeks enter the assessment period (both have \RvSJN{} seasons), which is why the correlations differ (\PtwoRho{} against \RvSJLam{} for the proxy). Under both the proxy predicts season size better than mean incidence, also given season year under the main protocol. No testing volume is recorded for the dengue series, so the testing adjustment cannot be applied.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{San Juan dengue: correlation with next-season size under the published fixed-date protocol and under the onset-anchored main protocol (files \texttt{data/derived/s2b\_sanjuan\_summary.csv}, \texttt{s4\_site\_results.csv} and \texttt{s4b\_trend\_partial\_sites.csv}).}
+\label{tab:s-sj2}
+\resizebox{\textwidth}{!}{\input{tables/s12_sanjuan_table.tex}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{San~Juan, fixed-date protocol: correlation of each quantity with next-season size; CV: coefficient of variation (file \texttt{data/derived/s2b\_sanjuan\_summary.csv}).}
+\label{tab:s-sj}
+\input{tables/s2b_sanjuan_table.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The four usable dengue series (file \texttt{data/derived/s2b\_multisite\_series.csv}).}
+\label{tab:s-den}
+\input{tables/s2b_usable_table.tex}
+\end{table}
 
 \FloatBarrier
 \section{Status of every analysis}\label{sec:s-status}
@@ -554,69 +747,65 @@ Analysis & Status & Change after a first run\\
 \midrule
 \endhead
 Theory checks against simulation (Theorems 1--2) & Pre-specified & none\\
-Rising-block ranking and robustness grid & Pre-specified (grid post hoc) & none\\
+Rising-block ranking at one amplitude and reporting fraction & Pre-specified & none\\
+Robustness grid of 81 rising-block scenarios & Post hoc & none\\
 Main protocol, raw correlations, 15 main countries & Pre-specified & none\\
-Original influenza windows, positivity & Pre-specified (sensitivity) & none\\
+Original influenza windows and positivity, 15 main countries & Pre-specified (sensitivity) & none\\
+Dengue: San Juan replication and four usable series & Pre-specified (pilot) & re-scoped to influenza\\
 Partial correlation given season year & Exploratory & none\\
 Held-out test of $\hat G$ & Pre-specified (confirmatory) & none\\
 Testing adjustment given $B$ and $T$ & Post hoc & replaced as primary by $B$ alone\\
-HKSJ and permutation robustness & Post hoc & none\\
+HKSJ and within-country shuffle tests & Post hoc & none\\
+Precision and placement of $\hat G$ & Post hoc & none\\
+Citation screen & Post hoc & none\\
 Original protocol co-primary; dynamic onset & Post hoc & onset gap 40 $\to$ 52 weeks\\
 Testing adjustment given $B$ & Post hoc & none\\
 Bootstrap comparison with mean incidence & Post hoc & extended to all adjustments\\
-Previous-season size as baseline and covariate & Post hoc (independent review) & none\\
+Log season size as outcome; circular-shift null & Post hoc & none\\
+Previous-season size as baseline and covariate & Post hoc & none\\
 Forward-in-time test & Post hoc & within-country scaling added\\
 Falling-block simulation & Post hoc & simulator check replaced; superseded\\
 Coupled multi-year simulation & Post hoc & none\\
-Strain, endogenous-testing and no-coupling scenarios & Post hoc (second review) & none\\
+Strain, endogenous-testing and no-coupling scenarios & Post hoc & none\\
 Subtype analyses, equivalence, $\hat m_c$, small counts & Post hoc & none\\
-Validated specimen counts (all testing analyses rerun) & Post hoc (second review) & data error corrected\\
-Lag-bias null for the previous season's size & Post hoc (second review) & none\\
-Mixed model & Post hoc (second review) & within-country centring added\\
-Primary family with Holm's adjustment & Post hoc (second review) & none\\
+Validated specimen counts (all testing analyses rerun) & Post hoc & invalid specimen weeks set to missing\\
+Lag-bias null for the previous season's size & Post hoc & none\\
+Mixed model & Post hoc & within-country centring added\\
+Primary family with Holm's adjustment & Post hoc & none\\
 Out-of-sample backtest & Post hoc & shared slopes; $\log\Iavg$; look-ahead removed\\
 Frozen prospective forecasts & Prospective (registered on OSF, 14 Dec 2026) & freeze only onsets after the data; dated files\\
-Design-matched simulation (coupled, uncoupled, artefact) & Post hoc (third review) & none\\
-High-count, first-difference and positivity sensitivity analyses & Post hoc (third review) & none\\
-Power by two-stage bootstrap & Post hoc (third review) & replaced an incorrect formula\\
-Calendar-periodic transmission in the coupled model & Post hoc (third review) & seasons realigned with onsets\\
+Design-matched simulation (coupled, uncoupled, artefact) & Post hoc & none\\
+High-count, first-difference and positivity sensitivity analyses & Post hoc & none\\
+Power by two-stage bootstrap & Post hoc & replaced an analytic formula\\
+Calendar-periodic transmission in the coupled model & Post hoc & seasons realigned with onsets\\
+Exact identity for the estimator; exact $G_t$; overdispersion limits & Post hoc & none\\
+Power re-anchored on adjusted model values & Post hoc & registered script unchanged\\
+Matched simulation with a looser testing link & Post hoc & none\\
+Adjusted results by country group; heterogeneity statistics & Post hoc & none\\
+Matched simulation with overdispersed or drifting reports & Post hoc & none\\
+Overdispersion of the counts in the assessment weeks & Post hoc & size grid and a calibration pass added\\
+Matched simulation at the measured overdispersion and over a range of sizes & Post hoc & calibration pass added\\
+Dependence between countries in the same year (two-way clustering) & Post hoc & year-resampling bootstrap replaced by jackknives\\
+Published 10-week onset smoothing and 5-week lead & Post hoc & corrects the 5-week smoothing of the first dynamic-onset run\\
+Onset crossing convention ($\ge1$ against $>1$) & Post hoc & none\\
+Overdispersion and shared-year dependence together & Post hoc & none\\
+Selection flow table & Post hoc & none\\
 \bottomrule
 \end{longtable}
 
-\paragraph{Permutation tests used.} Per-country $p$-values (tables~\ref{tab:s4sites} and~\ref{tab:s-hold}) use 2\,000 shuffles, one-sided. The pooled $p$-values of the first main analysis (table~\ref{tab:s-pooled}) are one-sided with 2\,000 shuffles. Those of table~\ref{tab:s-pool} are two-sided with 5\,000. Those of the post hoc analyses (tables~\ref{tab:s-groups} and~\ref{tab:s-forward}) are two-sided with 2\,000, from each null's own distribution. The values differ because the tests differ. The dengue $p$-values rest on four series and should not be interpreted.
+\paragraph{How the permutation tests are computed.} In every draw a country's outcome series is permuted at random (shuffle) or rotated by a random shift of 1 to $n-1$ seasons (circular shift) and then residualised on the covariates; the predictor's residuals stay fixed. The per-country correlations are pooled by DerSimonian--Laird exactly as for the data. Each tail is $(1+\#\{\text{draws at least as extreme}\})/(N+1)$ and the two-sided $p$ is $\min(1,2\min(\text{tails}))$, so with $N=2\,000$ the smallest value is $2/2\,001$. The circular shift keeps the cyclic order of the outcomes, not their alignment with a trend or every lag relationship. This procedure (permute, then residualise) gives the pooled tests of tables~\ref{M-tab:primary} and~\ref{tab:s-groups}. Table~\ref{tab:s-pool} and the forward-in-time test (table~\ref{tab:s-forward}) instead shuffle the outcome residuals. For raw correlations the two procedures coincide, because removing the mean commutes with any permutation; with covariates they differ, and both are descriptive. Holm's adjustment uses the unrounded values.
 
-\FloatBarrier
-\section{Dengue}\label{sec:s-dengue}
-The study was first designed for dengue. On the NOAA San~Juan series, the published fixed-date protocol was rebuilt from its description and gave a correlation of \PtwoRho{} between $\lavg$ and next-season size over \PtwoN{} seasons (table~\ref{tab:s-sj}); the published value is 0.76 over 19 seasons \cite{Rypdal2019}. Of \NSeries{} long weekly series (54 from OpenDengue \cite{Clarke2024,OpenDengueV14} and the two NOAA series \cite{Johansson2019,Johnson2018}), only \NUsable{} met the usability rules (table~\ref{tab:s-den}); most failed the seasonality rule. On these four series no predictor generalised: the pooled correlation of $\lavg$ was \DenLam{} (95\,\% interval \PoolLamLo{} to \PoolLamHi), that of $\Iavg$ \DenI{} and that of $\hat G$ \DenG; given season year they were \TrDenLam, \TrDenI{} and \TrDenG. With four series these estimates are too imprecise to support a conclusion either way.
+\paragraph{Permutation tests used.} Per-country $p$-values (table~\ref{tab:s4sites}) use 2\,000 shuffles, one-sided. The pooled $p$-values of the first main analysis (table~\ref{tab:s-pooled}) are one-sided with 2\,000 shuffles. Those of table~\ref{tab:s-pool} are two-sided with 5\,000. Those of the post hoc analyses (tables~\ref{tab:s-groups} and~\ref{tab:s-forward}) are two-sided with 2\,000, from each null's own distribution. The values differ because the tests differ. The dengue $p$-values rest on four series and should not be interpreted.
 
-\begin{table}[!htbp]
-\centering\small
-\caption{San~Juan, fixed-date protocol: correlation of each quantity with next-season size (file \texttt{data/derived/s2b\_sanjuan\_summary.csv}).}
-\label{tab:s-sj}
-\input{tables/s2b_sanjuan_table.tex}
-\end{table}
-
-\begin{table}[!htbp]
-\centering\small
-\caption{The four usable dengue series (file \texttt{data/derived/s2b\_multisite\_series.csv}).}
-\label{tab:s-den}
-\input{tables/s2b_usable_table.tex}
-\end{table}
-
-\FloatBarrier
-\section{Order of the analyses and what was fixed in advance}\label{sec:s-prereg}
-The rules were not lodged with an external registry. They were written in the project's stage reports, each committed to the project repository before the next analysis was run; the reports are included with the code.
+\subsection*{Analysis history: order of the analyses and what was fixed in advance}\label{sec:s-prereg}
+Apart from the prospective protocol, registered on the Open Science Framework (OSF; section~\ref{sec:s-prosp}), the rules were not lodged with an external registry. They were written in dated project reports, each committed to the project repository before the next analysis was run; the reports are included with the code.
 \begin{enumerate}
 \item \emph{Theory and pilot plan.} Theorem~1, the figure plan and the pass marks of four pilot tests were written before any data were analysed.
 \item \emph{Pilot.} The San~Juan replication and the simulation passed their marks; the test of how many dengue series were usable failed (four of 56). The study was re-scoped to influenza, with new pass marks for the number of usable countries and for Theorem~2 written before either was computed. Both passed.
 \item \emph{Main analysis.} Sites, predictors (including the definition of $\hat G$), outcome, statistics and the rule for ``generalises'' were fixed before the main script was written. Positivity and the influenza windows of \cite{Rypdal2019} were specified as secondary and sensitivity analyses.
 \item \emph{Exploratory analysis.} The partial correlation given season year was chosen after the main results were seen and is reported as exploratory.
 \item \emph{Confirmatory test.} The held-out set, the test and the decision rule were written before the held-out countries were analysed.
-\item \emph{First set of additions (post hoc).} After the confirmatory test, and in response to a self-review of the draft, we added: the adjustment for testing volume (its reading rule written into the script before it was run); HKSJ intervals and permutation tests for every pooled value; the robustness grid of simulations; the simulation of falling blocks and Corollary~\ref{cor:s-decomp}; the precision and placement analysis of $\hat G$; and the citation screen. None of these changed a pre-specified analysis or its reading.
-\item \emph{Later additions (post hoc, rules in the script header before the run).} Pre-season testing as the primary adjustment; the original influenza protocol as co-primary; a dynamic-onset protocol; a bootstrap comparison of the proxy with mean incidence; log season size; a circular-shift null; the forward-in-time test; and the ranking on falling blocks. The changes made after a first run are stated in section~\ref{sec:s-stage9}: the scaling in the forward-in-time test, and the replaced simulator check.
-\item \emph{After a third independent review (post hoc).} A simulation matched to the data's design and pooled identically, with a testing-artefact scenario; sensitivity analyses in high-count countries, in first differences and on test positivity in all countries; power by a two-stage bootstrap with model-anchored effects; dated frozen files and a hash log; a real look-ahead check; calendar-periodic transmission in the coupled model; and corrections to several numbers quoted in the text.
-\item \emph{After a second independent review (post hoc).} Validated specimen counts and a full rerun; the coupled model with strain variation, endogenous testing and no coupling, analysed with the data's adjustments; the lag-bias null; a mixed model; the primary family with Holm's adjustment; the forecasts restricted to information available at forecast time, which removed the growth term's apparent advantage; freezing only seasons whose onset follows the data; and a power analysis.
-\item \emph{After an independent review (post hoc).} The previous season's size as baseline and covariate; the comparison with mean incidence under every adjustment; dynamic onsets at least 52 weeks apart; power under the observed heterogeneity; citations to the classical estimation literature; and softer wording of every headline claim.
+\item \emph{Post hoc analyses, in the order they were added.} (a)~The adjustment for testing volume (its reading rule written into the script before it was run), HKSJ intervals and permutation tests, the robustness grid of simulations, the falling-block simulation and Corollary~\ref{cor:s-decomp}, the placement of $\hat G$, and the citation screen. (b)~Pre-season testing as the primary adjustment, the original influenza protocol as co-primary, a dynamic-onset protocol, the bootstrap comparison with mean incidence, log season size, a circular-shift null, the forward-in-time test and the ranking on falling blocks, with rules in the script before the run; the changes made after a first run are stated in section~\ref{sec:s-stage9}. (c)~The previous season's size as baseline and covariate, the comparison with mean incidence under every adjustment, and power under heterogeneity. (d)~Validated specimen counts with a full rerun, the coupled model with strain variation, endogenous testing and no coupling, the lag-bias null, the mixed model, the primary family with Holm's adjustment, forecasts restricted to information available at forecast time, and freezing only seasons whose onset follows the data. (e)~The design-matched simulation with a testing-artefact scenario, the high-count, first-difference and positivity analyses in all countries, power by a two-stage bootstrap, dated frozen files with a hash log, and calendar-periodic transmission in the coupled model. (f)~The exact identity for the estimator and the exact $G_t$, limits under overdispersed reporting, power re-anchored on adjusted model values, matched simulations with a looser testing link and with noisier reporting, the adjusted results by country group, heterogeneity statistics, the causal diagram, and the overdispersion of the counts. (g)~The matched simulation at the measured overdispersion and over a range of sizes, and standard errors clustered by country and calendar year. (h)~The published 10-week onset smoothing and the 5-week lead (table~\ref{tab:s-protvar}). None of these changed a pre-specified analysis or its reading; table~\ref{tab:s-status} lists the changes made after a first run.
 \end{enumerate}
 
 \bibliographystyle{unsrtnat}

@@ -80,7 +80,7 @@ AN = {"main": "Main", "positivity": "Positivity", "RS_flu_windows": "Original pr
       "testing_all": "All, tests"}
 KD = {"raw": "raw", "given_year": "given year", "given_testing": "given tests"}
 L = [r"\begin{longtable}{@{}l l l r l l r@{}}",
-     r"\caption{Every pooled correlation of the paper under three methods: DerSimonian--Laird (DL) interval, Hartung--Knapp--Sidik--Jonkman (HKSJ) interval and a two-sided permutation $p$-value for a pooled correlation of zero (5\,000 within-country shuffles). File \texttt{data/derived/s6\_pooling\_robustness.csv}.}\label{tab:s-pool}\\",
+     r"\caption{Pooled correlations of the main, original-window, positivity, held-out and 30-country analyses (raw and given season year) and of the first testing adjustment, under three methods: DerSimonian--Laird (DL) interval, Hartung--Knapp--Sidik--Jonkman (HKSJ) interval and a two-sided permutation $p$-value for a pooled correlation of zero (5\,000 within-country shuffles of the outcome or, with covariates, of its residuals). File \texttt{data/derived/s6\_pooling\_robustness.csv}.}\label{tab:s-pool}\\",
      r"\toprule", r"Analysis & Correlation & Predictor & $k$ & DL: $r$ [95\,\% interval] & HKSJ interval & $p_{\rm perm}$\\",
      r"\midrule", r"\endfirsthead", r"\toprule",
      r"Analysis & Correlation & Predictor & $k$ & DL: $r$ [95\,\% interval] & HKSJ interval & $p_{\rm perm}$\\",

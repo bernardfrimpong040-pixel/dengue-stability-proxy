@@ -95,11 +95,12 @@ s6_theory_decline, s6_make_tables,
 s7_protocols, s7_robustness, s7_sim_decline, s7_make_tables,
 s8_sim_fullseason, s8_data_checks, s8_small_counts, "s9_prospective backtest", "s9_prospective freeze",
 s10_primary, s10_specimen_audit, s11_matched_sim, s11_data_sensitivity, s8_make_tables,
-f1_estimator, f2_theory, f3_ranking, f4_forest, f5_trends, fs1_sim_grid, f_make_tables,
+s12_checks, s12_matched_sensitivity, s12b_matched_reporting, s12_make_tables,
+f1_estimator, f2_theory, f3_ranking, f4_forest, f5_trends, fs1_sim_grid, fs2_causal_diagram, f_make_tables,
 m_check_algebra; then build the documents, then m_check_manuscript. Optional: rerun everything in an empty copy and
 compare with `python scripts/m_compare_copies.py PATH_TO_COPY`.
 Build order: ms_supplement, ms_manuscript (pdflatex, bibtex, pdflatex each), both twice more; then ms_cover_letter,
-the stage reports, and ds_master_all_in_one last.
+ms_response_reviews (after the manuscript and supplement), the stage reports, and ds_master_all_in_one last.
 Python packages: numpy, pandas, scipy, matplotlib, pypdf, sympy, statsmodels.
 
 ## Stage 9 (referee-proofing: fair test, pre-season testing, forward-in-time test)
@@ -139,3 +140,57 @@ Report: `papers/ds_stage11_report.pdf`; review: `papers/referee3_report.pdf`.
 * `scripts/s9_prospective.py` -- power by a two-stage bootstrap with model-anchored effects; a real look-ahead test (X2);
   each freeze writes a new dated file and appends to `s9_frozen_hash_log.csv` (X5: frozen files never change).
 * `scripts/f5_trends.py` -- panel b now shows the 30-country values of the original influenza protocol and positivity.
+
+## Stage 12 (three pre-submission reviews, 14 December 2026)
+Response: `papers/ms_response_reviews.pdf` lists every point of the three reviews and what changed.
+* `scripts/s12_checks.py` -- the exact identity for the estimator, the exact growth term of Proposition 4, the limits
+  under negative-binomial reporting (symbolic and Monte Carlo), the direction of the reporting effect, power of the
+  prospective test re-anchored on adjusted model values (imports the registered `s9_prospective.py` without changing
+  it and checks that it reproduces `s9_power.csv` exactly), the size of the matched model's reporting factor,
+  results by country group and heterogeneity statistics. Under a minute.
+* `scripts/s12_matched_sensitivity.py` -- the matched simulation with a looser link between testing and counts
+  (partial pass-through of testing into reporting, tuned to the data's raw association of mean incidence; weaker
+  incidence-driven testing). About 30 minutes; saves after each protocol.
+* `scripts/s12b_matched_reporting.py` -- the matched simulation with overdispersed reports (negative binomial,
+  size 5) and with ascertainment drifting within seasons. About 25 minutes; saves after each protocol.
+* `scripts/s12_make_tables.py` -- macros and supplementary tables of Stage 12.
+* `scripts/fs2_causal_diagram.py` -- the causal diagram of the testing adjustment (supplementary figure).
+* `scripts/s7_make_tables.py`, `scripts/s8_make_tables.py` -- readable labels in the supplementary tables; the matched
+  table now shows the primary adjustment (given B) beside given B and year. Numbers unchanged.
+* `scripts/f1_estimator.py` -- panel titles aligned with the caption.
+No MATLAB is used anywhere in the project.
+
+## Stage 12c (third review round, 14 December 2026)
+* `scripts/s12c_overdispersion.py` -- extra-Poisson variation of weekly positives around a smooth curve in the
+  assessment weeks, in the data and, with the same estimator, in the coupled matched model with Poisson and
+  negative-binomial reports (sizes 40, 20, 10, 5). About 5 minutes.
+* `scripts/s12c_make_tables.py` -- macros (`papers/tables/s12c_numbers.tex`), the supplementary overdispersion
+  table and Table 1 with a heterogeneity row per analysis.
+Run order after Stage 12: `s12c_overdispersion.py`, `s12c_make_tables.py`, then rebuild the PDFs.
+
+
+## Stage 12d (fifth review round, 17 December 2026)
+* `scripts/s12d_matched_theta.py` -- the matched simulation with negative-binomial reports at the overdispersion
+  measured in the data (size 10, original protocol; 26, main) in all three scenarios, and over sizes 10, 20, 40 for
+  the coupled model. About 40 minutes; saves after each run.
+* `scripts/s12d_year_dependence.py` -- dependence between countries in the same calendar year: share of residual
+  variance from common years, and two-way (country and year) clustered standard errors from delete-one-group
+  jackknives; widened comparison with the coupled matched model. About 2 minutes.
+* `scripts/s12d_make_tables.py` -- macros (`papers/tables/s12d_numbers.tex`) and the two supplementary tables.
+Run order after Stage 12c: `s12d_matched_theta.py`, `s12d_year_dependence.py`, `s12d_make_tables.py`, then rebuild.
+
+## Stage 12g (eighth review round, 17 December 2026)
+* `scripts/s12f_protocol_sensitivity.py` -- the published onset smoothing (10-week moving average, trailing and
+  centred) and the 5-week-lead reading of the original influenza protocol, in all 30 countries; reproduces the
+  earlier 'dyn' and 'RS' seasons exactly. About 3 minutes.
+* `scripts/s12g_make_tables.py` -- macros (`papers/tables/s12g_numbers.tex`) and the protocol-variant table.
+* `scripts/fs2_causal_diagram.py` -- causal diagram redrawn as an acyclic graph (check G1).
+* `scripts/s12d_make_tables.py` -- Monte Carlo p of zero exceedances now printed as <0.005.
+Run order: `s12f_protocol_sensitivity.py`, `s12g_make_tables.py`, `s12d_make_tables.py`, `fs2_causal_diagram.py`, then rebuild.
+
+## Licences
+* Code (`scripts/`, `build_all.ps1`): MIT licence, see `LICENSE`.
+* Derived files follow the terms of the data they come from: simulation- and theory-only files CC BY 4.0;
+  FluNet-derived files WHO dataset terms (public health use, attribution, no commercial promotion);
+  OpenDengue-derived files CC BY-SA 4.0; NOAA-derived summaries licence unconfirmed. Raw data are not
+  redistributed. Details and file lists: `LICENSE-DATA.md`.

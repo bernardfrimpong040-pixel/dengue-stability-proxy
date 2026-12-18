@@ -127,8 +127,7 @@ axa.yaxis.set_minor_locator(FixedLocator([]))
 axa.set_ylabel("Positives\nper week")
 axa.text(lo + (hi - lo) / 2, ymax * 2.0, "COVID-19 years excluded", ha="center", va="bottom",
          fontsize=fc.SMALL, color="black")
-axa.set_title("Influenza positives in Canada; shaded: the 16-week intervals where the "
-              "estimate is averaged", pad=3)
+axa.set_title("Influenza positives in Canada; shaded: the 16 window ends averaged for each season", pad=3)
 plt.setp(axa.get_xticklabels(), visible=False)
 
 # b: running lambda
@@ -154,7 +153,7 @@ axc.set_ylabel(r"$y_{t+1}$")
 axc.text(0.97, 0.05, rf"fit through origin, $\hat\lambda$ = {slope:.2f}", transform=axc.transAxes,
          ha="right", va="bottom", fontsize=fc.SMALL, color=fc.COL["lam_mean"])
 axc.text(0.22, 0.62, r"$y_{t+1}=y_t$", transform=axc.transAxes, ha="center", fontsize=fc.SMALL)
-axc.set_title(f"One 12-week window ({SE.season[k_med]})", pad=3)
+axc.set_title(f"One 12-pair window ({SE.season[k_med]})", pad=3)
 
 # d: prediction
 yrs = SE.season.to_numpy()

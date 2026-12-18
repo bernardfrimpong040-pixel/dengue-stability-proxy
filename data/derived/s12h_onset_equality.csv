@@ -1,0 +1,91 @@
+country,version,n_exactly_one,n_onsets,n_differ
+Argentina,5 trailing,0,10,0
+Argentina,10 trailing,0,11,0
+Argentina,10 centred,0,10,0
+Cambodia,5 trailing,0,6,0
+Cambodia,10 trailing,0,4,0
+Cambodia,10 centred,0,5,0
+Canada,5 trailing,0,11,0
+Canada,10 trailing,0,11,0
+Canada,10 centred,0,11,0
+Germany,5 trailing,0,9,0
+Germany,10 trailing,0,9,0
+Germany,10 centred,0,9,0
+Iran (Islamic Republic of),5 trailing,0,11,0
+Iran (Islamic Republic of),10 trailing,0,10,0
+Iran (Islamic Republic of),10 centred,0,10,0
+Ireland,5 trailing,0,10,0
+Ireland,10 trailing,0,9,0
+Ireland,10 centred,0,9,0
+Japan,5 trailing,0,15,0
+Japan,10 trailing,0,15,0
+Japan,10 centred,0,15,0
+Netherlands (Kingdom of the),5 trailing,0,12,0
+Netherlands (Kingdom of the),10 trailing,0,11,0
+Netherlands (Kingdom of the),10 centred,0,11,0
+Niger,5 trailing,0,0,0
+Niger,10 trailing,0,0,0
+Niger,10 centred,0,0,0
+Norway,5 trailing,0,13,0
+Norway,10 trailing,0,12,0
+Norway,10 centred,0,12,0
+Pakistan,5 trailing,0,8,0
+Pakistan,10 trailing,0,4,0
+Pakistan,10 centred,0,4,0
+Republic of Korea,5 trailing,0,10,0
+Republic of Korea,10 trailing,0,9,0
+Republic of Korea,10 centred,0,9,0
+Russian Federation,5 trailing,0,13,0
+Russian Federation,10 trailing,0,13,0
+Russian Federation,10 centred,0,13,0
+Sweden,5 trailing,0,11,0
+Sweden,10 trailing,0,11,0
+Sweden,10 centred,0,11,0
+United States of America,5 trailing,0,15,0
+United States of America,10 trailing,0,17,0
+United States of America,10 centred,0,17,0
+Bangladesh,5 trailing,0,9,0
+Bangladesh,10 trailing,0,7,0
+Bangladesh,10 centred,0,7,0
+Cameroon,5 trailing,0,4,0
+Cameroon,10 trailing,0,2,0
+Cameroon,10 centred,0,2,0
+Democratic Republic of the Congo,5 trailing,0,3,0
+Democratic Republic of the Congo,10 trailing,0,2,0
+Democratic Republic of the Congo,10 centred,0,2,0
+France,5 trailing,0,8,0
+France,10 trailing,0,8,0
+France,10 centred,0,8,0
+Iceland,5 trailing,0,6,0
+Iceland,10 trailing,0,5,0
+Iceland,10 centred,0,6,0
+Jordan,5 trailing,0,7,0
+Jordan,10 trailing,0,6,0
+Jordan,10 centred,0,6,0
+Lao People's Democratic Republic,5 trailing,0,3,0
+Lao People's Democratic Republic,10 trailing,0,0,0
+Lao People's Democratic Republic,10 centred,0,0,0
+Nepal,5 trailing,0,6,0
+Nepal,10 trailing,0,5,0
+Nepal,10 centred,0,5,0
+Slovenia,5 trailing,0,10,0
+Slovenia,10 trailing,0,11,0
+Slovenia,10 centred,0,11,0
+South Africa,5 trailing,0,9,0
+South Africa,10 trailing,0,8,0
+South Africa,10 centred,0,8,0
+Spain,5 trailing,0,8,0
+Spain,10 trailing,0,8,0
+Spain,10 centred,0,9,0
+Togo,5 trailing,0,4,0
+Togo,10 trailing,0,2,0
+Togo,10 centred,0,2,0
+"United Kingdom, England",5 trailing,0,8,0
+"United Kingdom, England",10 trailing,0,7,0
+"United Kingdom, England",10 centred,0,8,0
+"United Kingdom, Northern Ireland",5 trailing,0,8,0
+"United Kingdom, Northern Ireland",10 trailing,0,7,0
+"United Kingdom, Northern Ireland",10 centred,0,8,0
+"United Kingdom, Scotland",5 trailing,0,7,0
+"United Kingdom, Scotland",10 trailing,0,6,0
+"United Kingdom, Scotland",10 centred,0,7,0

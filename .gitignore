@@ -12,3 +12,19 @@ run_output_*.txt
 __pycache__/
 # WHO FluNet export: keep out of the public repo until you confirm WHO terms
 data/raw/flunet/
+
+# private: review reports and working folders
+/Final_Referee_Verdict_*.pdf
+/Independent_Referee_Verdict_*.pdf
+/Peer Review Report.pdf
+/other/
+/verdict/
+/*.zip
+
+# private: review reports and working folders
+/Final_Referee_Verdict_*.pdf
+/Independent_Referee_Verdict_*.pdf
+/Peer Review Report.pdf
+/other/
+/verdict/
+/*.zip
