@@ -137,21 +137,26 @@ for d in DOCS:
             sys.exit(f"STOP Q8: {d} includes a missing image {f}")
 print("Q8 passed: every table and figure file exists")
 
-# Q9
-media = open(os.path.join(PAP, "ms_media_summary.txt"), encoding="utf-8").read()
-n_media = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'\-]*", media))
-if n_media > 100:
-    sys.exit(f"STOP Q9: media summary has {n_media} words (limit 100)")
+# Q9 -- the media summary and cover letter are submission files kept privately; a public copy
+# of the repository does not have them, so the check runs only where they are present
+_media_path = os.path.join(PAP, "ms_media_summary.txt")
 cl_pdf, cl_tex = os.path.join(PAP, "ms_cover_letter.pdf"), os.path.join(PAP, "ms_cover_letter.tex")
-if not os.path.isfile(cl_pdf) or os.path.getmtime(cl_pdf) < os.path.getmtime(cl_tex):
-    sys.exit("STOP Q9: ms_cover_letter.pdf is missing or older than its .tex; build it first")
-_cl_log = os.path.join(PAP, "ms_cover_letter.log")
-if os.path.exists(_cl_log) and re.search(r"^! ", open(_cl_log, encoding="utf-8", errors="ignore").read(), re.M):
-    sys.exit("STOP Q9: the cover letter's last build reported a LaTeX error (see ms_cover_letter.log)")
-print(f"Q9 passed: media summary has {n_media} words (limit 100); cover letter built")
+if os.path.isfile(_media_path) and os.path.isfile(cl_tex):
+    media = open(_media_path, encoding="utf-8").read()
+    n_media = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'\-]*", media))
+    if n_media > 100:
+        sys.exit(f"STOP Q9: media summary has {n_media} words (limit 100)")
+    if not os.path.isfile(cl_pdf) or os.path.getmtime(cl_pdf) < os.path.getmtime(cl_tex):
+        sys.exit("STOP Q9: ms_cover_letter.pdf is missing or older than its .tex; build it first")
+    _cl_log = os.path.join(PAP, "ms_cover_letter.log")
+    if os.path.exists(_cl_log) and re.search(r"^! ", open(_cl_log, encoding="utf-8", errors="ignore").read(), re.M):
+        sys.exit("STOP Q9: the cover letter's last build reported a LaTeX error (see ms_cover_letter.log)")
+    print(f"Q9 passed: media summary has {n_media} words (limit 100); cover letter built")
+else:
+    print("Q9 skipped: media summary and cover letter are not in this copy (kept privately)")
 
 # W1
-for d in DOCS + ["ms_cover_letter"]:
+for d in DOCS + (["ms_cover_letter"] if os.path.isfile(cl_tex) else []):
     if d not in src_nc:
         src_nc[d] = re.sub(r"(?<!\\)%.*", "", open(os.path.join(PAP, d + ".tex"), encoding="utf-8").read())
     for ph in re.findall(r"\[(?:To be|to be|Suggested|date of)[^\]]*\]", src_nc[d]):

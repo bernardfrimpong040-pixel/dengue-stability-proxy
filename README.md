@@ -8,7 +8,9 @@ Code, derived data and manuscript for:
 
 * **Archive:** Zenodo, doi:[10.5281/zenodo.25385342](https://doi.org/10.5281/zenodo.25385342) (all versions).
 * **Registered prospective protocol:** OSF, doi:[10.17605/OSF.IO/AETYJ](https://doi.org/10.17605/OSF.IO/AETYJ).
-* **Paper:** `papers/ms_manuscript.pdf`; electronic supplementary material `papers/ms_supplement.pdf`.
+* **Paper source:** `papers/ms_manuscript.tex` and the electronic supplementary material `papers/ms_supplement.tex`,
+  with `papers/ms_preamble.tex`, `papers/ms_references.bib`, the tables in `papers/tables/` (written by the
+  scripts) and the figures in `images/`. `build_all.ps1` compiles them.
 
 ## What the study does
 
@@ -32,6 +34,16 @@ pre-specified data rules (at least 15 were required), so the main analysis moved
 4. On Windows, `powershell -ExecutionPolicy Bypass -File .\build_all.ps1` compiles the papers and runs
    `scripts/m_check_manuscript.py`, which checks the documents against each other and the journal's limits.
 
+## What is and is not in this repository
+
+From version 1.3 the repository holds only what is needed to rerun the analysis and rebuild the paper:
+code, data, the LaTeX source of the manuscript and supplement, the tables and figures, the registered
+prospective protocol, and the dated stage reports (`papers/ds_stage*`), which the paper cites as the
+record of what was specified before each analysis. Kept privately: the cover letter and media summary,
+the compiled PDFs of the paper, the AI-assisted pre-submission reviews and the author's responses to
+them (see the paper's Declaration of AI use), the combined stage PDF, and copies of the original paper
+(`papers/sources/`), which is available from its publisher.
+
 ## Licences
 * Code (`scripts/`, `build_all.ps1`): MIT licence, see `LICENSE`.
 * Derived files follow the terms of the data they come from: simulation- and theory-only files CC BY 4.0;
@@ -49,7 +61,7 @@ The sections below record the project stage by stage, as it was built.
 ## Stage 1 (research only)
 
 * `papers/ds_stage1_research_report.pdf` -- survey, gate review, data audit, questions.
-* `papers/ds_master_all_in_one.pdf` -- combined PDF of all stages so far.
+* `papers/ds_master_all_in_one.pdf` -- combined PDF of all stages so far (kept privately from version 1.3).
 * `scripts/s1_inspect_data.py` -- audits the downloaded data (6 built-in checks).
 * `scripts/s1_make_tables.py` -- writes the report's tables from the audit files.
 * `data/raw/opendengue_v1_4/` -- OpenDengue V1.4 release zips (Clarke et al. 2024; CC BY-SA per the data paper).
@@ -177,7 +189,8 @@ the code; power analysis (`s9_power.csv`).
 Note: `s9_prospective freeze` depends on the current FluNet export; rerunning it on the same export reproduces the same hash.
 
 ## Stage 11 (third independent review: design-matched simulation, honest power, sensitivity analyses)
-Report: `papers/ds_stage11_report.pdf`; review: `papers/referee3_report.pdf`.
+Report: `papers/ds_stage11_report.pdf`; review: an AI-generated pre-submission review written during the project (kept privately; not a
+report from the journal's referees).
 * `scripts/s11_matched_sim.py` -- the coupled model simulated country by country to match the data (season years,
   2020-22 gap, count level, testing trajectory, onset-timing spread) and pooled exactly as the data (200 replicate
   panels); scenarios coupled, uncoupled and testing artefact (pool carries no signal). About 60 minutes.

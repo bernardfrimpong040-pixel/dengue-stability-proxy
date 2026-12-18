@@ -30,3 +30,17 @@ data/raw/flunet/
 /*.zip
 
 /*.pdf
+
+papers/referee3_report.*
+papers/ms_response_reviews.*
+papers/ds_master_all_in_one.*
+
+papers/ms_cover_letter.*
+papers/ms_media_summary.txt
+papers/ms_response_reviews.*
+papers/referee3_report.*
+papers/ds_master_all_in_one.*
+papers/ms_manuscript.pdf
+papers/ms_supplement.pdf
+papers/*.buildlog
+papers/sources/

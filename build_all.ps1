@@ -24,11 +24,11 @@ function Fail($msg) { Write-Host ""; Write-Host "STOP: $msg" -ForegroundColor Re
 
 # ---- 1. required files ---------------------------------------------------------------------
 $need = @(
-  "papers\ms_manuscript.tex", "papers\ms_supplement.tex", "papers\ms_response_reviews.tex",
-  "papers\ms_cover_letter.tex", "papers\ms_preamble.tex", "papers\ms_references.bib",
+  "papers\ms_manuscript.tex", "papers\ms_supplement.tex",
+  "papers\ms_preamble.tex", "papers\ms_references.bib",
   "papers\tables\s12g_numbers.tex", "papers\tables\s12_het_table.tex",
   "images\fig1_estimator.png", "images\figS2_causal.png",
-  "papers\ms_media_summary.txt", "scripts\m_check_manuscript.py"
+  "scripts\m_check_manuscript.py"
 )
 foreach ($f in $need) {
   if (-not (Test-Path (Join-Path $root $f))) { Fail "missing $f -- unzip the latest zip into $root first" }
@@ -78,8 +78,10 @@ Tex "ms_supplement"; Tex "ms_manuscript"
 Bib "ms_supplement"; Bib "ms_manuscript"
 Tex "ms_supplement"; Tex "ms_manuscript"
 Tex "ms_supplement"; Tex "ms_manuscript"
-Tex "ms_response_reviews"; Tex "ms_response_reviews"
-Tex "ms_cover_letter"
+# the internal review record is kept privately and may be absent from a public copy
+if (Test-Path "ms_response_reviews.tex") { Tex "ms_response_reviews"; Tex "ms_response_reviews" }
+# the cover letter is a submission file kept privately and may be absent from a public copy
+if (Test-Path "ms_cover_letter.tex") { Tex "ms_cover_letter" }
 Write-Host "4. all documents compiled"
 
 # ---- 5. checks -----------------------------------------------------------------------------
