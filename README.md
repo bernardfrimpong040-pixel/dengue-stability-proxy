@@ -1,6 +1,52 @@
-# Dengue stability proxy (working title) -- disease-modelling project 2
+# Inter-outbreak stability as a proxy for the susceptible pool
 
-Stage 1 (research only). Nothing here models or simulates anything yet.
+Code, derived data and manuscript for:
+
+> B. Frimpong, *Inter-outbreak stability as a proxy for the susceptible pool: in WHO influenza
+> surveillance its predictive skill could not be separated from growth in testing*.
+> Submitted to the Journal of the Royal Society Interface.
+
+* **Archive:** Zenodo, doi:[10.5281/zenodo.25385342](https://doi.org/10.5281/zenodo.25385342) (all versions).
+* **Registered prospective protocol:** OSF, doi:[10.17605/OSF.IO/AETYJ](https://doi.org/10.17605/OSF.IO/AETYJ).
+* **Paper:** `papers/ms_manuscript.pdf`; electronic supplementary material `papers/ms_supplement.pdf`.
+
+## What the study does
+
+Rypdal and Sugihara (Nat Commun 2019) proposed that a simple estimator of stability between outbreaks
+tracks the pool of susceptible people and so predicts the next season's size. This project derives
+what the estimator measures in a branching process with imports and imperfect reporting, then tests
+the proxy on WHO FluNet influenza data from 30 countries: against mean incidence, after adjustment
+for the number of specimens tested, against design-matched simulations, and in forecasts.
+
+## Why the repository is called *dengue*-stability-proxy
+
+The project began with dengue, the lead example of the original paper. Only 4 dengue series met the
+pre-specified data rules (at least 15 were required), so the main analysis moved to influenza
+(stage 3a below). The dengue results are reported in the supplementary material.
+
+## How to rebuild
+
+1. Download the WHO FluNet export into `data/raw/flunet/` (not redistributed; see `LICENSE-DATA.md`).
+2. `pip install -r requirements.txt`
+3. Run the scripts in the order given in each stage below; every script stops if a built-in check fails.
+4. On Windows, `powershell -ExecutionPolicy Bypass -File .\build_all.ps1` compiles the papers and runs
+   `scripts/m_check_manuscript.py`, which checks the documents against each other and the journal's limits.
+
+## Licences
+* Code (`scripts/`, `build_all.ps1`): MIT licence, see `LICENSE`.
+* Derived files follow the terms of the data they come from: simulation- and theory-only files CC BY 4.0;
+  FluNet-derived files WHO dataset terms (public health use, attribution, no commercial promotion);
+  OpenDengue-derived files CC BY-SA 4.0; NOAA-derived summaries licence unconfirmed. Raw WHO FluNet and
+  NOAA data are not redistributed; the OpenDengue extracts (CC BY 4.0) and the OpenAlex list of citing
+  works (CC0) are included unchanged. Details and file lists: `LICENSE-DATA.md`.
+
+---
+
+# Development history
+
+The sections below record the project stage by stage, as it was built.
+
+## Stage 1 (research only)
 
 * `papers/ds_stage1_research_report.pdf` -- survey, gate review, data audit, questions.
 * `papers/ds_master_all_in_one.pdf` -- combined PDF of all stages so far.
@@ -199,11 +245,3 @@ Run order: `s12f_protocol_sensitivity.py`, `s12g_make_tables.py`, `s12d_make_tab
 * `scripts/set_zenodo_doi.py` -- writes the Zenodo DOI into the manuscript and `LICENSE-DATA.md`.
 Run order: `s12h_onset_equality.py`, `s12l_joint_stress.py`, `s12l_flow.py`, `s12m_review_numbers.py`,
 `s8_make_tables.py`, `s12_make_tables.py`, then rebuild with `build_all.ps1`.
-
-## Licences
-* Code (`scripts/`, `build_all.ps1`): MIT licence, see `LICENSE`.
-* Derived files follow the terms of the data they come from: simulation- and theory-only files CC BY 4.0;
-  FluNet-derived files WHO dataset terms (public health use, attribution, no commercial promotion);
-  OpenDengue-derived files CC BY-SA 4.0; NOAA-derived summaries licence unconfirmed. Raw WHO FluNet and
-  NOAA data are not redistributed; the OpenDengue extracts (CC BY 4.0) and the OpenAlex list of citing
-  works (CC0) are included unchanged. Details and file lists: `LICENSE-DATA.md`.
