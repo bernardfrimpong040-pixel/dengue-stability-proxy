@@ -188,9 +188,22 @@ Run order after Stage 12c: `s12d_matched_theta.py`, `s12d_year_dependence.py`, `
 * `scripts/s12d_make_tables.py` -- Monte Carlo p of zero exceedances now printed as <0.005.
 Run order: `s12f_protocol_sensitivity.py`, `s12g_make_tables.py`, `s12d_make_tables.py`, `fs2_causal_diagram.py`, then rebuild.
 
+### Final checks (18 December 2026)
+* `scripts/s12h_onset_equality.py` -- no smoothed multiplier equals exactly 1, so the onset rule's crossing convention changes no onset.
+* `scripts/s12l_joint_stress.py` -- overdispersion and shared-year dependence together (tables S30, S31).
+* `scripts/s12l_flow.py` -- the selection flow of countries and seasons (table S6).
+* `scripts/s12m_review_numbers.py` -- numbers added in answer to the final audit: the pre-specified held-out
+  test of the growth term in the nine countries of the nominal result, the reasons countries fail the
+  selection rules, the strength of the strong testing response, and the growth term given the previous
+  season's size (`papers/tables/s12m_numbers.tex`).
+* `scripts/set_zenodo_doi.py` -- writes the Zenodo DOI into the manuscript and `LICENSE-DATA.md`.
+Run order: `s12h_onset_equality.py`, `s12l_joint_stress.py`, `s12l_flow.py`, `s12m_review_numbers.py`,
+`s8_make_tables.py`, `s12_make_tables.py`, then rebuild with `build_all.ps1`.
+
 ## Licences
 * Code (`scripts/`, `build_all.ps1`): MIT licence, see `LICENSE`.
 * Derived files follow the terms of the data they come from: simulation- and theory-only files CC BY 4.0;
   FluNet-derived files WHO dataset terms (public health use, attribution, no commercial promotion);
-  OpenDengue-derived files CC BY-SA 4.0; NOAA-derived summaries licence unconfirmed. Raw data are not
-  redistributed. Details and file lists: `LICENSE-DATA.md`.
+  OpenDengue-derived files CC BY-SA 4.0; NOAA-derived summaries licence unconfirmed. Raw WHO FluNet and
+  NOAA data are not redistributed; the OpenDengue extracts (CC BY 4.0) and the OpenAlex list of citing
+  works (CC0) are included unchanged. Details and file lists: `LICENSE-DATA.md`.

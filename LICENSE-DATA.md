@@ -31,9 +31,17 @@ laboratories of the Global Influenza Surveillance and Response System that provi
 `data/derived/s1_opendengue_*`, `data/derived/s2b_multisite_*` and the dengue rows of
 `data/derived/s4_*`. The OpenDengue data paper states that the data are available under CC BY-SA and
 that adaptations must be released under the same terms (Clarke et al., Sci Data 11:296, 2024,
-doi:10.1038/s41597-024-03120-7, Usage Notes). The OpenDengue website states CC BY 4.0 for its content;
-we follow the stricter terms of the data paper. Data: OpenDengue version 1.4, figshare, 2026,
-doi:10.6084/m9.figshare.24259573 (files dated 10 December 2026, downloaded 12 December 2026).
+doi:10.1038/s41597-024-03120-7, Usage Notes). The figshare release of version 1.4 and the
+OpenDengue website state CC BY 4.0. CC BY 4.0 allows adaptations to be shared under CC BY-SA 4.0, so
+releasing the derived files under CC BY-SA 4.0 meets both statements. Data: OpenDengue version 1.4,
+figshare, 2026, doi:10.6084/m9.figshare.24259573 (files dated 10 December 2026, downloaded
+12 December 2026). The two raw extracts are included unchanged in `data/raw/opendengue_v1_4/` and
+remain under the source licence (CC BY 4.0 as stated by figshare), with attribution to Clarke et al.
+
+## 3a. List of citing works from OpenAlex
+
+`data/raw/openalex/rs2019_citing_2026-12-13.csv` is a download from OpenAlex, whose metadata are
+released under CC0; it is included unchanged.
 
 ## 4. Files derived from the NOAA Dengue Forecasting Project series
 
@@ -45,4 +53,4 @@ checked; the raw series are not redistributed.
 
 Frimpong B. 2026 Code and derived data for "Inter-outbreak stability as a proxy for the susceptible
 pool: in WHO influenza surveillance its predictive skill could not be separated from growth in
-testing". Zenodo. doi:10.5281/zenodo.25385343
+testing". Zenodo. doi:10.5281/zenodo.25385342

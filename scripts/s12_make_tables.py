@@ -254,10 +254,10 @@ for v in [v for v in VN if v in MS.variant.unique()]:
             lead = (f"{VL[v]} & {'Original' if pr == 'RS' else 'Main'} & {g.alpha.iloc[0]:g} & "
                     f"{f2(ri['coupled'])} / {f2(ri['artefact'])} (data {f2(g.data_mean_I_raw.iloc[0])})") if first else " & & & "
             first = False
-            pb = "$<$0.005" if gb.loc["B", "p_low"] < 0.005 else f"{gb.loc['B', 'p_low']:.3f}"
-            pby = "$<$0.005" if gb.loc["B_year", "p_low"] < 0.005 else f"{gb.loc['B_year', 'p_low']:.3f}"
-            L.append(f"{lead} & {sc.capitalize()} & {cell(gb.loc['B', 'sim_mean'], gb.loc['B', 'sim_lo'], gb.loc['B', 'sim_hi'])}, $p$ {pb}"
-                     f" & {cell(gb.loc['B_year', 'sim_mean'], gb.loc['B_year', 'sim_lo'], gb.loc['B_year', 'sim_hi'])}, $p$ {pby}\\\\")
+            pb = "$p<0.005$" if gb.loc["B", "p_low"] < 0.005 else f"$p={gb.loc['B', 'p_low']:.3f}$"
+            pby = "$p<0.005$" if gb.loc["B_year", "p_low"] < 0.005 else f"$p={gb.loc['B_year', 'p_low']:.3f}$"
+            L.append(f"{lead} & {sc.capitalize()} & {cell(gb.loc['B', 'sim_mean'], gb.loc['B', 'sim_lo'], gb.loc['B', 'sim_hi'])}, {pb}"
+                     f" & {cell(gb.loc['B_year', 'sim_mean'], gb.loc['B_year', 'sim_lo'], gb.loc['B_year', 'sim_hi'])}, {pby}\\\\")
         L.append(r"\addlinespace")
 L[-1] = r"\bottomrule"
 L.append(r"\end{tabular}")
@@ -282,7 +282,7 @@ for v in ["overdispersed", "drifting"]:
             g = MR[(MR.variant == v) & (MR.protocol == pr) & (MR.scenario == sc) & (MR.predictor == "lam_mean")].set_index("adjust")
             def pc(a_):
                 pv = g.loc[a_, "p_low"]
-                return f"{cell(g.loc[a_, 'sim_mean'], g.loc[a_, 'sim_lo'], g.loc[a_, 'sim_hi'])}, $p$ " + ("$<$0.005" if pv < 0.005 else f"{pv:.3f}")
+                return f"{cell(g.loc[a_, 'sim_mean'], g.loc[a_, 'sim_lo'], g.loc[a_, 'sim_hi'])}, " + ("$p<0.005$" if pv < 0.005 else f"$p={pv:.3f}$")
             lead = f"{VRL[v]} & {'Original' if pr == 'RS' else 'Main'} (data {f2(g.loc['B', 'data'])}, {f2(g.loc['B_year', 'data'])})" if first else " & "
             first = False
             L.append(f"{lead} & {sc.capitalize()} & {pc('B')} & {pc('B_year')}" + r"\\")

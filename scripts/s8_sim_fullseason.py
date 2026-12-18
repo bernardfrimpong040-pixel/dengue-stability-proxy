@@ -26,7 +26,7 @@ annual epidemics peaking about week 5, season-size coefficient of variation abou
                 variation not driven by the pool)
     endotest  : testing grows four-fold AND responds to influenza: weekly specimens
                 ~ Poisson(trend x (300 + 4 x positives)); B, T as for the data
-    endotest_strong, nocoupling_endotest_strong : testing responds 25 times more strongly to
+    endotest_strong, nocoupling_endotest_strong : testing responds more strongly (slope 5 x, slope/baseline 50 x) to
                 influenza (specimens ~ Poisson(trend x (30 + 20 x positives))), to bracket the
                 data's correlation of pre-season counts with pre-season tests (quantity I_B)
     nocoupling, nocoupling_endotest : at the drift week S/N is drawn afresh from

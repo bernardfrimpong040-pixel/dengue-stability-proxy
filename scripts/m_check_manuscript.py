@@ -83,7 +83,8 @@ abs_src = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", src_nc["ms_man
 if "\\cite" in abs_src:
     sys.exit("STOP Q3: the abstract contains a citation")
 m = re.search(r"Abstract\s*(.*?)\s*Keywords", txt["ms_manuscript"], re.S)
-abstract_words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9.\-]*", m.group(1).replace("-\n", "")))
+# a word broken at a line end is "regress-" + newline + indentation + "ing" in layout mode: join it
+abstract_words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9.\-]*", re.sub(r"-\n\s*", "", m.group(1))))
 if abstract_words > 200:
     sys.exit(f"STOP Q3: abstract has {abstract_words} words (limit 200)")
 print(f"Q3 passed: abstract has {abstract_words} words (limit 200), no citations")

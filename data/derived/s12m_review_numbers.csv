@@ -1,0 +1,8 @@
+item,r,lo,hi,k
+"G given year, pre-specified, same 9 held-out countries",0.14668247159671238,-0.2155373908634375,0.47341900692860645,9.0
+countries with no complete assessment block,,,,22.0
+countries failing seasonality or count rule (any reason),,,,95.0
+strong testing: slope ratio,5.0,,,
+strong testing: slope-to-baseline ratio,49.99999999999999,,,
+G given prev (full),0.6636397042640579,0.463227877524505,0.7994790692424832,16.0
+G given B_prev (testing),0.5803327129486071,0.1967343931893386,0.8098507816674659,10.0

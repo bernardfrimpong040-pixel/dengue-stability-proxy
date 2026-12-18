@@ -3,7 +3,7 @@
 \externaldocument[M-]{ms_manuscript}
 \externaldocument[S-]{ms_supplement}
 \usepackage{longtable}
-\title{Response to pre-submission reviews (14--17 December 2026, eight rounds)}
+\title{Response to pre-submission reviews (14--18 December 2026, 18 rounds)}
 \author{Bernard Frimpong}
 \date{}
 \newcommand{\Rev}[1]{\textbf{#1}}
@@ -434,14 +434,57 @@ Zenodo DOI & Author's task: reserve the DOI and set it with \texttt{scripts/set\
 \bottomrule
 \end{longtable}
 
+\section*{Round 17: final systematic audit and referee verdict, version 6 (18 December)}
+Both recommended submission after targeted corrections. Every point was checked against the scripts and data files; all were true or partly true, and none changed a result. New numbers come from \texttt{s12m\_review\_numbers.py} (five built-in checks).
+
+\begin{longtable}{@{}p{0.30\textwidth}p{0.66\textwidth}@{}}
+\toprule
+Point & Response\\
+\midrule
+\endhead
+``25 times'' stronger testing response & True: the code uses specimens $\times(30+20y)$ against $\times(300+4y)$, a slope \StrTestSlope{} times steeper and, relative to the baseline, \StrTestRel{} times stronger. Text (\ESM{} M), table~\ref{S-tab:s-fullseason} caption and the script's comment corrected; the ratios are read from the simulation code by the new script. No simulation changed.\\
+Power mapping $r^2\,\mathrm{MSE}$ & True: the models' correlations concern raw size given $B$ (and year), the forecasts log size with intercepts and previous positives. Table~\ref{S-tab:s-power} is now called illustrative, in \ESM{} P and the main text, and ``can detect only'' is replaced by ``unlikely to detect (power low, not zero)''.\\
+Inverse correlation matrix and Fisher-$z$ variance & True: the code (\texttt{s6\_testing\_adjustment.py}, check T3) compares the partial correlation, not its variance. Sentence corrected (\ESM{} I).\\
+Nine-country comparison & True: the pre-specified test (\HOG) pools all 15 held-out countries. In the same \HOGnineK{} countries it gives \HOGnine{} (\HOGnineLo{} to \HOGnineHi); now reported, and the nominal 0.59 is called exploratory, not a chance finding.\\
+Adding files to the OSF registration & True: OSF registrations cannot take new files. Later forecasts will be deposited before their onsets as new dated registrations (or Zenodo versions) linked to the first; the registered files are not changed.\\
+OpenDengue licence; AI disclosure & The figshare release states CC BY 4.0 and the data paper CC BY-SA; CC BY-SA 4.0 for derived files meets both, now said in \texttt{LICENSE-DATA.md}, the README and Data accessibility; the raw extracts and the OpenAlex list included in the repository are now listed with their licences. The declaration now names Claude Opus 5.5, ChatGPT and Gemini, the month, and how outputs were validated.\\
+Exact recursions with random $m_t$ & True as a scope point: main text now says ``for any fixed (non-random) sequence''; \ESM{} C says that a random pool adds covariance terms, so the recursions are exact for the deterministic theory only.\\
+Circular-shift null & True: the shifts exclude zero, so the null is centred at $-r/(n-1)$ for raw correlations. \ESM{} L now calls its $p$-values diagnostics, not calibrated tests; the Holm family uses the shuffle.\\
+Growth term given previous size & True: \GPrev{} [\GPrevLo, \GPrevHi] in \GPrevK{} countries (\GBPrev{} given $B$ as well) is now named in the Discussion beside the weaker value given $B$, as exploratory.\\
+Equivalence & Now explicitly conditional on the post hoc margin and the DerSimonian--Laird interval; the two-way interval is given (\ESM{} P) and the original protocol is not equivalent.\\
+Minor: Reed--Frost; $\iota=0$; cap at $S$; detrending; artefact & ``Analogous to but not the same as''; at $\iota=0$ the proof does not apply and the estimator tends to $b/(b+1)$; the single-block model is capped at $S_w$ (as all simulators are in code); ``consistent with a shared trend''; artefact values ``compatible with the data''.\\
+Section E against table~\ref{S-tab:s-flow} (verdict) & True: \NFluNoBlock{} countries have no complete assessment block, so their count rule could not be met; with the \NFluFailRtwo{} and \NFluFailMed{} the three reasons give exactly \NFluFailRules. Now stated, and checked in code.\\
+Zenodo DOI (verdict) & Published and confirmed by the audit. The manuscript now cites the record's all-versions DOI (\texttt{10.5281/zenodo.25385342}), which always resolves to the newest release, so these corrections can be archived as version 1.2 without another change to the paper.\\
+Wording (verdict) & Abstract ``$r={}$''; ``The simulations are matched'' with the repeated clause removed; comma splice fixed; history item (i) added and the nine-country test added to table~\ref{S-tab:s-status}; table~\ref{S-tab:s-fingerprint} cited in \ESM{} M; reference date without comma; $p={}$ in tables~\ref{S-tab:s-msens} and~\ref{S-tab:s-mrep} and in \ESM{} H.\\
+Word count & Text added was offset by shortening the Introduction and the results on shared years; the whole manuscript stays under 8\,000 words (checked on every build). The checker's abstract count now joins words hyphenated at line ends.\\
+\bottomrule
+\end{longtable}
+
+\section*{Round 18: final referee judgment (18 December, 15:29)}
+Scientific green light; submission conditional on archiving v1.2 and on the AI disclosure. Its independent recomputations (identity residual $2.2\times10^{-16}$, the pooled and held-out values, the counts, $I^2$ and the joint approximation) agree with the paper.
+
+\begin{longtable}{@{}p{0.30\textwidth}p{0.66\textwidth}@{}}
+\toprule
+Point & Response\\
+\midrule
+\endhead
+Release v1.2 & Author's task, after this round, so that the archive holds these corrections too (list below).\\
+AI disclosure & ChatGPT and Gemini versions were not recorded, and the declaration now says so. The Methods (section~\ref{M-sec:repro}) now describe the research use (code written and debugged with Claude Opus 5.5 under the author's direction, outputs checked by the author), not only a pointer.\\
+Lag coefficient outside $[-1,1]$ & True; said in the main text and \ESM{} A. The identity is unchanged.\\
+Rising multiplier and $e_t<0$ & True: it needs a start at or below the plateau. Main text and \ESM{} C now say so, with the reviewer's counter-example ($G_t=-0.19$).\\
+``Published dynamic onset'' & Now ``our reconstruction of'' it at first use and ``reconstructed'' later.\\
+Permutation references & Shuffle results are cited to table~\ref{M-tab:primary} and \ESM{} table~\ref{S-tab:s-pool}, circular shifts to table~\ref{S-tab:s-groups}.\\
+Table~\ref{S-tab:s-yeardep} caption & Now says the country-clustered intervals are a jackknife, not the paper's DerSimonian--Laird intervals.\\
+High counts; ``no better'' & ``The adjusted result stays near zero at high counts''; ``not detectably better than mean incidence'' in the abstract and Conclusions.\\
+This record's title; \ESM{} G & Title now 14--18 December, 18 rounds; the circular-shift point is in \ESM{} L.\\
+Use of this record & Kept as an internal audit record, not uploaded as a response to journal referees.\\
+\bottomrule
+\end{longtable}
+
 \section*{Still to be done by the author before submission}
 \begin{enumerate}
-\item Reserve the Zenodo DOI, set it with \texttt{scripts/set\_zenodo\_doi.py} and rebuild.
-\item Rerun the pipeline from a clean environment, make the GitHub repository public, upload the release to the reserved Zenodo record and publish it.
-\item Check that the GitHub repository, the Zenodo record and the OSF registration open without signing in.
-\end{enumerate}
-Done: declaration of AI use (with the matching sentence in the Methods), cover letter dated at build and without the reviewer paragraph, licences.
-\begin{enumerate}\setcounter{enumi}{3}
+\item Commit and push these corrections, tag release \texttt{v1.2}, and add it to Zenodo as a new version of the published record (``New version'').
 \item Submit to the \emph{Journal of the Royal Society Interface}.
 \end{enumerate}
+Done: Zenodo record published (v1.1) and confirmed public by the audit; OSF registration public; declaration of AI use; licences.
 \end{document}
