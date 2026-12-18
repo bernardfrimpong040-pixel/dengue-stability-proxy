@@ -38,8 +38,8 @@ pre-specified data rules (at least 15 were required), so the main analysis moved
 
 From version 1.3 the repository holds only what is needed to rerun the analysis and rebuild the paper:
 code, data, the LaTeX source of the manuscript and supplement, the tables and figures, the registered
-prospective protocol, and the dated stage reports (`papers/ds_stage*`), which the paper cites as the
-record of what was specified before each analysis. Kept privately: the cover letter and media summary,
+prospective protocol, and the dated stage reports as PDFs (`papers/ds_stage*.pdf`), which the paper cites as the
+record of what was specified before each analysis (their LaTeX sources are in the repository's history). Kept privately: the cover letter and media summary,
 the compiled PDFs of the paper, the AI-assisted pre-submission reviews and the author's responses to
 them (see the paper's Declaration of AI use), the combined stage PDF, and copies of the original paper
 (`papers/sources/`), which is available from its publisher.

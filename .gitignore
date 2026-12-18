@@ -44,3 +44,9 @@ papers/ms_manuscript.pdf
 papers/ms_supplement.pdf
 papers/*.buildlog
 papers/sources/
+
+papers/ds_stage*.tex
+papers/ds_references.bib
+
+papers/ds_stage*.tex
+papers/ds_references.bib
