@@ -50,3 +50,5 @@ papers/ds_references.bib
 
 papers/ds_stage*.tex
 papers/ds_references.bib
+
+*.synctex.gz
