@@ -168,7 +168,8 @@ We used the WHO FluNet export of weekly laboratory-confirmed influenza \cite{Flu
 
 \emph{Simulation matched to the data.} We simulated every country of the testing sample with its own season years, count level (a scale factor, not the reporting fraction $\rho$), testing history and spread of peak timing. The per-country correlations were pooled exactly as for the data, in 200 replicate panels, under three scenarios: coupled, uncoupled, and a \emph{testing artefact} in which the pool is the same every year, so that the counts carry no information about it (\ESM, section~\ref{S-sec:s-matched}). The share of replicates at or below the data is a one-sided $p$-value. Variants have reporting that follows only part of each country's testing trend (tuned to the data's raw association of mean incidence), testing that responds less to incidence, drifting reports, and negative-binomial reports at and around the measured overdispersion.
 
-
+\subsection{Software and checks}\label{sec:repro}
+The Python code was written and debugged with Claude Opus 5.5 (Anthropic) under the author's direction (Declaration of AI use); every script stops if a built-in check fails, and every number in the text is written to a file by the script that computes it.
 
 \section{Results}\label{sec:results}
 
@@ -281,9 +282,7 @@ This study used only publicly available, aggregated surveillance counts; no indi
 Influenza data are from WHO FluNet \cite{FluNet}; dengue data are from OpenDengue version~1.4 \cite{OpenDengueV14} and the NOAA Dengue Forecasting Project series \cite{Johansson2019} as distributed in \cite{Johnson2018}. The list of works citing \cite{Rypdal2019} was retrieved from OpenAlex on 13 December 2026. The prospective protocol, frozen forecasts and forecasting code are registered at \url{https://osf.io/aetyj} (doi:10.17605/OSF.IO/AETYJ) \cite{OSFreg2026}. All code, derived data files, figure scripts and the dated project reports are available at\\ \url{https://github.com/bernardfrimpong040-pixel/dengue-stability-proxy}\\ and archived at Zenodo (doi:\ZenodoDOI) \cite{ZenodoArchive}; code is released under the MIT licence, and derived files keep the terms of their sources (WHO FluNet terms; OpenDengue CC BY-SA 4.0, compatible with its sources' licences; simulation outputs CC BY 4.0).
 
 \section*{Declaration of AI use}
-
-
-In December 2026, the author used Claude Opus 5.5 (Anthropic) for grammatical corrections, language refinement, and debugging of the analysis code. The author directed the study, made all scientific and methodological decisions, interpreted the results, and takes full responsibility for the content of the manuscript.
+The author used Claude Opus 5.5 (Anthropic) to write and debug the analysis code and to draft and edit the text; other AI assistants were used only to critique drafts. The author directed the study, checked all outputs and takes full responsibility for the content.
 
 \section*{Authors' contributions}
 B.F. is the sole author: conceptualization, methodology, software, formal analysis, data curation, visualization, writing---original draft, writing---review and editing.
